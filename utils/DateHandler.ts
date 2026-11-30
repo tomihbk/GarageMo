@@ -13,31 +13,21 @@ const DateHandler = (
     day: "2-digit",
   }
 ): Date | string => {
-  if (!getISODate) {
-    const [MM, DD, YYYY] = date.split("/")
-    // Months start by 0 and not 1, don't ask me why
-    return new Date(
-      parseInt(YYYY),
-      parseInt(MM) - 1,
-      parseInt(DD)
-    ).toLocaleDateString(locale, format)
-  } else {
-    const [MM, DD, YYYY] = date.split("/").map((part) => parseInt(part, 10))
-    return new Date(YYYY, MM - 1, DD)
-  }
+  // API dates are yyyy-MM-dd on every server locale (culture-invariant header), read as a local calendar date
+  const [YYYY, MM, DD] = date.split("-").map((part) => parseInt(part, 10))
+  // Months start by 0 and not 1, don't ask me why
+  const parsedDate = new Date(YYYY, MM - 1, DD)
+  return getISODate ? parsedDate : parsedDate.toLocaleDateString(locale, format)
 }
 
 const GetWeekday = (date: string) => {
   return (DateHandler(date, true) as Date).toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, { weekday: 'long' }).replace(/^./, c => c.toUpperCase())
 } 
 
-const ConvertUTCToUSFormat = (date: string) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'numeric',
-    day: '2-digit'
-  })
+// yyyy-MM-dd is parsed the same by every server locale (M/D/YYYY was misread as D/M on non-US servers)
+const ConvertDateToAPIFormat = (date: Date) => {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 }
 
-export { GetWeekday, ConvertUTCToUSFormat }
+export { GetWeekday, ConvertDateToAPIFormat }
 export default DateHandler
