@@ -60,7 +60,7 @@ const ServiceCard = ({ item, selectedButtonHexColor, vehicleId }: { item: Servic
                     <DeleteButton
                         onPress={() => {
                             setShowDeleteButton(false)
-                            if (item.id) handleDelete(parseInt(item.id))
+                            if (item.id) return handleDelete(parseInt(item.id))
                         }} />
                 </Animated.View>
             )}

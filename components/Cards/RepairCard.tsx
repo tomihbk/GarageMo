@@ -60,7 +60,7 @@ const RepairCard = ({ item, selectedButtonHexColor, vehicleId }: { item: RepairC
                     <DeleteButton
                         onPress={() => {
                             setShowDeleteButton(false)
-                            if (item.id) handleDelete(parseInt(item.id))
+                            if (item.id) return handleDelete(parseInt(item.id))
                         }} />
                 </Animated.View>
             )}

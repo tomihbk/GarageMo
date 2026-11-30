@@ -82,7 +82,7 @@ const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { 
                     <DeleteButton
                         onPress={() => {
                             setShowDeleteButton(false)
-                            if (item.id) handleDelete(parseInt(item.id))
+                            if (item.id) return handleDelete(parseInt(item.id))
                         }} />
                 </Animated.View>
             )}
