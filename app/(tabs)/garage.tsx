@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
+import ServerSettingsStore from "~/stores/serverSettingsStore"
 
 
 export default function garage() {
@@ -17,6 +18,7 @@ export default function garage() {
   const { data: vehicleList, isError, error, isLoading, refetch } = useGetAllVehicles()
   const theme = useTheme()
   const tabBarHeight = useBottomTabBarHeight()
+  const serverURL = ServerSettingsStore((state) => state.settings?.serverURL)
 
   return (
     <SafeAreaView edges={["top", "left", "right"]}>
@@ -62,9 +64,8 @@ export default function garage() {
               <AnimatedSection
                 key={vehicle.id}
                 delay={60 + Math.min(index, 6) * 50}>
-                <CarShowCase key={vehicle.id} Name={`${vehicle.make} ${vehicle.model}`} PlateNumber={vehicle.licensePlate} Year={vehicle.year} CarPhotoUri={`${process.env.EXPO_PUBLIC_API_URL}${vehicle.imageLocation}`} carId={vehicle.id} vehicleName={`${vehicle.make} ${vehicle.model}`} />
+                <CarShowCase key={vehicle.id} Name={`${vehicle.make} ${vehicle.model}`} PlateNumber={vehicle.licensePlate} Year={vehicle.year} CarPhotoUri={`${serverURL}${vehicle.imageLocation}`} carId={vehicle.id} vehicleName={`${vehicle.make} ${vehicle.model}`} />
               </AnimatedSection>
-              // TODO: Don't forget to modify the process.env in prod for carphotouri and repace the image fetching with other component
             ))}
           </View>
         </ScrollView>

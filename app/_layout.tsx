@@ -23,9 +23,17 @@ Sentry.init({
   },
 
   beforeBreadcrumb(breadcrumb) {
-    return GlobalStateStore.getState().optInCrashReports
-      ? breadcrumb
-      : null
+    if (!GlobalStateStore.getState().optInCrashReports) return null
+
+    // Console output can contain record contents, so it never leaves the device
+    if (breadcrumb.category === "console") return null
+
+    // Keep only the endpoint path: drop the server origin (self-hosted URL/IP) and query (vehicle IDs)
+    if ((breadcrumb.category === "xhr" || breadcrumb.category === "fetch") && typeof breadcrumb.data?.url === "string") {
+      breadcrumb.data.url = breadcrumb.data.url.replace(/^[a-z]+:\/\/[^/]+/i, "").split("?")[0]
+    }
+
+    return breadcrumb
   },
 })
 

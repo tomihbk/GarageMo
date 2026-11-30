@@ -1,12 +1,10 @@
 import { create } from "zustand"
-import { createJSONStorage, persist } from "zustand/middleware"
-import { zustandStorage } from "./zustandStorage"
-import { encode as base64Encode, decode as base64Decode } from "base-64"
+import * as SecureStore from "expo-secure-store"
 
-// Simple XOR encryption with a key
-// #TODO Note: This is basic obfuscation. For production, consider expo-crypto with rebuild
-const ENCRYPTION_KEY =
-  "your-secure-encryption-key-change-this-to-something-random"
+// Credentials live in the OS keystore (Android Keystore / iOS Keychain) and are excluded from Android backups by the expo-secure-store plugin.
+// SECURE_KEY is only the entry name, not a secret: the encryption key is generated and held by the OS.
+// Stored as one JSON blob so other auth fields (e.g. an API key) can be added later without a new entry.
+const SECURE_KEY = "server-settings"
 
 interface ServerSettings {
   serverURL: string
@@ -15,71 +13,36 @@ interface ServerSettings {
 }
 
 interface ServerSettingsStoreProp {
-  encryptedSettings: string | null
+  settings: ServerSettings | null
   getSettings: () => ServerSettings | null
   setSettings: (settings: ServerSettings) => void
   clearSettings: () => void
 }
 
-// Simple XOR encryption that works in React Native
-const encryptData = (data: ServerSettings): string => {
-  const jsonString = JSON.stringify(data)
-  let encrypted = ""
-
-  for (let i = 0; i < jsonString.length; i++) {
-    const charCode =
-      jsonString.charCodeAt(i) ^
-      ENCRYPTION_KEY.charCodeAt(i % ENCRYPTION_KEY.length)
-    encrypted += String.fromCharCode(charCode)
-  }
-
-  return base64Encode(encrypted)
-}
-
-const decryptData = (encryptedData: string): ServerSettings | null => {
+const loadSettings = (): ServerSettings | null => {
   try {
-    const decoded = base64Decode(encryptedData)
-    let decrypted = ""
-
-    for (let i = 0; i < decoded.length; i++) {
-      const charCode =
-        decoded.charCodeAt(i) ^
-        ENCRYPTION_KEY.charCodeAt(i % ENCRYPTION_KEY.length)
-      decrypted += String.fromCharCode(charCode)
-    }
-
-    return JSON.parse(decrypted)
-  } catch (error) {
-    console.error("Failed to decrypt settings:", error)
+    const stored = SecureStore.getItem(SECURE_KEY)
+    return stored ? JSON.parse(stored) : null
+  } catch {
+    // Keystore unavailable or entry unreadable (e.g. restored on another device): user re-enters server settings.
     return null
   }
 }
 
-const ServerSettingsStore = create<ServerSettingsStoreProp>()(
-  persist(
-    (set, get) => ({
-      encryptedSettings: null,
+const ServerSettingsStore = create<ServerSettingsStoreProp>()((set, get) => ({
+  settings: loadSettings(),
 
-      getSettings: () => {
-        const { encryptedSettings } = get()
-        if (!encryptedSettings) return null
-        return decryptData(encryptedSettings)
-      },
+  getSettings: () => get().settings,
 
-      setSettings: (settings) => {
-        const encrypted = encryptData(settings)
-        set({ encryptedSettings: encrypted })
-      },
+  setSettings: (settings) => {
+    SecureStore.setItem(SECURE_KEY, JSON.stringify(settings))
+    set({ settings })
+  },
 
-      clearSettings: () => {
-        set({ encryptedSettings: null })
-      },
-    }),
-    {
-      name: "server-settings-storage",
-      storage: createJSONStorage(() => zustandStorage),
-    }
-  )
-)
+  clearSettings: () => {
+    SecureStore.deleteItemAsync(SECURE_KEY)
+    set({ settings: null })
+  },
+}))
 
 export default ServerSettingsStore
