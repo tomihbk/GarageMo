@@ -10,13 +10,15 @@ import { ErrorTracking } from "~/utils/ErrorTracking"
 
 const getServerSettings = () => {
   const savedSettings = ServerSettingsStore.getState().getSettings()
+  if (savedSettings || !__DEV__) {
+    return { baseURL: savedSettings?.serverURL ?? "", username: savedSettings?.username ?? "", password: savedSettings?.password ?? "" }
+  }
 
+  // Dev-only fallback from .env, never used in release builds or mixed with saved settings
   return {
-    baseURL: savedSettings?.serverURL || process.env.EXPO_PUBLIC_API_URL || "",
-    username:
-      savedSettings?.username || process.env.EXPO_PUBLIC_API_USERNAME || "",
-    password:
-      savedSettings?.password || process.env.EXPO_PUBLIC_API_PASSWORD || "",
+    baseURL: process.env.EXPO_PUBLIC_API_URL || "",
+    username: process.env.EXPO_PUBLIC_API_USERNAME || "",
+    password: process.env.EXPO_PUBLIC_API_PASSWORD || "",
   }
 }
 

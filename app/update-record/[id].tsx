@@ -83,7 +83,6 @@ const UpdateRecord = () => {
             convertedDate = ConvertUTCToUSFormat(formData.Date.toISOString())
         }
 
-        console.log("formData : " + JSON.stringify(formData))
         // Convert comma-separated tags to space-separated string
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
 

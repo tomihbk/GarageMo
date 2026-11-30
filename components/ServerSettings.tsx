@@ -50,10 +50,11 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
         getValues,
         watch,
     } = useForm<ServerSettingsForm>({
+        // .env prefill is dev-only so release builds never show or reuse developer values
         defaultValues: {
-            serverURL: savedSettings?.serverURL || initial.serverURL || process.env.EXPO_PUBLIC_API_URL || '',
-            username: savedSettings?.username || initial.username || process.env.EXPO_PUBLIC_API_USERNAME || '',
-            password: savedSettings?.password || initial.password || process.env.EXPO_PUBLIC_API_PASSWORD || '',
+            serverURL: savedSettings?.serverURL || initial.serverURL || (__DEV__ && process.env.EXPO_PUBLIC_API_URL) || '',
+            username: savedSettings?.username || initial.username || (__DEV__ && process.env.EXPO_PUBLIC_API_USERNAME) || '',
+            password: savedSettings?.password || initial.password || (__DEV__ && process.env.EXPO_PUBLIC_API_PASSWORD) || '',
         },
         mode: 'onChange',
     })
