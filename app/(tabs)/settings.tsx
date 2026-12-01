@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { View, Text, ScrollView, Modal, Platform, Linking } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
-import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft } from 'lucide-react-native'
+import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import { useAppColorScheme } from "twrnc"
 import SettingRow from "~/components/SettingRow"
@@ -309,6 +309,14 @@ const Settings = () => {
                 </SafeAreaView>
               </Modal>
             </SettingRow>
+
+            {!!APP.PRIVACY_URL && <SettingRow
+              icon={<ShieldCheck size={20} color={theme.colors.text.primary} />}
+              label="Privacy Policy"
+              onPress={() => Linking.openURL(APP.PRIVACY_URL)}
+              color={theme.colors.text.primary}>
+              <ArrowRight size={20} color={theme.colors.text.primary} />
+            </SettingRow>}
 
             {SHOW_GITHUB_REPO && <SettingRow
               icon={<GitBranch size={20} color={theme.colors.text.primary} />}

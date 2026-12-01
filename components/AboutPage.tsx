@@ -146,8 +146,11 @@ export default function AboutScreen() {
             <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>Support</Text>
             <View style={tw`mb-4`}>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about this app</Text>
-                <Text onPress={() => Linking.openURL(`mailto:${APP.SUPPORT_EMAIL}`)} style={[tw`text-base font-HKGrotesk-Regular underline mb-3`, { color: theme.colors.text.link }]}>
+                <Text onPress={() => Linking.openURL(`mailto:${APP.SUPPORT_EMAIL}`)} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
                     {APP.SUPPORT_EMAIL} ↗
+                </Text>
+                <Text onPress={() => Linking.openURL(APP.WEBSITE)} style={[tw`text-base font-HKGrotesk-Regular underline mb-3`, { color: theme.colors.text.link }]}>
+                    {APP.NAME} website ↗
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about your LubeLogger server</Text>
                 <Text onPress={() => Linking.openURL(LUBELOGGER.DOCS)} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
