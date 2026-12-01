@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Lugelogger Companion",
-    "slug": "carmainlogger",
+    "name": "GarageMo",
+    "slug": "garagemo",
     "version": "1.0.0",
-    "scheme": "lugeloggercompanion",
+    "scheme": "garagemo",
     "web": {
       "bundler": "metro",
       "output": "static",
@@ -49,7 +49,7 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
-          "project": "lugelogger-companion",
+          "project": "garagemo",
           "organization": "berinfo"
         }
       ],
@@ -72,7 +72,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.berinfo.lugeloggercompanion"
+      "bundleIdentifier": "com.berinfo.garagemo"
     },
     "android": {
       "edgeToEdgeEnabled": true,
@@ -80,7 +80,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#2563EB"
       },
-      "package": "com.berinfo.lugeloggercompanion"
+      "package": "com.berinfo.garagemo"
     },
     "extra": {
       "router": {

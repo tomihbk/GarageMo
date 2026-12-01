@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="./assets/icon.png" alt="Lugelogger Companion app icon" width="112" />
+  <img src="./assets/icon.png" alt="GarageMo app icon" width="112" />
 
-  # Lugelogger Companion
+  # GarageMo
 
   **Your vehicle records, wherever you go.**
 
-  An independent mobile companion for your self-hosted **Lugelogger** server.
+  An independent mobile companion for your self-hosted **LubeLogger** server.
 
   **Android:** preparing for release · **iOS:** planned
 </div>
@@ -14,9 +14,9 @@
 
 ## Overview
 
-Lugelogger Companion brings your vehicle management data to your phone. Connect it to your own Lugelogger server to view vehicle information, log records, review expenses, and keep up with maintenance while you're away from your computer.
+GarageMo brings your vehicle management data to your phone. Connect it to your own LubeLogger server to view vehicle information, log records, review expenses, and keep up with maintenance while you're away from your computer.
 
-The app is a **client**, not a replacement for the Lugelogger server. You need an existing, reachable Lugelogger instance to use it.
+The app is a **client**, not a replacement for the LubeLogger server. You need an existing, reachable LubeLogger instance to use it.
 
 > **Project status:** The Android app is approaching its first public release. iOS support is planned but has not yet completed platform-specific testing. Store download links will be added when available.
 
@@ -26,7 +26,7 @@ The app is a **client**, not a replacement for the Lugelogger server. You need a
 - **Record management** — create, view, edit, and delete fuel, odometer, service, repair, upgrade, and tax records.
 - **Maintenance reminders** — keep track of upcoming vehicle-related tasks.
 - **Statistics and expenses** — review vehicle usage, costs, and record summaries.
-- **Vehicle images** — display images from your authenticated Lugelogger server.
+- **Vehicle images** — display images from your authenticated LubeLogger server.
 - **Personal preferences** — configure distance and liquid units, currency display, and US/UK MPG preferences.
 - **Light and dark themes** — a mobile interface that adapts to your preferred appearance.
 - **Guided setup** — connect to your server, select a primary vehicle, and configure preferences during onboarding.
@@ -43,21 +43,21 @@ The app is a **client**, not a replacement for the Lugelogger server. You need a
 
 ## Requirements
 
-- A running **Lugelogger server** that your phone can reach.
-- Your server address and valid Lugelogger login credentials.
+- A running **LubeLogger server** that your phone can reach.
+- Your server address and valid LubeLogger login credentials.
 - An Android device for the currently tested platform.
 
 For access outside your home network, configure your own secure remote access to the server. **HTTPS is recommended**, particularly when using username/password authentication. The app also supports HTTP connections for local or self-hosted setups; avoid exposing an unencrypted server to the public internet.
 
 ## Getting started
 
-1. Install Lugelogger Companion when a release build is available.
+1. Install GarageMo when a release build is available.
 2. Open the app and follow the onboarding steps.
-3. Enter the URL of your Lugelogger server and your login credentials.
+3. Enter the URL of your LubeLogger server and your login credentials.
 4. Select your primary vehicle and preferred units.
 5. Start managing your vehicle records.
 
-The app connects to **your** Lugelogger instance; it does not provide a hosted Lugelogger account or server.
+The app connects to **your** LubeLogger instance; it does not provide a hosted LubeLogger account or server.
 
 ## Development
 
@@ -144,14 +144,14 @@ For **local Gradle release builds** (without EAS Build), the intended update cha
 
 ## Privacy and diagnostics
 
-Lugelogger Companion connects directly to the Lugelogger server you configure. Server connection settings and app preferences are managed locally on your device.
+GarageMo connects directly to the LubeLogger server you configure. Server connection settings and app preferences are managed locally on your device.
 
 The app integrates:
 
 - **Sentry** for crash and error diagnostics.
 - **PostHog** for aggregate product-usage analytics.
 
-A telemetry preference is available in the app's settings. The telemetry integration uses a randomly generated, pseudonymous identifier rather than your Lugelogger account identity. Manually tracked events are designed to describe actions (such as creating a record) without including server addresses, credentials, vehicle identifiers, or free-text record content.
+A telemetry preference is available in the app's settings. The telemetry integration uses a randomly generated, pseudonymous identifier rather than your LubeLogger account identity. Manually tracked events are designed to describe actions (such as creating a record) without including server addresses, credentials, vehicle identifiers, or free-text record content.
 
 Before public release, review the app's privacy policy and the actual behavior of all integrated SDKs. Do not treat this README as a substitute for the published privacy disclosure.
 
@@ -168,9 +168,9 @@ Bug reports, suggestions, and contributions are welcome through this repository'
 
 When reporting a bug, include your app version, Android/iOS version, steps to reproduce, and a description of the expected behavior. **Do not include server credentials, authorization headers, private server URLs, license plates, VINs, or other personal vehicle data** in public issues or logs.
 
-## Relationship to Lugelogger
+## Relationship to LubeLogger
 
-Lugelogger Companion is an **independently developed companion app** for the Lugelogger server project. It is not the server itself. Lugelogger remains a separate project with its own maintainers, documentation, and licensing.
+GarageMo is an **independently developed companion app** for the LubeLogger server project. It is not the server itself. LubeLogger remains a separate project with its own maintainers, documentation, and licensing.
 
 ## License
 
