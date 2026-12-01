@@ -3,23 +3,31 @@ import { ScrollView, View, Text, Linking, Image } from "react-native"
 import { useTheme } from "~/hooks/useTheme";
 import tw from "~/tw.config"
 import AnimatedPressable from "./Animations/AnimatedPressable";
+import Constants from "expo-constants"
+
+const SUPPORT_EMAIL = "info@berinfo.ch"
 
 export default function AboutScreen() {
     const theme = useTheme()
     return (
         <ScrollView style={tw`flex flex-col`}>
+            {/* 1. This app: name and version come from app.json, so a rename only happens there */}
             <View style={tw`mb-3`}>
                 <Image source={require('~/assets/icon.png')} style={tw`w-[100px] h-[100px] rounded-3xl m-auto`} resizeMode="contain" />
-                <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-2 text-center`, { color: theme.colors.text.primary }]}>
-                    LubeLogger Mobile
-                    {/* TODO Rename app */}
+                <Text style={[tw`text-2xl font-HKGrotesk-Bold text-center`, { color: theme.colors.text.primary }]}>
+                    {Constants.expoConfig?.name}
+                </Text>
+                <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
+                    Version {Constants.expoConfig?.version}
+                </Text>
+                <Text style={[tw`text-base font-HKGrotesk-SemiBold leading-6 mb-2 text-center`, { color: theme.colors.text.primary }]}>
+                    An independent mobile companion for your self-hosted LubeLogger server.
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-Regular leading-6 mb-1`, { color: theme.colors.text.secondary }]}>
                     A beautifully crafted mobile experience for your vehicle maintenance.
                     This React Native app transforms LubeLogger's powerful features into a modern, intuitive, and mobile first experience.
                 </Text>
             </View>
-            {/* // TODO Make sure to add website or github or other related info */}
             <Text style={[tw`text-xl font-HKGrotesk-Bold mb-3`, { color: theme.colors.text.primary }]}>
                 Using this app
             </Text>
@@ -95,46 +103,30 @@ export default function AboutScreen() {
                 to access and interact with it on your phone.
             </Text>
 
-            {/* About LubeLogger */}
-            <AnimatedPressable onPress={() => Linking.openURL("https://github.com/hargata/lubelog")}>
-                <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.link }]}>
-                    About LubeLogger ↗
-                </Text>
-            </AnimatedPressable>
+            {/* 2. Credit: LubeLogger is their project, kept clearly apart from this app */}
+            <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>
+                Built for LubeLogger
+            </Text>
             <Text style={[tw`text-base font-HKGrotesk-Regular leading-6 mb-3`, { color: theme.colors.text.secondary }]}>
                 LubeLogger is the powerful, open-source backend that makes all of this
                 possible. Created by Hargata Softworks, it's a self-hosted platform
                 that replaces messy spreadsheets and scattered receipts with organized,
                 collaborative vehicle maintenance tracking.
             </Text>
-
-            {/* Open Source */}
-            <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>
-                Open Source & Free
-            </Text>
             <Text style={[tw`text-base font-HKGrotesk-Regular leading-6 mb-3`, { color: theme.colors.text.secondary }]}>
                 LubeLogger is completely free and open-source, licensed under MIT for
                 both personal and commercial use. No subscriptions, no tracking, no
                 cloud dependencies—just pure, self-hosted vehicle maintenance.
             </Text>
-            <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5 mb-4`, { color: theme.colors.text.primary }]}>
+            <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5 mb-3`, { color: theme.colors.text.primary }]}>
                 If you love the ecosystem, consider supporting the LubeLogger project
                 on Patreon or making a donation to help keep development going.
             </Text>
-
-            {/* Resources */}
-            <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>Resources</Text>
-            <View style={tw`mb-4`}>
-                <Text onPress={() => Linking.openURL("https://github.com/hargata/lubelog")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
-                    GitHub Repository ↗
+            <AnimatedPressable onPress={() => Linking.openURL("https://github.com/hargata/lubelog")}>
+                <Text style={[tw`text-base font-HKGrotesk-Regular underline mb-2`, { color: theme.colors.text.link }]}>
+                    LubeLogger on GitHub ↗
                 </Text>
-                <Text onPress={() => Linking.openURL("https://docs.lubelogger.com")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
-                    Documentation ↗
-                </Text>
-                <Text onPress={() => Linking.openURL("mailto:hargatasoftworks@gmail.com")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
-                    Contact Hargata Softworks ↗
-                </Text>
-            </View>
+            </AnimatedPressable>
 
             {/* Important Note */}
             <View style={[tw`rounded-xl p-4 mb-4 mt-2`, { backgroundColor: theme.colors.status.remark }]}>
@@ -142,9 +134,25 @@ export default function AboutScreen() {
                     {"\u27C1"} Important Note
                 </Text>
                 <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5`, { color: theme.colors.text.secondary }]}>
-                    This mobile app is an independent project and not officially affiliated
-                    with LubeLogger or Hargata Softworks. It's built by enthusiasts who
-                    wanted a better mobile experience for LubeLogger's excellent platform.
+                    This mobile app is an independent project and not affiliated with or
+                    endorsed by LubeLogger or Hargata Softworks. You need your own
+                    LubeLogger server to use it.
+                </Text>
+            </View>
+
+            {/* 3. Support: split by topic so app questions don't land at the LubeLogger maintainers */}
+            <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>Support</Text>
+            <View style={tw`mb-4`}>
+                <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about this app</Text>
+                <Text onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} style={[tw`text-base font-HKGrotesk-Regular underline mb-3`, { color: theme.colors.text.link }]}>
+                    {SUPPORT_EMAIL} ↗
+                </Text>
+                <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about your LubeLogger server</Text>
+                <Text onPress={() => Linking.openURL("https://docs.lubelogger.com")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
+                    LubeLogger Documentation ↗
+                </Text>
+                <Text onPress={() => Linking.openURL("https://github.com/hargata/lubelog")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
+                    LubeLogger on GitHub ↗
                 </Text>
             </View>
 
@@ -154,7 +162,7 @@ export default function AboutScreen() {
                     Made with ❤️ for vehicle enthusiasts
                 </Text>
                 <Text style={[tw`text-xs font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>
-                    LubeLogger by // TODO Insert App dev or company name
+                    by Berinfo
                 </Text>
             </View>
         </ScrollView>
