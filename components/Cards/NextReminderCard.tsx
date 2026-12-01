@@ -23,13 +23,15 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
     const {
         data: ReminderRecords,
         isPending: isReminderRecordsFetching,
+        isError: isReminderError,
     } = useReminderRecords(carId)
 
     const nextReminder = useMemo(() => {
-        if (!ReminderRecords || !lastOdometerRecord) return null
+        if (!ReminderRecords) return null
 
         const now = new Date()
-        const currentOdometer = parseInt(lastOdometerRecord)
+        // No odometer record yet: date reminders must still show
+        const currentOdometer = Number(lastOdometerRecord) || 0
 
         const upcoming = ReminderRecords
             .map(reminder => {
@@ -41,14 +43,17 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                 const distanceUntilDue =
                     parseInt(reminder.dueOdometer) - currentOdometer
 
-                // 🚨 Only keep VALID future values
-                const validDays = daysUntilDue >= 0 ? daysUntilDue : Infinity
-                const validDistance = distanceUntilDue >= 0 ? distanceUntilDue : Infinity
+                // Overdue values (negative) are kept: they sort first because they matter the most
+                const validDays = isNaN(daysUntilDue) ? Infinity : daysUntilDue
+                const validDistance = isNaN(distanceUntilDue) ? Infinity : distanceUntilDue
+
+                // userMetric is the user's "Remind me by" choice; metric is the side the server found most urgent
+                const remindBy = reminder.userMetric ?? reminder.metric
 
                 let nextDueMetric: "Date" | "Odometer"
                 let compareValue: number
 
-                if (reminder.metric === "Both") {
+                if (remindBy === "Both") {
                     if (validDays <= validDistance) {
                         nextDueMetric = "Date"
                         compareValue = validDays
@@ -56,7 +61,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                         nextDueMetric = "Odometer"
                         compareValue = validDistance
                     }
-                } else if (reminder.metric === "Date") {
+                } else if (remindBy === "Date") {
                     nextDueMetric = "Date"
                     compareValue = validDays
                 } else {
@@ -66,6 +71,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
 
                 return {
                     ...reminder,
+                    remindBy,
                     dueDateObj: dueDate,
                     daysUntilDue,
                     distanceUntilDue,
@@ -73,7 +79,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                     compareValue
                 }
             })
-            // ❗ Only keep reminders that still have something upcoming
+            // Only drop reminders without a usable due value
             .filter(r => r.compareValue !== Infinity)
             .sort((a, b) => a.compareValue - b.compareValue)
 
@@ -87,6 +93,13 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                 <ActivityIndicator color={theme.colors.brand.primary} />
             </View>
         )
+    }
+
+    if (isReminderError) {
+        return (
+            <View style={[tw`rounded-2xl p-4 mt-4 border`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>
+                <Text style={[tw`font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]}>Reminders could not be loaded</Text>
+            </View>)
     }
 
     if (!nextReminder) {
@@ -104,7 +117,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                 </View>
                 <View style={tw`flex-1`}>
                     <View style={tw`flex-row items-center gap-3 mb-2`}>
-                        <Text style={[tw`text-lg font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>Next Reminder</Text>
+                        <Text style={[tw`text-lg font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>{nextReminder.compareValue < 0 ? "Overdue Reminder" : "Next Reminder"}</Text>
                         {/* <View style={tw`bg-red-200 px-3 py-1 rounded`}>
                             <Text style={tw`text-xs font-HKGrotesk-Bold`}>
                                 {nextReminder?.urgency && nextReminder?.urgency.replace(/([A-Z])/g, ' $1').trim()}
@@ -120,20 +133,19 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                                 ? `${nextReminder.dueOdometer}${preferredDistanceMeasurement}`
                                 : null}
 
-                        {/* Separator only if BOTH exist */}
-                        {nextReminder.dueDate &&
-                            nextReminder.dueOdometer &&
-                            nextReminder.nextDueMetric &&
+                        {/* Separator and secondary only when the user picked Both: a Date reminder still has a stored odometer, and the other way around */}
+                        {nextReminder.remindBy === "Both" &&
+                            nextReminder.dueDate &&
                             parseInt(nextReminder.dueOdometer) > 0 && " or "}
 
                         {/* Secondary (the other metric) */}
-                        {nextReminder.nextDueMetric === "Date" &&
-                            nextReminder.dueOdometer && parseInt(nextReminder.dueOdometer) > 0
-                            ? `${nextReminder.dueOdometer}${preferredDistanceMeasurement}`
-                            : nextReminder.nextDueMetric === "Odometer" &&
-                                nextReminder.dueDate
-                                ? DateHandler(nextReminder.dueDate).toString()
-                                : null}
+                        {nextReminder.remindBy !== "Both"
+                            ? null
+                            : nextReminder.nextDueMetric === "Date" && parseInt(nextReminder.dueOdometer) > 0
+                                ? `${nextReminder.dueOdometer}${preferredDistanceMeasurement}`
+                                : nextReminder.nextDueMetric === "Odometer" && nextReminder.dueDate
+                                    ? DateHandler(nextReminder.dueDate).toString()
+                                    : null}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]}>
                         {nextReminder.description}
