@@ -5,7 +5,7 @@ import { KeyboardController, KeyboardProvider } from "react-native-keyboard-cont
 import * as Sentry from "@sentry/react-native"
 import { Platform } from "react-native"
 import useThemeStore from "~/stores/themeStore"
-import Constants from "expo-constants"
+import { APP } from "~/constants/app"
 import ErrorFallback from "~/components/ErrorFallback"
 import { PostHogProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
@@ -38,7 +38,7 @@ Sentry.init({
 })
 
 Sentry.setTag("platform", Platform.OS)
-Sentry.setTag("app_version", Constants.expoConfig?.version ?? "unknown")
+Sentry.setTag("app_version", APP.VERSION)
 
 export default Sentry.wrap(function RootLayout() {
   const { colorScheme } = useThemeStore()

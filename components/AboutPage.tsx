@@ -3,23 +3,21 @@ import { ScrollView, View, Text, Linking, Image } from "react-native"
 import { useTheme } from "~/hooks/useTheme";
 import tw from "~/tw.config"
 import AnimatedPressable from "./Animations/AnimatedPressable";
-import Constants from "expo-constants"
+import { APP, LUBELOGGER } from "~/constants/app"
 import { MIN_SERVER_VERSION, TESTED_SERVER_VERSION } from "~/utils/VersionHandler"
-
-const SUPPORT_EMAIL = "info@berinfo.ch"
 
 export default function AboutScreen() {
     const theme = useTheme()
     return (
         <ScrollView style={tw`flex flex-col`}>
-            {/* 1. This app: name and version come from app.json, so a rename only happens there */}
+            {/* 1. This app */}
             <View style={tw`mb-3`}>
                 <Image source={require('~/assets/icon.png')} style={tw`w-[100px] h-[100px] rounded-3xl m-auto`} resizeMode="contain" />
                 <Text style={[tw`text-2xl font-HKGrotesk-Bold text-center`, { color: theme.colors.text.primary }]}>
-                    {Constants.expoConfig?.name}
+                    {APP.NAME}
                 </Text>
                 <Text style={[tw`text-sm font-HKGrotesk-Regular text-center`, { color: theme.colors.text.secondary }]}>
-                    Version {Constants.expoConfig?.version}
+                    Version {APP.VERSION}
                 </Text>
                 <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
                     Works with LubeLogger {MIN_SERVER_VERSION} to {TESTED_SERVER_VERSION}
@@ -126,7 +124,7 @@ export default function AboutScreen() {
                 If you love the ecosystem, consider supporting the LubeLogger project
                 on Patreon or making a donation to help keep development going.
             </Text>
-            <AnimatedPressable onPress={() => Linking.openURL("https://github.com/hargata/lubelog")}>
+            <AnimatedPressable onPress={() => Linking.openURL(LUBELOGGER.GITHUB)}>
                 <Text style={[tw`text-base font-HKGrotesk-Regular underline mb-2`, { color: theme.colors.text.link }]}>
                     LubeLogger on GitHub ↗
                 </Text>
@@ -148,14 +146,14 @@ export default function AboutScreen() {
             <Text style={[tw`text-xl font-HKGrotesk-Bold mt-4 mb-3`, { color: theme.colors.text.primary }]}>Support</Text>
             <View style={tw`mb-4`}>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about this app</Text>
-                <Text onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} style={[tw`text-base font-HKGrotesk-Regular underline mb-3`, { color: theme.colors.text.link }]}>
-                    {SUPPORT_EMAIL} ↗
+                <Text onPress={() => Linking.openURL(`mailto:${APP.SUPPORT_EMAIL}`)} style={[tw`text-base font-HKGrotesk-Regular underline mb-3`, { color: theme.colors.text.link }]}>
+                    {APP.SUPPORT_EMAIL} ↗
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Questions about your LubeLogger server</Text>
-                <Text onPress={() => Linking.openURL("https://docs.lubelogger.com")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
+                <Text onPress={() => Linking.openURL(LUBELOGGER.DOCS)} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
                     LubeLogger Documentation ↗
                 </Text>
-                <Text onPress={() => Linking.openURL("https://github.com/hargata/lubelog")} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
+                <Text onPress={() => Linking.openURL(LUBELOGGER.GITHUB)} style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>
                     LubeLogger on GitHub ↗
                 </Text>
             </View>
