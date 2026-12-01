@@ -4,7 +4,7 @@ import tw from '~/tw.config'
 import { LinearGradient } from 'expo-linear-gradient'
 import GlobalStateStore from '~/stores/globalStateStore'
 import { Calendar, Gauge } from 'lucide-react-native'
-import AuthenticatedImage from './AuthenticatedImage'
+import VehicleImage from './VehicleImage'
 import { useFetchImageAccent } from '~/hooks/useFetchImageAccent'
 import { router } from 'expo-router'
 import useThemeStore from '~/stores/themeStore'
@@ -37,7 +37,7 @@ const FavoriteCarShowcase = (props: FavoriteCarShowCaseProps) => {
             })
         }}>
             <View style={[tw`relative overflow-hidden rounded-3xl h-[${CARD_HEIGHT}] shadow-xl dark:shadow-none shadow-blue-900/80`,{elevation: colorScheme === 'light' ? 10 : 0}]}>
-                <AuthenticatedImage
+                <VehicleImage
                     uri={props.CarPhotoUri}
                     style={StyleSheet.absoluteFill}
                     resizeMode="cover" />

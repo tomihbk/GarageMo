@@ -56,6 +56,23 @@ export type VehicleInfo = {
   dashboardMetrics: any[]
   vehicleIdentifier: string
 }
+export type VehicleForm = {
+  id?: number
+  year: number
+  make: string
+  model: string
+  licensePlate: string
+  identifier: string
+  fuelType: "Gasoline" | "Diesel" | "Electric"
+  useEngineHours: boolean
+  odometerOptional: boolean
+  tags: string
+  extraFields?: any[]
+}
+export type ServerVersion = {
+  currentVersion: string
+  latestVersion: string
+}
 export type UserInfo = {
   username: string
   emailAddress: string

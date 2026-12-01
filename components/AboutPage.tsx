@@ -4,6 +4,7 @@ import { useTheme } from "~/hooks/useTheme";
 import tw from "~/tw.config"
 import AnimatedPressable from "./Animations/AnimatedPressable";
 import Constants from "expo-constants"
+import { MIN_SERVER_VERSION, TESTED_SERVER_VERSION } from "~/utils/VersionHandler"
 
 const SUPPORT_EMAIL = "info@berinfo.ch"
 
@@ -17,8 +18,11 @@ export default function AboutScreen() {
                 <Text style={[tw`text-2xl font-HKGrotesk-Bold text-center`, { color: theme.colors.text.primary }]}>
                     {Constants.expoConfig?.name}
                 </Text>
-                <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
+                <Text style={[tw`text-sm font-HKGrotesk-Regular text-center`, { color: theme.colors.text.secondary }]}>
                     Version {Constants.expoConfig?.version}
+                </Text>
+                <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
+                    Works with LubeLogger {MIN_SERVER_VERSION} to {TESTED_SERVER_VERSION}
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold leading-6 mb-2 text-center`, { color: theme.colors.text.primary }]}>
                     An independent mobile companion for your self-hosted LubeLogger server.

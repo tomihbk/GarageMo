@@ -1,10 +1,11 @@
 import { View, Text, ScrollView, Dimensions } from 'react-native'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { FlashList } from '@shopify/flash-list'
 import { RecordBase } from '~/api/records-base.types'
-import { useOdometerRecords, useServiceRecords, useRepairRecords, useUpgradeRecords, useFuelRecords, useTaxRecords, useReminderRecords } from '~/hooks/api/index'
+import { useOdometerRecords, useServiceRecords, useRepairRecords, useUpgradeRecords, useFuelRecords, useTaxRecords, useReminderRecords, useGetAllVehicles, useServerSupports } from '~/hooks/api/index'
+import { Pencil } from 'lucide-react-native'
 import { FuelRecordAdd, OdometerRecord, FuelRecordGet, ReminderRecord } from '~/api/index-records.types'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import GlobalStateStore from '~/stores/globalStateStore'
@@ -40,7 +41,12 @@ const CarDetail = () => {
   const { data: FuelRecords, isPending: isFuelRecordsFetching, isError: isFuelError } = useFuelRecords(carId)
   const { data: TaxRecords, isPending: isTaxRecordsFetching, isError: isTaxError } = useTaxRecords(carId)
   const { data: ReminderRecords, isPending: isReminderRecordsFetching, isError: isReminderError } = useReminderRecords(carId)
+  const { data: vehicleList } = useGetAllVehicles()
+  const { isSupported: canEditVehicle } = useServerSupports("vehicleManagement")
 
+  // The route param is stale after an edit: prefer the live list
+  const vehicle = vehicleList?.find((item) => item.id === carId)
+  const headerVehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : vehicleName
   const { setSelectedTabName, selectedTabName } = GlobalStateStore((state) => state)
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
@@ -321,7 +327,12 @@ const CarDetail = () => {
   return (
     <View style={[tw`flex-1 px-3`, { backgroundColor: theme.colors.background.default }]}>
       <Stack.Screen options={{
-        headerTitle: () => <Text style={[tw`text-xl font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]} numberOfLines={1}>{vehicleName}</Text>,
+        headerTitle: () => <Text style={[tw`text-xl font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]} numberOfLines={1}>{headerVehicleName}</Text>,
+        headerRight: () => canEditVehicle
+          ? <AnimatedPressable hitSlop={10} onPress={() => router.push({ pathname: "/vehicle-form", params: { vehicleId: CarId } })}>
+            <Pencil size={20} color={theme.colors.text.primary} />
+          </AnimatedPressable>
+          : null,
       }} />
       <AnimatedSection delay={60} duration={400} direction='right'>
         <Animated.ScrollView

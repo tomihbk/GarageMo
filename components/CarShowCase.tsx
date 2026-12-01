@@ -6,10 +6,7 @@ import { Heart } from 'lucide-react-native'
 import { router } from 'expo-router'
 import GlobalStateStore from '~/stores/globalStateStore'
 import { useLastOdometerRecord } from '~/hooks/api/use-get-odometerrecords'
-import AuthenticatedImage from './AuthenticatedImage'
-import { useTheme } from '~/hooks/useTheme'
-import { darken } from 'polished'
-import useThemeStore from '~/stores/themeStore'
+import VehicleImage from './VehicleImage'
 import AnimatedPressable from './Animations/AnimatedPressable'
 import { useAnalytics } from '~/utils/Analytics'
 
@@ -26,9 +23,6 @@ const CarShowCase = (props: CarShowCaseProps) => {
     const { setFavoriteCar, favoriteCarId } = GlobalStateStore((state) => state)
     const { data: lastOdometerRecord } = useLastOdometerRecord(props.carId)
     const { preferredDistanceMeasurement } = GlobalStateStore((state) => state)
-    const theme = useTheme()
-    const { colorScheme } = useThemeStore()
-    const colorTintValue = colorScheme === 'light' ? .4 : .4
     const analytics = useAnalytics()
 
     return (
@@ -37,9 +31,9 @@ const CarShowCase = (props: CarShowCaseProps) => {
             params: { id: props.carId, actionType: "home", vehicleName: props.vehicleName }
         })}>
             <View style={[tw`h-52 rounded-2xl overflow-hidden`]}>
-                <AuthenticatedImage uri={props.CarPhotoUri} resizeMode="cover" style={tw`absolute w-full h-full`} />
+                <VehicleImage uri={props.CarPhotoUri} resizeMode="cover" style={tw`absolute w-full h-full`} />
                 <LinearGradient
-                    colors={[darken(colorTintValue, theme.colors.brand.primary), 'transparent']}
+                    colors={['rgba(0,0,0,0.85)', 'transparent']}
                     style={tw`flex flex-col w-full h-full`}
                     start={{ x: 0, y: 1 }}
                     end={{ x: 0, y: .3 }}>

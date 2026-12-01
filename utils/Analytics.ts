@@ -18,6 +18,14 @@ export const useAnalytics = () => {
       posthog.capture("vehicle_added")
     },
 
+    vehicleUpdated() {
+      posthog.capture("vehicle_updated")
+    },
+
+    vehicleDeleted() {
+      posthog.capture("vehicle_deleted")
+    },
+
     primaryVehicleChanged() {
       posthog.capture("primary_vehicle_changed")
     },

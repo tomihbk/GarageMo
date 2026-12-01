@@ -83,6 +83,12 @@ export default Sentry.wrap(function RootLayout() {
                   animation: "slide_from_bottom",
                 }} />
 
+              <Stack.Screen
+                name="vehicle-form"
+                options={{
+                  animation: "slide_from_bottom",
+                }} />
+
             </Stack>
           </QueryClientProvider>
         </KeyboardProvider>
