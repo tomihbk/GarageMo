@@ -24,6 +24,12 @@ import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import { useAnalytics } from "~/utils/Analytics"
 
+// Language picker is not part of the MVP (translations incomplete): set to true to bring it back
+const SHOW_LANGUAGE_PICKER = false
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.berinfo.lugeloggercompanion"
+// The app's own repository is still private: set to true once it is open source
+const SHOW_GITHUB_REPO = false
+const GITHUB_REPO_URL = "https://github.com/tomihbk/Lugelogger-Companion/"
 
 const Settings = () => {
   const { t } = useTranslation()
@@ -107,7 +113,7 @@ const Settings = () => {
               </Modal>
             </SettingRow>
 
-            <SettingRow
+            {SHOW_LANGUAGE_PICKER && <SettingRow
               icon={<Languages size={20} color={theme.colors.text.primary} />}
               label="Language"
               onPress={() => setModalLanguageVisibile(!modalLanguageVisible)}
@@ -150,7 +156,7 @@ const Settings = () => {
                   </ScrollView>
                 </SafeAreaView>
               </Modal>
-            </SettingRow>
+            </SettingRow>}
           </View>
         </AnimatedSection>
 
@@ -303,17 +309,16 @@ const Settings = () => {
               </Modal>
             </SettingRow>
 
-            <SettingRow
+            {SHOW_GITHUB_REPO && <SettingRow
               icon={<GitBranch size={20} color={theme.colors.text.primary} />}
-              label="Github"
+              label="GitHub"
               onPress={() => {
                 analytics.settingChanged("github_consulted")
-                Linking.openURL("https://github.com/hargata/lubelog")
+                Linking.openURL(GITHUB_REPO_URL)
               }}
-              // #TODO : Add your repo link
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
-            </SettingRow>
+            </SettingRow>}
           </View>
         </AnimatedSection>
 
@@ -323,21 +328,18 @@ const Settings = () => {
           </AnimatedPressable>
         )}
 
-        <AnimatedSection delay={240}>
+        {/* Android only until the app is on the App Store (no App Store ID yet). The https link opens the Play Store app, or the browser without it */}
+        {Platform.OS === 'android' && <AnimatedSection delay={240}>
           <AnimatedPressable style={[tw`mt-6 p-2 rounded-full border`, { backgroundColor: theme.colors.background.default, color: theme.colors.text.primary, borderColor: theme.colors.brand.primary + "60" }]} onPress={() => {
             analytics.settingChanged("rate_app_button_pressed")
-            if (Platform.OS === 'ios') {
-              Linking.openURL('itms-apps://apps.apple.com/app/idYOUR_APP_ID?action=write-review');
-            } else if (Platform.OS === 'android') {
-              Linking.openURL('market://details?id=YOUR_PACKAGE_NAME');
-            } {/* // #TODO : Add link to app store / play store */ }
+            Linking.openURL(PLAY_STORE_URL)
           }}>
             <View style={tw`flex flex-row items-center justify-center`}>
-              <Text style={[tw`text-lg font-HKGrotesk-Medium text-center`, { color: theme.colors.text.primary }]}>Rate App on {Platform.OS == 'android' ? 'PlayStore' : 'App Store'}</Text>
+              <Text style={[tw`text-lg font-HKGrotesk-Medium text-center`, { color: theme.colors.text.primary }]}>Rate App on PlayStore</Text>
               <ArrowRight size={20} color={theme.colors.text.primary} />
             </View>
           </AnimatedPressable>
-        </AnimatedSection>
+        </AnimatedSection>}
       </ScrollView>
     </SafeAreaView>
   )
