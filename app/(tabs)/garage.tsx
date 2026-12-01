@@ -1,9 +1,11 @@
 import React from "react"
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native'
+import { View, Text, ScrollView, ActivityIndicator, Alert } from 'react-native'
 import tw from '~/tw.config'
 import { useTranslation } from "react-i18next"
 import CarShowCase from "~/components/CarShowCase"
-import { useGetAllVehicles } from "~/hooks/api"
+import { useGetAllVehicles, useServerSupports } from "~/hooks/api"
+import { router } from "expo-router"
+import { Plus } from "lucide-react-native"
 import { VehicleInfo } from "~/api/index-records.types"
 import { useTheme } from "~/hooks/useTheme"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -19,13 +21,26 @@ export default function garage() {
   const theme = useTheme()
   const tabBarHeight = useBottomTabBarHeight()
   const serverURL = ServerSettingsStore((state) => state.settings?.serverURL)
+  const { isSupported: canAddVehicle, serverVersion, minVersion } = useServerSupports("vehicleManagement")
+
+  // Stays tappable on older servers so the user learns why it's dimmed
+  const addVehicle = () => {
+    if (canAddVehicle) return router.push("/vehicle-form")
+    Alert.alert("Update your server", `Adding vehicles requires LubeLogger ${minVersion} or newer. Your server runs ${serverVersion}.`)
+  }
 
   return (
     <SafeAreaView edges={["top", "left", "right"]}>
 
       <AnimatedSection>
-        <View style={tw`px-5 mb-5`}>
+        <View style={tw`px-5 mb-5 flex-row items-center justify-between`}>
           <Text style={[tw`text-2xl font-HKGrotesk-Black`, { color: theme.colors.text.primary }]} numberOfLines={1}>{t("Garage")}</Text>
+          {canAddVehicle !== undefined &&
+            <AnimatedPressable hitSlop={10} onPress={addVehicle}
+              style={[tw`flex-row items-center pl-2.5 pr-3.5 py-1.5 rounded-full`, { backgroundColor: theme.colors.brand.primary, opacity: canAddVehicle ? 1 : 0.4 }]}>
+              <Plus color="white" size={18} />
+              <Text style={tw`ml-1 text-white font-HKGrotesk-SemiBold text-sm`}>Add</Text>
+            </AnimatedPressable>}
         </View>
       </AnimatedSection>
 
@@ -54,12 +69,6 @@ export default function garage() {
         }
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 }}>
           <View style={tw`flex flex-row flex-wrap mb-16`}>
-            {/* <AnimatedPressable style={tw`flex flex-row w-7/12 text-2xl mt-4 font-bold bg-blue-500 p-2 rounded-xl`} onPress={() => router.push({
-          pathname: "/car/NewCarForm"
-        })}> // Function not supported by API yet
-          <CirclePlus color="white" size={24} />
-          <Text style={tw`text-center font-semibold self-center ml-3 text-white`}>{t("Add_New_Vehicle").toUpperCase()}</Text>
-        </AnimatedPressable> */}
             {!isError && vehicleList?.map((vehicle: VehicleInfo, index: number) => (
               <AnimatedSection
                 key={vehicle.id}

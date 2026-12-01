@@ -37,8 +37,15 @@ export {
 } from "./use-get-taxrecords"
 export {
   useGetAllVehicles,
-  useGetVehicle
+  useGetVehicle,
+  useAddVehicle,
+  useUpdateVehicle,
+  useDeleteVehicle,
 } from "./use-get-vehicleinfos"
+export {
+  useServerVersion,
+  useServerSupports,
+} from "./use-get-serverversion"
 export {
   useGetUserInfo,
 } from "./use-get-userinfo"
