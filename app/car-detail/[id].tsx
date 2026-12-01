@@ -47,7 +47,6 @@ const CarDetail = () => {
   // The route param is stale after an edit: prefer the live list
   const vehicle = vehicleList?.find((item) => item.id === carId)
   const headerVehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : vehicleName
-
   const { setSelectedTabName, selectedTabName } = GlobalStateStore((state) => state)
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
