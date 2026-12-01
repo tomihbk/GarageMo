@@ -11,7 +11,7 @@ import { PostHogProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
 import GlobalStateStore from "~/stores/globalStateStore"
 
-export const queryClient = new QueryClient()
+export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
 Sentry.init({
   dsn: "https://3ddb7d96c7ee4b67b6a3ae86e0d11b03@o4512006388121600.ingest.de.sentry.io/4512006390415440",

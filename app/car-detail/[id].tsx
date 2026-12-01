@@ -23,6 +23,8 @@ import ReminderCard from '~/components/Cards/ReminderCard'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
 import AnimatedSection from "~/components/Animations/AnimatedSection"
+import AnimatedPressable from '~/components/Animations/AnimatedPressable'
+import { queryClient } from '~/app/_layout'
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useAnalytics } from '~/utils/Analytics'
 
@@ -353,10 +355,19 @@ const CarDetail = () => {
         </AnimatedSection>
       ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
         <AnimatedSection direction="fade" duration={200}>
-          <View style={tw`flex-1 items-center justify-center`}>
-            <Text style={{ color: theme.colors.text.primary }}>
+          <View style={tw`flex-1 items-center justify-center px-5`}>
+            <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
               Something went wrong
             </Text>
+            <Text style={[tw`font-HKGrotesk-Regular text-sm mt-1 text-center`, { color: theme.colors.text.secondary }]}>
+              Make sure the server is running and server settings have been correctly configured
+            </Text>
+            {/* Only the record lists that failed are fetched again */}
+            <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mt-4 w-1/2`}>
+              <Text style={[tw`p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
+                Retry
+              </Text>
+            </AnimatedPressable>
           </View>
         </AnimatedSection>
       ) : selectedDataSet.length === 0 && selectedTabName != 'home' && selectedTabName != 'notes' ? (

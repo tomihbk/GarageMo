@@ -17,7 +17,7 @@ export const getQueryKey = (
 }
 
 export const useGetAllVehicles = () => {
-  const query = useQuery<VehicleInfo>({
+  const query = useQuery<VehicleInfo[]>({
     queryKey: getQueryKey("all-vehicules-data"),
     queryFn: async () => await getAllVehicles(),
   })

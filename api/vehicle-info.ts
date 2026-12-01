@@ -5,7 +5,7 @@ const ENDPOINT_vehicles = "/api/vehicles"
 const ENDPOINT_vehicle = "/api/vehicle/info"
 
 export const getAllVehicles = async () => {
-  const { data } = await axios.get<VehicleInfo>(ENDPOINT_vehicles)
+  const { data } = await axios.get<VehicleInfo[]>(ENDPOINT_vehicles)
   return data
 }
 

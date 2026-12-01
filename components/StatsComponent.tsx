@@ -2,6 +2,7 @@ import { View, Text } from 'react-native'
 import React from 'react'
 import tw from '~/tw.config'
 import { Banknote, CalendarDays, Coins, Hash, Ruler } from 'lucide-react-native'
+import NumberHandler from '~/utils/NumberHandler'
 type StatsComponentPropType = {
     themeColor: string
     backgroundColor?: string
@@ -22,7 +23,7 @@ const StatsComponent = (props: StatsComponentPropType) => {
             case amount >= 1_000:
                 return `${(amount / 1_000).toFixed(1)}k`
             default:
-                return amount.toString()
+                return NumberHandler(amount)
         }
     }
 
