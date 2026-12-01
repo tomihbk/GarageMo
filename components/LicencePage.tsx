@@ -16,35 +16,35 @@ type licenseType = {
 const licenses = [
     {
         name: "Expo SDK",
-        version: "^51.0.32",
+        version: "~54.0.37",
         license: "MIT",
         author: "Expo",
         url: "https://expo.dev"
     },
     {
         name: "React",
-        version: "18.2.0",
+        version: "19.1.0",
         license: "MIT",
         author: "Meta Platforms, Inc.",
         url: "https://reactjs.org"
     },
     {
         name: "React Native",
-        version: "0.74.5",
+        version: "0.81.5",
         license: "MIT",
         author: "Meta Platforms, Inc.",
         url: "https://reactnative.dev"
     },
     {
         name: "React Navigation",
-        version: "^6.0.8",
+        version: "^7.0.14",
         license: "MIT",
         author: "React Navigation Contributors",
         url: "https://reactnavigation.org"
     },
     {
         name: "Expo Router",
-        version: "~3.5.14",
+        version: "~6.0.24",
         license: "MIT",
         author: "Expo",
         url: "https://expo.github.io/router"
@@ -79,35 +79,35 @@ const licenses = [
     },
     {
         name: "React Native Reanimated",
-        version: "~3.10.1",
+        version: "~4.1.1",
         license: "MIT",
         author: "Software Mansion",
         url: "https://docs.swmansion.com/react-native-reanimated"
     },
     {
         name: "React Native Gesture Handler",
-        version: "~2.16.1",
+        version: "~2.28.0",
         license: "MIT",
         author: "Software Mansion",
         url: "https://docs.swmansion.com/react-native-gesture-handler"
     },
     {
         name: "React Native SVG",
-        version: "15.2.0",
+        version: "15.12.1",
         license: "MIT",
         author: "React Native Community",
         url: "https://github.com/software-mansion/react-native-svg"
     },
     {
         name: "Lucide React Native",
-        version: "^0.441.0",
+        version: "^1.31.0",
         license: "ISC",
         author: "Lucide Contributors",
         url: "https://lucide.dev"
     },
     {
         name: "React Native MMKV",
-        version: "^2.12.2",
+        version: "^4.3.2",
         license: "MIT",
         author: "Marc Rousavy",
         url: "https://github.com/mrousavy/react-native-mmkv"
@@ -121,14 +121,14 @@ const licenses = [
     },
     {
         name: "Shopify Flash List",
-        version: "1.6.4",
+        version: "2.0.2",
         license: "MIT",
         author: "Shopify",
         url: "https://shopify.github.io/flash-list"
     },
     {
         name: "Shopify React Native Skia",
-        version: "^1.2.3",
+        version: "2.2.12",
         license: "MIT",
         author: "Shopify",
         url: "https://shopify.github.io/react-native-skia"
@@ -181,6 +181,27 @@ const licenses = [
         license: "MIT",
         author: "Mathias Bynens",
         url: "https://github.com/mathiasbynens/utf8.js"
+    },
+    {
+        name: "Sentry React Native",
+        version: "~7.2.0",
+        license: "MIT",
+        author: "Functional Software, Inc.",
+        url: "https://github.com/getsentry/sentry-react-native"
+    },
+    {
+        name: "PostHog React Native",
+        version: "^4.44.0",
+        license: "MIT",
+        author: "PostHog Inc.",
+        url: "https://github.com/PostHog/posthog-js"
+    },
+    {
+        name: "React Native Keyboard Controller",
+        version: "1.18.5",
+        license: "MIT",
+        author: "Kiryl Ziusko",
+        url: "https://github.com/kirillzyusko/react-native-keyboard-controller"
     }
 ]
 
