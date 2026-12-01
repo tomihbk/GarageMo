@@ -12,6 +12,7 @@ import ModernSwitch from "~/components/ModernSwitch"
 import { Flag } from "~/assets/flags/"
 import CurrencySelector from "~/components/CurrencySelector"
 import ServerSettings from "~/components/ServerSettings"
+import ServerCompatibility from "~/components/ServerCompatibility"
 import AboutScreen from "~/components/AboutPage"
 import LicensesScreen from "~/components/LicencePage"
 import ThemeSetting from "~/components/ThemeSettings"
@@ -240,6 +241,7 @@ const Settings = () => {
                     <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Server Settings</Text>
                   </View>
                   <ScrollView showsVerticalScrollIndicator={false}>
+                    <ServerCompatibility />
                     <ServerSettings onSave={() => { setModalServerVisible(!modalServerVisible) }} />
                   </ScrollView>
                 </SafeAreaView>

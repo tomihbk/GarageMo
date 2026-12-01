@@ -18,6 +18,7 @@ import AnimatedSection from "~/components/Animations/AnimatedSection"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import { useTheme } from "~/hooks/useTheme"
 import { queryClient } from "~/app/_layout"
+import ServerCompatibility from "~/components/ServerCompatibility"
 
 export default function Home() {
   const { t } = useTranslation()
@@ -47,6 +48,7 @@ export default function Home() {
         <View style={tw`p-5 py-0`}>
           <AnimatedSection>
             <GreetingHeader brand={vehicleWithoutStats.make} userName={UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
+            <ServerCompatibility onlyIssues />
           </AnimatedSection>
 
           <AnimatedSection delay={60}>

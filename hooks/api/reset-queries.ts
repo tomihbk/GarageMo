@@ -11,6 +11,7 @@ const ALL_RECORD_KEYS = [
   ...recordKeys.upgrade.root,
   "userinfo",
   "vehiclelist",
+  "serverversion",
 ] as const
 
 /**
