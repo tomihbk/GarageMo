@@ -7,6 +7,7 @@ import { encode as base64Encode } from "base-64"
 import { encode as utf8Encode } from "utf8"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { ErrorTracking } from "~/utils/ErrorTracking"
+import { ConvertFormToAPINumbers } from "~/utils/NumberHandler"
 
 const getServerSettings = () => {
   const savedSettings = ServerSettingsStore.getState().getSettings()
@@ -35,9 +36,26 @@ function authRequestInterceptor(config: InternalAxiosRequestConfig) {
 
   const basicAuthToken = base64Encode(utf8Encode(`${username}:${password}`))
   config.headers.authorization = `Basic ${basicAuthToken}`
-  config.headers["Content-Type"] = "multipart/form-data" // Very important ! This took me ages to resolve it ;(
+  // Server answers with yyyy-MM-dd dates, real numbers and booleans whatever its locale (supported since v1.5.3)
+  config.headers["culture-invariant"] = "true"
+
+  // Record bodies are sent as JSON (axios default), prepared here once for every record type
+  if (config.data) {
+    // JSON bodies only carry vehicleId from server v1.5.9: move it to the query string
+    if (config.data.vehicleId) {
+      config.params = { ...config.params, vehicleId: config.data.vehicleId }
+      delete config.data.vehicleId
+    }
+    config.data = ConvertFormToAPINumbers(config.data)
+  }
 
   return config
+}
+
+// Server failures come as { success, message }; fall back to the HTTP or network error
+export const getApiErrorMessage = (error: unknown): string => {
+  if (Axios.isAxiosError(error)) return error.response?.data?.message || error.message
+  return error instanceof Error ? error.message : "Unknown error"
 }
 
 const { baseURL } = getServerSettings()

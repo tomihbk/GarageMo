@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, TextInput} from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { useForm, Controller } from "react-hook-form"
@@ -11,9 +11,10 @@ import TagInput from '~/components/TagInput'
 import DatePicker from 'react-native-date-picker'
 import { CalendarDays, GaugeCircle, CircleDollarSign, FuelIcon, Info, X, PenSquare } from 'lucide-react-native'
 import { tint } from 'polished'
-import { ConvertUTCToUSFormat } from '~/utils/DateHandler'
+import { ConvertDateToAPIFormat } from '~/utils/DateHandler'
 import ModernSwitch from '~/components/ModernSwitch'
-import NumberHandler from '~/utils/NumberHandler'
+import NumberHandler, { SanitizeDecimalInput } from '~/utils/NumberHandler'
+import { getApiErrorMessage } from '~/api/axios'
 import GlobalStateStore from '~/stores/globalStateStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
@@ -40,12 +41,14 @@ const NewRecord = () => {
     const { data: lastOdometerReading } = useLastOdometerRecord(CarId)
     const [showMetricFieldDueDate, setShowMetricFieldDueDate] = useState(true)
     const [showMetricFieldDueOdometer, setShowMetricFieldDueOdometer] = useState(false)
+    const [submitError, setSubmitError] = useState<string | null>(null)
+    const isSaving = useRef(false) // blocks a fast double tap before the button re-renders as disabled
     let convertedDate: string
     const theme = useTheme()
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
-    const { control, handleSubmit, formState: { errors } } = useForm({
+    const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
         defaultValues: {
             Date: new Date(),
             Odometer: "",
@@ -80,11 +83,14 @@ const NewRecord = () => {
     }
     const handleForm = async (formData: formDataType) => {
         //console.log("formData : " + JSON.stringify(formData))
+        if (isSaving.current) return
+        isSaving.current = true
+        setSubmitError(null)
 
         if (currentActionType?.key === ReminderFunctionStore.key) {
-            convertedDate = ConvertUTCToUSFormat(formData.DueDate.toISOString())
+            convertedDate = ConvertDateToAPIFormat(formData.DueDate)
         } else {
-            convertedDate = ConvertUTCToUSFormat(formData.Date.toISOString())
+            convertedDate = ConvertDateToAPIFormat(formData.Date)
         }
 
         // Convert comma-separated tags to space-separated string
@@ -137,10 +143,13 @@ const NewRecord = () => {
                 default:
                     break
             }
+            router.dismiss()
         } catch (error) {
-            console.error("Error handling form submission: ", error);
+            // Stay on the form so nothing typed is lost; the server message says what to fix
+            setSubmitError(getApiErrorMessage(error))
+        } finally {
+            isSaving.current = false
         }
-        router.dismiss()
         //console.log("Error odo Type : " + JSON.stringify(errors))
     }
 
@@ -449,13 +458,9 @@ const NewRecord = () => {
                                             <TextInput
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Cost ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
-                                                onChangeText={(text) => {
-                                                    // Only allow numbers
-                                                    const numericValue = text.replace(/[^0-9.]/g, '')
-                                                    onChange(numericValue);
-                                                }}
+                                                onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
                                                 returnKeyType='next'
-                                                value={value} keyboardType="numeric" inputMode="numeric" />
+                                                value={value} keyboardType="decimal-pad" inputMode="decimal" />
                                             <View style={tw`absolute right-4 top-3`}>
                                                 <CircleDollarSign size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
@@ -493,13 +498,10 @@ const NewRecord = () => {
                                             <TextInput
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.ConsumedFuel ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
-                                                onChangeText={(text) => {
-                                                    // Only allow numbers
-                                                    const numericValue = text.replace(/[^0-9]/g, '')
-                                                    onChange(numericValue);
-                                                }}
+                                                onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
                                                 returnKeyType='next'
-                                                inputMode="numeric"
+                                                keyboardType="decimal-pad"
+                                                inputMode="decimal"
                                                 value={value} />
                                             <View style={tw`absolute right-4 top-3`}>
                                                 <FuelIcon size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
@@ -571,9 +573,14 @@ const NewRecord = () => {
                         }
                         {errors.Tags && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
 
-                        <AnimatedPressable onPress={handleSubmit(handleForm)} style={tw`mb-4`}>
+                        {submitError &&
+                            <View style={[tw`border p-3 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>
+                                <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Record not saved : {submitError}</Text>
+                            </View>}
+
+                        <AnimatedPressable onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
                             <Text style={[tw`mt-4 py-4 px-5 font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: currentActionType?.buttonColor[colorScheme] + '90', color: theme.colors.text.primary }]}>
-                                Add New Record
+                                {isSubmitting ? "Saving..." : "Add New Record"}
                             </Text>
                          </AnimatedPressable>
                     </View>
