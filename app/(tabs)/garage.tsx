@@ -37,7 +37,7 @@ export default function garage() {
 
         {isError &&
           <AnimatedSection delay={60}>
-            <View style={tw`h-full w-full justify-center`}>
+            <View style={tw`w-full justify-center `}>
               <View style={[tw`border p-4 rounded-lg mb-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>
                 <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>API Error : {error.message}</Text>
                 <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Make sure the server is running and server settings have been correctly configured</Text>

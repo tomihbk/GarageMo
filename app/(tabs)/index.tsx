@@ -1,38 +1,43 @@
 import React, { useEffect } from "react"
 import { Redirect, Stack } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { View, ScrollView } from 'react-native'
+import { View, ScrollView, Text, ActivityIndicator } from 'react-native'
 import tw from '~/tw.config'
 import GroupActionButtons from "~/components/GroupActionButtons"
 import FavoriteCarShowcase from "~/components/FavoriteCarShowcase"
 import { useGetUserInfo } from "~/hooks/api"
 import CapitalizeFirstLetter from "~/utils/StringCapitalizer"
 import GlobalStateStore from '~/stores/globalStateStore'
-import { useGetVehicle } from "~/hooks/api"
+import { useGetVehicle, useGetAllVehicles } from "~/hooks/api"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import NextReminderCard from "~/components/Cards/NextReminderCard"
 import GreetingHeader from "~/components/GreetingHeader"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
+import AnimatedPressable from "~/components/Animations/AnimatedPressable"
+import { useTheme } from "~/hooks/useTheme"
+import { queryClient } from "~/app/_layout"
 
 export default function Home() {
   const { t } = useTranslation()
   const { favoriteCarId } = GlobalStateStore((state) => state)
   const { data: UserInfo } = useGetUserInfo()
-  const { data: vehicleData, isPending } = useGetVehicle(favoriteCarId)
+  const { data: vehicleList } = useGetAllVehicles()
+  const { data: vehicleData, isPending, isError, error, failureCount } = useGetVehicle(favoriteCarId)
   const { getSettings } = ServerSettingsStore()
   const savedSettings = getSettings()
   const tabBarHeight = useBottomTabBarHeight()
+  const theme = useTheme()
 
+  // A deleted vehicle makes the server answer 500, like a crash: the vehicle list tells if it is really gone
+  const isFavoriteMissing = !!vehicleList && !vehicleList.some((vehicle) => vehicle.id === favoriteCarId)
+  const isVehicleEmpty = !isPending && !isError && !vehicleData?.[0]
+  // Buttons and reminders only make sense for a loaded vehicle, otherwise they open a blank car detail
+  const isVehicleFound = !isFavoriteMissing && !isPending && !isError && !isVehicleEmpty
 
   const vehicleWithoutStats = vehicleData?.[0]?.vehicleData ?? {}
   const vehicleWithStats = vehicleData?.[0] ?? {}
-
-  useEffect(() => {
-    // console.log("Vehicle Data:", vehicleWithoutStats)
-    // console.log("vehicleWithStats:", vehicleWithStats)
-  }, [vehicleWithoutStats, vehicleWithStats])
 
   return (
     <SafeAreaView>
@@ -41,22 +46,53 @@ export default function Home() {
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>
           <AnimatedSection>
-            <GreetingHeader brand={vehicleWithoutStats.make} userName={CapitalizeFirstLetter(UserInfo?.username as string)} />
+            <GreetingHeader brand={vehicleWithoutStats.make} userName={UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
           </AnimatedSection>
 
           <AnimatedSection delay={60}>
-            {!isPending && <FavoriteCarShowcase Name={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} PlateNumber={vehicleWithoutStats.licensePlate} Year={vehicleWithoutStats.year} CarPhotoUri={`${savedSettings?.serverURL}${vehicleWithoutStats.imageLocation}`} Mileage={vehicleWithStats.lastReportedOdometer} CarID={favoriteCarId} vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />}
+            {!isFavoriteMissing && isPending &&
+              <View style={[tw`flex-row items-center gap-3 border p-4 rounded-lg mt-4`, { backgroundColor: theme.colors.background.subtle, borderColor: theme.colors.border.default }]}>
+                <ActivityIndicator color={theme.colors.brand.primary} />
+                <Text style={[tw`flex-1 font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]}>
+                  {failureCount > 0 ? "Your server is not responding, trying again..." : "Connecting to your server..."}
+                </Text>
+              </View>}
+
+            {!isFavoriteMissing && isError &&
+              <View>
+                <View style={[tw`border p-4 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>
+                  <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>API Error : {error.message}</Text>
+                  <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Make sure the server is running and server settings have been correctly configured</Text>
+                </View>
+                {/* Everything that failed is fetched again: vehicle, but also the user name of the greeting */}
+                <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mb-4`}>
+                  <Text style={[tw`mt-4 p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
+                    Retry
+                  </Text>
+                </AnimatedPressable>
+              </View>}
+
+            {(isFavoriteMissing || isVehicleEmpty) &&
+              <View style={[tw`border p-4 rounded-lg mt-4`, { backgroundColor: theme.colors.background.subtle, borderColor: theme.colors.border.default }]}>
+                <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Favorite vehicle not found</Text>
+                <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>Pick a new favorite with the heart in the Garage</Text>
+              </View>}
+
+            {isVehicleFound && <FavoriteCarShowcase Name={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} PlateNumber={vehicleWithoutStats.licensePlate} Year={vehicleWithoutStats.year} CarPhotoUri={`${savedSettings?.serverURL}${vehicleWithoutStats.imageLocation}`} Mileage={vehicleWithStats.lastReportedOdometer} CarID={favoriteCarId} vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />}
           </AnimatedSection>
 
-          <AnimatedSection delay={120}>
-            <GroupActionButtons />
-          </AnimatedSection>
+          {isVehicleFound &&
+            <>
+              <AnimatedSection delay={120}>
+                <GroupActionButtons />
+              </AnimatedSection>
 
-          <AnimatedSection delay={180}>
-            <View style={tw`-mt-3`}>
-              <NextReminderCard carId={favoriteCarId} />
-            </View>
-          </AnimatedSection>
+              <AnimatedSection delay={180}>
+                <View style={tw`-mt-3`}>
+                  <NextReminderCard carId={favoriteCarId} />
+                </View>
+              </AnimatedSection>
+            </>}
         </View>
       </ScrollView>
     </SafeAreaView>
