@@ -15,7 +15,8 @@ type FavoriteCarShowCaseProps = {
     Year: string
     PlateNumber: string
     Mileage: string
-    Name: string
+    Make: string
+    Model: string
     CarPhotoUri: string
     vehicleName: string
 }
@@ -33,7 +34,7 @@ const FavoriteCarShowcase = (props: FavoriteCarShowCaseProps) => {
     return (
         <AnimatedPressable style={tw`mb-4`} onPress={() => {
             router.push({
-                pathname, params: { id: props.CarID, actionType: "home", vehicleName: props.Name }
+                pathname, params: { id: props.CarID, actionType: "home", vehicleName: props.vehicleName }
             })
         }}>
             <View style={[tw`relative overflow-hidden rounded-3xl h-[${CARD_HEIGHT}] shadow-xl dark:shadow-none shadow-blue-900/80`,{elevation: colorScheme === 'light' ? 10 : 0}]}>
@@ -54,8 +55,12 @@ const FavoriteCarShowcase = (props: FavoriteCarShowCaseProps) => {
                         </Text>
 
                         <View style={tw`p-3`}>
-                            <Text style={tw`text-white text-2xl font-HKGrotesk-Bold leading-7`}>
-                                {props.Name}
+                            <Text style={tw`text-white text-xs uppercase tracking-wider font-HKGrotesk-SemiBold`} numberOfLines={1}>
+                                {props.Make}
+                            </Text>
+
+                            <Text style={tw`text-white text-2xl font-HKGrotesk-Bold leading-7`} numberOfLines={1}>
+                                {props.Model}
                             </Text>
 
                             <View style={tw`flex-row gap-3 mt-2`}>

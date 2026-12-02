@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { View, Text, ScrollView, Modal, Platform, Linking } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
-import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck } from 'lucide-react-native'
+import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import { useAppColorScheme } from "twrnc"
 import SettingRow from "~/components/SettingRow"
@@ -25,6 +25,7 @@ import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import { useAnalytics } from "~/utils/Analytics"
 import { APP } from "~/constants/app"
+import { DEMO_BANNER_INSET, useExitDemo } from "~/components/DemoBanner"
 
 // Language picker is not part of the MVP (translations incomplete): set to true to bring it back
 const SHOW_LANGUAGE_PICKER = false
@@ -40,6 +41,8 @@ const Settings = () => {
   const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
   const tabBarHeight = useBottomTabBarHeight()
   const analytics = useAnalytics()
+  const isDemo = ServerSettingsStore((state) => state.isDemo)
+  const confirmExitDemo = useExitDemo()
 
 
   const languageData: Record<string, string> = {
@@ -77,7 +80,7 @@ const Settings = () => {
       <AnimatedSection>
         <Text style={[tw`w-5/12 text-2xl font-HKGrotesk-Black px-5 mb-3`, { color: theme.colors.text.primary }]}>{t("Settings")}</Text>
       </AnimatedSection>
-      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 }}>
+      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
 
         <AnimatedSection delay={60}>
           <Text style={[tw`font-HKGrotesk-Regular mb-1`, { color: theme.colors.text.primary }]}>Personalisation</Text>
@@ -219,7 +222,13 @@ const Settings = () => {
               </SafeAreaView>
             </Modal>
 
-            <SettingRow
+            {isDemo ? <SettingRow
+              icon={<LogOut size={20} color={theme.colors.text.primary} />}
+              label="Exit Demo App"
+              onPress={confirmExitDemo}
+              color={theme.colors.text.primary}>
+              <ArrowRight size={20} color={theme.colors.text.primary} />
+            </SettingRow> : <SettingRow
               icon={<Server size={20} color={theme.colors.text.primary} />}
               label="Server Settings"
               onPress={() => setModalServerVisible(!modalServerVisible)}
@@ -245,7 +254,7 @@ const Settings = () => {
                   </ScrollView>
                 </SafeAreaView>
               </Modal>
-            </SettingRow>
+            </SettingRow>}
           </View>
         </AnimatedSection>
 

@@ -8,6 +8,7 @@ import tw from "~/tw.config"
 import { useDeviceContext } from "twrnc"
 import { useTheme } from "~/hooks/useTheme"
 import useOnboardingStore, { CURRENT_SETUP_VERSION } from "~/stores/onboardingStore"
+import DemoBanner from "~/components/DemoBanner"
 
 export default function TabLayout() {
   const globalStoreThemeColor = useThemeStore((color) => color.colorScheme)
@@ -82,6 +83,7 @@ export default function TabLayout() {
             tabBarIcon: ({ color }) => <Settings color={color} />,
           }} />
       </Tabs>
+      <DemoBanner />
     </>
   )
 }

@@ -17,6 +17,13 @@ export const APP = {
   PRIVACY_URL: `${WEBSITE}/privacy.html`,
 } as const
 
+export const DEMO = {
+  SERVER_URL: "https://demo.berinfo.ch",
+  USERNAME: process.env.EXPO_PUBLIC_DEMO_USERNAME ?? "",
+  PASSWORD: process.env.EXPO_PUBLIC_DEMO_PASSWORD ?? "",
+  RESET_HOURS: 6,
+} as const
+
 export const LUBELOGGER = {
   GITHUB: "https://github.com/hargata/lubelog",
   DOCS: "https://docs.lubelogger.com",
