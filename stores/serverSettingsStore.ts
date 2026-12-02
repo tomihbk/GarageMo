@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import * as SecureStore from "expo-secure-store"
+import { DEMO } from "~/constants/app"
 
 // Credentials live in the OS keystore (Android Keystore / iOS Keychain) and are excluded from Android backups by the expo-secure-store plugin.
 // SECURE_KEY is only the entry name, not a secret: the encryption key is generated and held by the OS.
@@ -14,34 +15,45 @@ interface ServerSettings {
 
 interface ServerSettingsStoreProp {
   settings: ServerSettings | null
+  isDemo: boolean
   getSettings: () => ServerSettings | null
   setSettings: (settings: ServerSettings) => void
+  startDemo: () => void
   clearSettings: () => void
 }
 
-const loadSettings = (): ServerSettings | null => {
+const DEMO_SETTINGS: ServerSettings = { serverURL: DEMO.SERVER_URL, username: DEMO.USERNAME, password: DEMO.PASSWORD }
+
+const loadSettings = (): Pick<ServerSettingsStoreProp, "settings" | "isDemo"> => {
   try {
     const stored = SecureStore.getItem(SECURE_KEY)
-    return stored ? JSON.parse(stored) : null
+    const parsed = stored ? JSON.parse(stored) : null
+    // Demo mode keeps only a marker, so changed demo credentials reach users with an app update
+    return parsed?.demo ? { settings: DEMO_SETTINGS, isDemo: true } : { settings: parsed, isDemo: false }
   } catch {
     // Keystore unavailable or entry unreadable (e.g. restored on another device): user re-enters server settings.
-    return null
+    return { settings: null, isDemo: false }
   }
 }
 
 const ServerSettingsStore = create<ServerSettingsStoreProp>()((set, get) => ({
-  settings: loadSettings(),
+  ...loadSettings(),
 
   getSettings: () => get().settings,
 
   setSettings: (settings) => {
     SecureStore.setItem(SECURE_KEY, JSON.stringify(settings))
-    set({ settings })
+    set({ settings, isDemo: false })
+  },
+
+  startDemo: () => {
+    SecureStore.setItem(SECURE_KEY, JSON.stringify({ demo: true }))
+    set({ settings: DEMO_SETTINGS, isDemo: true })
   },
 
   clearSettings: () => {
     SecureStore.deleteItemAsync(SECURE_KEY)
-    set({ settings: null })
+    set({ settings: null, isDemo: false })
   },
 }))
 

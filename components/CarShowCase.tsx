@@ -13,7 +13,8 @@ import { useAnalytics } from '~/utils/Analytics'
 type CarShowCaseProps = {
     Year: number
     PlateNumber: string
-    Name: string
+    Make: string
+    Model: string
     CarPhotoUri: string
     carId: number
     vehicleName: string
@@ -44,11 +45,16 @@ const CarShowCase = (props: CarShowCaseProps) => {
                         }}>
                             <Heart color={favoriteCarId != props.carId ? "white" : "red"} fill={favoriteCarId != props.carId ? "rgba(0,0,0,0)" : "red"} size={24} />
                         </AnimatedPressable>
-                        <View style={tw`flex-row flex-wrap w-full pb-5 px-5`}>
-                            <Text style={tw`w-4/6 text-white text-base font-HKGrotesk-Bold`}>{props.Name}</Text>
-                            <Text style={tw`w-2/6 text-white text-right pb-1 text-base font-HKGrotesk-Bold`}>{lastOdometerRecord?.toString()} {preferredDistanceMeasurement}</Text>
-                            <Text style={tw`w-1/2 text-white text-base font-HKGrotesk-Bold`}>{props.PlateNumber}</Text>
-                            <Text style={tw`w-1/2 text-white text-right text-base font-HKGrotesk-Bold`}>{props.Year}</Text>
+                        <View style={tw`w-full pb-5 px-5`}>
+                            <Text style={tw`text-white text-xs uppercase tracking-wider font-HKGrotesk-SemiBold`} numberOfLines={1}>{props.Make}</Text>
+                            <View style={tw`flex-row items-end justify-between pb-1`}>
+                                <Text style={tw`flex-1 mr-3 text-white text-base font-HKGrotesk-Bold`} numberOfLines={1}>{props.Model}</Text>
+                                <Text style={tw`text-white text-base font-HKGrotesk-Bold`}>{lastOdometerRecord?.toString()} {preferredDistanceMeasurement}</Text>
+                            </View>
+                            <View style={tw`flex-row justify-between`}>
+                                <Text style={tw`flex-1 mr-3 text-white text-base font-HKGrotesk-Bold`} numberOfLines={1}>{props.PlateNumber}</Text>
+                                <Text style={tw`text-white text-base font-HKGrotesk-Bold`}>{props.Year}</Text>
+                            </View>
                         </View>
                     </View>
 

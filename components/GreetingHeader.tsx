@@ -45,11 +45,12 @@ const GreetingHeader = ({ brand, userName }: Props) => {
     const timeOfDay = getTimeOfDay()
     const theme = useTheme()
 
-    const phrase = useMemo(() => {
+    // Pick the phrase once, but fill in the brand on every render so a new favorite car shows up
+    const pickPhrase = useMemo(() => {
         const options = phrasesByTime[timeOfDay]
-        const random = options[Math.floor(Math.random() * options.length)]
-        return typeof random === "function" ? random(brand) : random
+        return options[Math.floor(Math.random() * options.length)]
     }, [])
+    const phrase = pickPhrase(brand)
 
     return (
         <View style={tw`mb-4`}>

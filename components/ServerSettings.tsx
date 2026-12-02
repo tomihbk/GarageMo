@@ -24,6 +24,8 @@ type ServerSettingsProps = {
     requireSuccessfulTest?: boolean
     refreshQueriesOnSave?: boolean
     onSave?: () => void
+    // Rendered under the test result, inside the scroll area
+    footer?: React.ReactNode
 }
 
 const normalizeSettings = (settings: ServerSettingsForm): ServerSettingsForm => ({
@@ -38,6 +40,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
     requireSuccessfulTest = false,
     refreshQueriesOnSave = true,
     onSave,
+    footer,
 }) => {
     const { getSettings, setSettings } = ServerSettingsStore()
     const theme = useTheme()
@@ -368,6 +371,8 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                     </View>
                 )}
             </View>
+
+            {footer}
         </ScrollView>
     )
 }
