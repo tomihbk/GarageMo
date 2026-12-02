@@ -14,6 +14,14 @@ export const useAnalytics = () => {
       posthog.capture("onboarding_completed")
     },
 
+    demoStarted() {
+      posthog.capture("demo_started")
+    },
+
+    demoExited() {
+      posthog.capture("demo_exited")
+    },
+
     vehicleAdded() {
       posthog.capture("vehicle_added")
     },
