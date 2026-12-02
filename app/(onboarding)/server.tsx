@@ -1,25 +1,77 @@
-import React from "react"
+import React, { useState } from "react"
 import { Href, router } from "expo-router"
-import { Text, View } from "react-native"
+import { ActivityIndicator, Text, View } from "react-native"
+import { CirclePlay } from "lucide-react-native"
 
 import Screen from "~/components/ui/Screen"
 import ServerSettings from "~/components/ServerSettings"
+import AnimatedPressable from "~/components/Animations/AnimatedPressable"
+import { DEMO } from "~/constants/app"
 import { useTheme } from "~/hooks/useTheme"
+import GlobalStateStore from "~/stores/globalStateStore"
 import useOnboardingStore from "~/stores/onboardingStore"
 import tw from "~/tw.config"
 import { useAnalytics } from "~/utils/Analytics"
+import { enterDemo } from "~/utils/demo"
 
 
 export default function ServerScreen() {
     const theme = useTheme()
     const { completeStep } = useOnboardingStore()
+    const optInCrashReports = GlobalStateStore((state) => state.optInCrashReports)
     const analytics = useAnalytics()
+    const [isStartingDemo, setIsStartingDemo] = useState(false)
+    const [demoFailed, setDemoFailed] = useState(false)
+
+    // Finishing the setup makes the onboarding layout redirect to Home
+    const handleDemo = async () => {
+        setIsStartingDemo(true)
+        setDemoFailed(false)
+        try {
+            await enterDemo()
+            analytics.demoStarted()
+        } catch {
+            setDemoFailed(true)
+            setIsStartingDemo(false)
+        }
+    }
 
     const handleSave = () => {
         completeStep("server")
         analytics.onboardingStep("server_completed")
         router.push("/(onboarding)/favorite-vehicle" as Href)
     }
+
+    const demoOption = !!DEMO.USERNAME && (
+        <View style={tw`mt-6 mb-8`}>
+            <AnimatedPressable
+                disabled={isStartingDemo}
+                onPress={handleDemo}
+                style={[
+                    tw`w-full rounded-full border py-3 px-5 flex-row items-center justify-center`,
+                    { borderColor: theme.colors.brand.primary, opacity: isStartingDemo ? 0.4 : 1 },
+                ]}>
+                {isStartingDemo
+                    ? <ActivityIndicator color={theme.colors.brand.primary} />
+                    : <CirclePlay size={18} color={theme.colors.brand.primary} />}
+
+                <Text style={[tw`text-base font-HKGrotesk-SemiBold ml-2`, { color: theme.colors.brand.primary }]}>
+                    {isStartingDemo ? "Opening the demo..." : "No server yet? Try the demo"}
+                </Text>
+            </AnimatedPressable>
+
+            {demoFailed && (
+                <Text style={[tw`text-sm font-HKGrotesk-Medium text-center mt-2`, { color: theme.colors.status.danger }]}>
+                    The demo is unavailable right now. Try again later.
+                </Text>
+            )}
+
+            <Text style={[tw`text-xs font-HKGrotesk-Regular text-center mt-2`, { color: theme.colors.text.secondary }]}>
+                Shared demo data, reset every {DEMO.RESET_HOURS} hours.
+                {optInCrashReports && " Diagnostics are on: you can turn them off in Settings."}
+            </Text>
+        </View>
+    )
 
     return (
         <Screen>
@@ -55,6 +107,7 @@ export default function ServerScreen() {
                         refreshQueriesOnSave={false}
                         onSave={handleSave}
                         buttonColor={theme.colors.brand.primary}
+                        footer={demoOption}
                     />
                 </View>
             </View>

@@ -10,6 +10,7 @@ import CapitalizeFirstLetter from "~/utils/StringCapitalizer"
 import GlobalStateStore from '~/stores/globalStateStore'
 import { useGetVehicle, useGetAllVehicles } from "~/hooks/api"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
+import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
 import NextReminderCard from "~/components/Cards/NextReminderCard"
 import GreetingHeader from "~/components/GreetingHeader"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -26,7 +27,7 @@ export default function Home() {
   const { data: UserInfo } = useGetUserInfo()
   const { data: vehicleList } = useGetAllVehicles()
   const { data: vehicleData, isPending, isError, error, failureCount } = useGetVehicle(favoriteCarId)
-  const { getSettings } = ServerSettingsStore()
+  const { getSettings, isDemo } = ServerSettingsStore()
   const savedSettings = getSettings()
   const tabBarHeight = useBottomTabBarHeight()
   const theme = useTheme()
@@ -42,12 +43,12 @@ export default function Home() {
 
   return (
     <SafeAreaView>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
         {/* <Redirect href="/(tabs)/garage" /> */}
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>
           <AnimatedSection>
-            <GreetingHeader brand={vehicleWithoutStats.make} userName={UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
+            <GreetingHeader brand={vehicleWithoutStats.make} userName={isDemo ? "Demo" : UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
             <ServerCompatibility onlyIssues />
           </AnimatedSection>
 
@@ -80,7 +81,7 @@ export default function Home() {
                 <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>Pick a new favorite with the heart in the Garage</Text>
               </View>}
 
-            {isVehicleFound && <FavoriteCarShowcase Name={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} PlateNumber={vehicleWithoutStats.licensePlate} Year={vehicleWithoutStats.year} CarPhotoUri={`${savedSettings?.serverURL}${vehicleWithoutStats.imageLocation}`} Mileage={vehicleWithStats.lastReportedOdometer} CarID={favoriteCarId} vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />}
+            {isVehicleFound && <FavoriteCarShowcase Make={vehicleWithoutStats.make} Model={vehicleWithoutStats.model} PlateNumber={vehicleWithoutStats.licensePlate} Year={vehicleWithoutStats.year} CarPhotoUri={`${savedSettings?.serverURL}${vehicleWithoutStats.imageLocation}`} Mileage={vehicleWithStats.lastReportedOdometer} CarID={favoriteCarId} vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />}
           </AnimatedSection>
 
           {isVehicleFound &&

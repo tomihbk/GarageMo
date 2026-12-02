@@ -13,6 +13,7 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
+import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
 
 
 export default function garage() {
@@ -21,6 +22,7 @@ export default function garage() {
   const theme = useTheme()
   const tabBarHeight = useBottomTabBarHeight()
   const serverURL = ServerSettingsStore((state) => state.settings?.serverURL)
+  const isDemo = ServerSettingsStore((state) => state.isDemo)
   const { isSupported: canAddVehicle, serverVersion, minVersion } = useServerSupports("vehicleManagement")
 
   // Stays tappable on older servers so the user learns why it's dimmed
@@ -67,13 +69,14 @@ export default function garage() {
 
           // TODO: Rework the lost connection logic 
         }
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
           <View style={tw`flex flex-row flex-wrap mb-16`}>
             {!isError && vehicleList?.map((vehicle: VehicleInfo, index: number) => (
               <AnimatedSection
                 key={vehicle.id}
+                style={tw`w-full`}
                 delay={60 + Math.min(index, 6) * 50}>
-                <CarShowCase key={vehicle.id} Name={`${vehicle.make} ${vehicle.model}`} PlateNumber={vehicle.licensePlate} Year={vehicle.year} CarPhotoUri={`${serverURL}${vehicle.imageLocation}`} carId={vehicle.id} vehicleName={`${vehicle.make} ${vehicle.model}`} />
+                <CarShowCase key={vehicle.id} Make={vehicle.make} Model={vehicle.model} PlateNumber={vehicle.licensePlate} Year={vehicle.year} CarPhotoUri={`${serverURL}${vehicle.imageLocation}`} carId={vehicle.id} vehicleName={`${vehicle.make} ${vehicle.model}`} />
               </AnimatedSection>
             ))}
           </View>

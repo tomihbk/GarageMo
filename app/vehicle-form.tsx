@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '~/api/axios'
 import TagInput from '~/components/TagInput'
 import ModernSwitch from '~/components/ModernSwitch'
 import GlobalStateStore from '~/stores/globalStateStore'
+import ServerSettingsStore from '~/stores/serverSettingsStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -123,6 +124,7 @@ const VehicleFormContent = ({ vehicle }: { vehicle?: VehicleInfo }) => {
     const { mutateAsync: addVehicle } = useAddVehicle()
     const { mutateAsync: updateVehicle } = useUpdateVehicle()
     const { mutateAsync: deleteVehicle } = useDeleteVehicle()
+    const isDemo = ServerSettingsStore((state) => state.isDemo)
     const [submitError, setSubmitError] = useState<string | null>(null)
     const isSaving = useRef(false)
     const color = theme.colors.brand.primary
@@ -270,7 +272,7 @@ const VehicleFormContent = ({ vehicle }: { vehicle?: VehicleInfo }) => {
                         </Text>
                     </AnimatedPressable>
 
-                    {isEditing &&
+                    {isEditing && !isDemo &&
                         <AnimatedPressable onPress={confirmDelete} style={tw`mb-6 p-3 flex-row justify-center items-center`}>
                             <Trash2 size={18} color={theme.colors.status.danger} />
                             <Text style={[tw`font-HKGrotesk-Medium text-base ml-2`, { color: theme.colors.status.danger }]}>Delete vehicle</Text>
