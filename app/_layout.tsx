@@ -58,9 +58,9 @@ export default Sentry.wrap(function RootLayout() {
         options={{
           host: process.env.EXPO_PUBLIC_POSTHOG_HOST,
         }}>
-        <TelemetryManager />
         <KeyboardProvider>
           <QueryClientProvider client={queryClient}>
+            <TelemetryManager />
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(onboarding)" />
               <Stack.Screen name="(tabs)" />

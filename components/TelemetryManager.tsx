@@ -5,6 +5,8 @@ import { usePostHog } from "posthog-react-native"
 
 import GlobalStateStore from "~/stores/globalStateStore"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
+// Not from ~/hooks/api: that index imports app/_layout, which imports this file
+import { useServerVersion } from "~/hooks/api/use-get-serverversion"
 
 export default function TelemetryManager() {
     const posthog = usePostHog()
@@ -15,12 +17,19 @@ export default function TelemetryManager() {
         setTelemetryUserId,
     } = GlobalStateStore()
     const isDemo = ServerSettingsStore((state) => state.isDemo)
+    const hasServer = ServerSettingsStore((state) => !!state.settings)
+    const { data: serverVersion } = useServerVersion(hasServer)
+    const version = serverVersion?.currentVersion
 
-    // Keeps demo sessions apart from real usage in Sentry and PostHog. Re-run on opt-in: posthog.reset() drops it
+    // Keeps demo sessions and development builds apart from real usage, and groups issues by LubeLogger version.
+    // Re-run on opt-in: posthog.reset() drops registered properties
     useEffect(() => {
         Sentry.setTag("demo", isDemo)
-        posthog.register({ demo: isDemo })
-    }, [isDemo, optInCrashReports, posthog])
+        Sentry.setTag("server_version", version)
+        posthog.register({ demo: isDemo, environment: __DEV__ ? "development" : "production" })
+        if (version) posthog.register({ server_version: version })
+        else posthog.unregister("server_version")
+    }, [isDemo, version, optInCrashReports, posthog])
 
     useEffect(() => {
         if (!optInCrashReports) {

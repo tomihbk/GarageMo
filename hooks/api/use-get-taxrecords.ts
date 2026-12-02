@@ -34,7 +34,7 @@ export const useAddTaxRecord = () => {
       ErrorTracking.addBreadcrumb("Adding tax record", "records.tax")
       return await addTaxRecord(vehicleId, taxRecord)
     },
-    onError: (err) => console.error("useAddTaxRecord error : " + err),
+    onError: (error) => analytics.recordActionFailed("tax", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("tax")
       const { vehicleId } = variables
@@ -61,6 +61,7 @@ export const useUpdateTaxRecord = () => {
       ErrorTracking.addBreadcrumb("Updating tax record", "records.tax")
       return await updateTaxRecord(recordID, taxRecord)
     },
+    onError: (error) => analytics.recordActionFailed("tax", "update", error),
     onSuccess: (_, variables) => {
       analytics.recordUpdated("tax")
       const { vehicleId } = variables
@@ -85,6 +86,7 @@ export const useDeleteTaxRecord = () => {
       ErrorTracking.addBreadcrumb("Deleting tax record", "records.tax")
       return await deleteTaxRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("tax", "delete", error),
     onSuccess: (_, variables) => {
       analytics.recordDeleted("tax")
       const { vehicleId } = variables

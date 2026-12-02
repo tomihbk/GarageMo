@@ -43,6 +43,7 @@ export const useAddOdometerRecord = () => {
       ErrorTracking.addBreadcrumb("Adding odometer record", "records.odometer")
       return await addOdometerRecord(vehicleId, odometerRecord)
     },
+    onError: (error) => analytics.recordActionFailed("odometer", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("odometer")
       const { vehicleId } = variables
@@ -72,6 +73,7 @@ export const useUpdateOdometerRecord = () => {
       )
       return await updateOdometerRecord(recordID, odometerRecord)
     },
+    onError: (error) => analytics.recordActionFailed("odometer", "update", error),
     onSuccess: (_, { vehicleId }) => {
       analytics.recordUpdated("odometer")
       _queryClient.invalidateQueries({
@@ -98,6 +100,7 @@ export const useDeleteOdometerRecord = () => {
       )
       return await deleteOdometerRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("odometer", "delete", error),
     onSuccess: (_, variables) => {
       analytics.recordDeleted("odometer")
       const { vehicleId } = variables

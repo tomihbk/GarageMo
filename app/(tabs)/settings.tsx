@@ -144,7 +144,7 @@ const Settings = () => {
                           label={languageData[lang]}
                           onPress={() => {
                             i18n.changeLanguage(lang)
-                            analytics.settingChanged("language", { new_value: lang })
+                            analytics.settingChanged("language", lang)
                             setModalLanguageVisibile(!modalLanguageVisible)
                           }}
                           color={i18n.language == lang ? "#2563eb" : "#a6cdff"}
@@ -195,7 +195,7 @@ const Settings = () => {
                     <ModernSwitch
                       onValueChange={(val) => {
                         setPreferredDistanceMeasurement(val ? "mi" : "km")
-                        analytics.settingChanged("distance_measurement", { new_value: val ? "mi" : "km" })
+                        analytics.settingChanged("distance_measurement", val ? "mi" : "km")
                       }}
                       value={preferredDistanceMeasurement === "mi"}
                       //activeColor={"#2563eb"}
@@ -212,7 +212,7 @@ const Settings = () => {
                     <ModernSwitch
                       onValueChange={() => {
                         setOptInCrashReports(!optInCrashReports)
-                        analytics.settingChanged("crash_reports", { new_value: !optInCrashReports })
+                        analytics.settingChanged("crash_reports", !optInCrashReports)
                       }}
                       value={!!optInCrashReports}
                       activeColor={"#2563eb"}
@@ -267,7 +267,7 @@ const Settings = () => {
               label="About"
               onPress={() => {
                 setModalAboutVisible(!modalAboutVisible)
-                analytics.settingChanged("about_us_consulted")
+                analytics.linkOpened("about")
               }}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
@@ -295,7 +295,7 @@ const Settings = () => {
               label="Licenses"
               onPress={() => {
                 setModalLicenseVisible(!modalLicenseVisible)
-                analytics.settingChanged("licenses_consulted")
+                analytics.linkOpened("licenses")
               }}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
@@ -331,7 +331,7 @@ const Settings = () => {
               icon={<GitBranch size={20} color={theme.colors.text.primary} />}
               label="GitHub"
               onPress={() => {
-                analytics.settingChanged("github_consulted")
+                analytics.linkOpened("github")
                 Linking.openURL(APP.GITHUB)
               }}
               color={theme.colors.text.primary}>
@@ -349,7 +349,7 @@ const Settings = () => {
         {/* Android only until the app is on the App Store (no App Store ID yet). The https link opens the Play Store app, or the browser without it */}
         {Platform.OS === 'android' && <AnimatedSection delay={240}>
           <AnimatedPressable style={[tw`mt-6 p-2 rounded-full border`, { backgroundColor: theme.colors.background.default, color: theme.colors.text.primary, borderColor: theme.colors.brand.primary + "60" }]} onPress={() => {
-            analytics.settingChanged("rate_app_button_pressed")
+            analytics.linkOpened("rate_app")
             Linking.openURL(APP.PLAY_STORE)
           }}>
             <View style={tw`flex flex-row items-center justify-center`}>

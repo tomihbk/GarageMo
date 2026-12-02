@@ -34,7 +34,7 @@ export const useAddRepairRecord = () => {
       ErrorTracking.addBreadcrumb("Adding repair record", "records.repair")
       return await addRepairRecord(vehicleId, repairRecord)
     },
-    onError: (err) => console.error("useAddRepairRecord error : " + err),
+    onError: (error) => analytics.recordActionFailed("repair", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("repair")
       const { vehicleId } = variables
@@ -61,6 +61,7 @@ export const useUpdateRepairRecord = () => {
       ErrorTracking.addBreadcrumb("Updating repair record", "records.repair")
       return await updateRepairRecord(recordID, repairRecord)
     },
+    onError: (error) => analytics.recordActionFailed("repair", "update", error),
     onSuccess: (_, variables) => {
       analytics.recordUpdated("repair")
       const { vehicleId } = variables
@@ -85,6 +86,7 @@ export const useDeleteRepairRecord = () => {
       ErrorTracking.addBreadcrumb("Deleting repair record", "records.repair")
       return await deleteRepairRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("repair", "delete", error),
     onSuccess: (_, variables) => {
       analytics.recordDeleted("repair")
       const { vehicleId } = variables

@@ -34,7 +34,7 @@ export const useAddUpgradeRecord = () => {
       ErrorTracking.addBreadcrumb("Adding upgrade record", "records.upgrade")
       return await addUpgradeRecord(vehicleId, upgradeRecord)
     },
-    onError: (err) => console.error("useAddUpgradeRecord error : " + err),
+    onError: (error) => analytics.recordActionFailed("upgrade", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("upgrade")
       const { vehicleId } = variables
@@ -61,6 +61,7 @@ export const useUpdateUpgradeRecord = () => {
       ErrorTracking.addBreadcrumb("Updating upgrade record", "records.upgrade")
       return await updateUpgradeRecord(recordID, upgradeRecord)
     },
+    onError: (error) => analytics.recordActionFailed("upgrade", "update", error),
     onSuccess: (_, variables) => {
       analytics.recordUpdated("upgrade")
       const { vehicleId } = variables
@@ -85,6 +86,7 @@ export const useDeleteUpgradeRecord = () => {
       ErrorTracking.addBreadcrumb("Deleting upgrade record", "records.upgrade")
       return await deleteUpgradeRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("upgrade", "delete", error),
     onSuccess: (_, variables) => {
       analytics.recordDeleted("upgrade")
       const { vehicleId } = variables

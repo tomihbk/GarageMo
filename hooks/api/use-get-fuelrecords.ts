@@ -34,7 +34,7 @@ export const useAddFuelRecord = () => {
       ErrorTracking.addBreadcrumb("Adding fuel record", "records.fuel")
       return await addFuelRecord(vehicleId, fuelRecord)
     },
-    onError: (err) => console.error("useAddFuelRecord error : " + err),
+    onError: (error) => analytics.recordActionFailed("fuel", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("fuel")
       const { vehicleId } = variables
@@ -61,6 +61,7 @@ export const useUpdateFuelRecord = () => {
       ErrorTracking.addBreadcrumb("Updating fuel record", "records.fuel")
       return await updateFuelRecord(recordID, fuelRecord)
     },
+    onError: (error) => analytics.recordActionFailed("fuel", "update", error),
     onSuccess: (_, { vehicleId }) => {
       analytics.recordUpdated("fuel")
       _queryClient.invalidateQueries({
@@ -84,6 +85,7 @@ export const useDeleteFuelRecord = () => {
       ErrorTracking.addBreadcrumb("Deleting fuel record", "records.fuel")
       return await deleteFuelRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("fuel", "delete", error),
     onSuccess: (_, { vehicleId }) => {
       analytics.recordDeleted("fuel")
 

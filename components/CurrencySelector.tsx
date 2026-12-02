@@ -70,7 +70,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
 
         // Update global state
         setPreferredCurrencySymbol(currency.code)
-        analytics.settingChanged("currency", { new_value: currency.code })
+        analytics.settingChanged("currency", currency.code)
 
         // Call the callback if provided
         if (onCurrencyChange) {

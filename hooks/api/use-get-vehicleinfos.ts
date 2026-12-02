@@ -45,6 +45,7 @@ export const useAddVehicle = () => {
       ErrorTracking.addBreadcrumb("Adding vehicle", "vehicles")
       return await addVehicle(vehicle)
     },
+    onError: (error) => analytics.vehicleActionFailed("create", error),
     onSuccess: () => {
       analytics.vehicleAdded()
       refreshVehicles()
@@ -60,6 +61,7 @@ export const useUpdateVehicle = () => {
       ErrorTracking.addBreadcrumb("Updating vehicle", "vehicles")
       return await updateVehicle(vehicle)
     },
+    onError: (error) => analytics.vehicleActionFailed("update", error),
     onSuccess: () => {
       analytics.vehicleUpdated()
       refreshVehicles()
@@ -75,6 +77,7 @@ export const useDeleteVehicle = () => {
       ErrorTracking.addBreadcrumb("Deleting vehicle", "vehicles")
       return await deleteVehicle(vehicleId)
     },
+    onError: (error) => analytics.vehicleActionFailed("delete", error),
     onSuccess: () => {
       analytics.vehicleDeleted()
       refreshVehicles()
