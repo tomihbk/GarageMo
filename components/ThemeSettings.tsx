@@ -110,7 +110,7 @@ const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, setModalThemeVisi
                     isSelected={colorSchemeStore === theme.id}
                     onPress={() => {
                         setColorSchemeStore(theme.id)
-                        analytics.settingChanged("theme", { new_value: theme })
+                        analytics.settingChanged("theme", theme.id)
                         setModalThemeVisible(!modalThemeVisible)
                     }}
                 />

@@ -92,6 +92,19 @@ axios.interceptors.response.use(
         status !== 503 &&
         status !== 504
 
+      // A rejected save (e.g. 400 validation) is likely an app/API mismatch; login and missing-record errors are not
+      const isRejectedWrite =
+        isClientError && method !== "GET" && ![401, 403, 404].includes(status)
+
+      if (isRejectedWrite) {
+        ErrorTracking.captureException(error, {
+          type: "api_rejected",
+          method,
+          endpoint,
+          status,
+        })
+      }
+
       if (!isNetworkError && !isClientError && isServerError) {
         ErrorTracking.captureException(error, {
           type: "api_error",

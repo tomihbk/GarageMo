@@ -128,6 +128,8 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             const text = await res.text()
 
             if (!res.ok) {
+                const reason = res.status === 401 || res.status === 403 ? "auth" : res.status === 404 ? "not_found" : "http_error"
+                analytics.serverConnectionFailed(reason, res.status)
                 setTestError(`${res.status} - ${text}`)
                 return
             }
@@ -141,6 +143,8 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
 
             setTestedSettings(values)
         } catch (err: any) {
+            // No connection, DNS or certificate problem: fetch doesn't tell them apart
+            analytics.serverConnectionFailed("network")
             setTestError(err?.message ?? String(err))
             setTestedSettings(null)
         } finally {
