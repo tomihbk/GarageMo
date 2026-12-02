@@ -7,9 +7,10 @@ import { Platform } from "react-native"
 import useThemeStore from "~/stores/themeStore"
 import { APP } from "~/constants/app"
 import ErrorFallback from "~/components/ErrorFallback"
-import { PostHogProvider } from "posthog-react-native"
+import { PostHogProvider, PostHogSurveyProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
 import GlobalStateStore from "~/stores/globalStateStore"
+import useOnboardingStore, { CURRENT_SETUP_VERSION } from "~/stores/onboardingStore"
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
@@ -42,6 +43,8 @@ Sentry.setTag("app_version", APP.VERSION)
 
 export default Sentry.wrap(function RootLayout() {
   const { colorScheme } = useThemeStore()
+  const setupComplete = useOnboardingStore((state) => state.setupVersion >= CURRENT_SETUP_VERSION)
+  const optInCrashReports = GlobalStateStore((state) => state.optInCrashReports)
 
   useEffect(() => {
     KeyboardController.preload()
@@ -58,40 +61,43 @@ export default Sentry.wrap(function RootLayout() {
         options={{
           host: process.env.EXPO_PUBLIC_POSTHOG_HOST,
         }}>
-        <KeyboardProvider>
-          <QueryClientProvider client={queryClient}>
-            <TelemetryManager />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(onboarding)" />
-              <Stack.Screen name="(tabs)" />
+        {/* Surveys are set up in PostHog; none pops up over onboarding or with diagnostics off */}
+        <PostHogSurveyProvider autoPresentSurveys={setupComplete && optInCrashReports} androidKeyboardBehavior="padding">
+          <KeyboardProvider>
+            <QueryClientProvider client={queryClient}>
+              <TelemetryManager />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(onboarding)" />
+                <Stack.Screen name="(tabs)" />
 
-              <Stack.Screen
-                name="car-detail"
-                options={{
-                  animation: "fade",
-                }} />
+                <Stack.Screen
+                  name="car-detail"
+                  options={{
+                    animation: "fade",
+                  }} />
 
-              <Stack.Screen
-                name="new-record/[id]"
-                options={{
-                  animation: "fade",
-                }} />
+                <Stack.Screen
+                  name="new-record/[id]"
+                  options={{
+                    animation: "fade",
+                  }} />
 
-              <Stack.Screen
-                name="update-record/[id]"
-                options={{
-                  animation: "slide_from_bottom",
-                }} />
+                <Stack.Screen
+                  name="update-record/[id]"
+                  options={{
+                    animation: "slide_from_bottom",
+                  }} />
 
-              <Stack.Screen
-                name="vehicle-form"
-                options={{
-                  animation: "slide_from_bottom",
-                }} />
+                <Stack.Screen
+                  name="vehicle-form"
+                  options={{
+                    animation: "slide_from_bottom",
+                  }} />
 
-            </Stack>
-          </QueryClientProvider>
-        </KeyboardProvider>
+              </Stack>
+            </QueryClientProvider>
+          </KeyboardProvider>
+        </PostHogSurveyProvider>
       </PostHogProvider>
     </Sentry.ErrorBoundary>
   )

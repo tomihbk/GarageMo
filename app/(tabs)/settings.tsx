@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { View, Text, ScrollView, Modal, Platform, Linking } from "react-native"
+import { View, Text, ScrollView, Modal, Platform, Linking, Alert } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
-import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
+import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut, Lightbulb } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import { useAppColorScheme } from "twrnc"
 import SettingRow from "~/components/SettingRow"
@@ -44,6 +44,13 @@ const Settings = () => {
   const isDemo = ServerSettingsStore((state) => state.isDemo)
   const confirmExitDemo = useExitDemo()
 
+  const suggestFeature = () => {
+    analytics.linkOpened("suggest_feature")
+    const subject = encodeURIComponent(`${APP.NAME} v${APP.VERSION} - Feature idea`)
+    // No email app installed: show the address instead
+    Linking.openURL(`mailto:${APP.SUPPORT_EMAIL}?subject=${subject}`)
+      .catch(() => Alert.alert("Suggest a feature", `Send your idea to ${APP.SUPPORT_EMAIL}`))
+  }
 
   const languageData: Record<string, string> = {
     en: "English",
@@ -261,6 +268,14 @@ const Settings = () => {
         <AnimatedSection delay={180}>
           <Text style={[tw`font-HKGrotesk-Regular mt-4 mb-1`, { color: theme.colors.text.primary }]}>More</Text>
           <View style={[tw`flex flex-col border rounded-2xl`, { backgroundColor: theme.colors.background.subtle, borderColor: theme.colors.brand.primary + "60" }]}>
+
+            <SettingRow
+              icon={<Lightbulb size={20} color={theme.colors.text.primary} />}
+              label="Suggest a Feature"
+              onPress={suggestFeature}
+              color={theme.colors.text.primary}>
+              <ArrowRight size={20} color={theme.colors.text.primary} />
+            </SettingRow>
 
             <SettingRow
               icon={<BadgeInfo size={20} color={theme.colors.text.primary} />}

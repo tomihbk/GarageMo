@@ -95,7 +95,7 @@ export const useAnalytics = () => {
       })
     },
 
-    linkOpened(target: "about" | "licenses" | "github" | "rate_app") {
+    linkOpened(target: "about" | "licenses" | "github" | "rate_app" | "suggest_feature") {
       posthog.capture("link_opened", { target })
     },
   }
