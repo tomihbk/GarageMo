@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react"
 import { ActivityIndicator, ScrollView, Text, View } from "react-native"
-import { Check, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react-native"
+import { Check, ChevronRight, Plus, RefreshCw, TriangleAlert } from "lucide-react-native"
 import { Href, router } from "expo-router"
 
 import Screen from "~/components/ui/Screen"
-import { useGetAllVehicles } from "~/hooks/api"
+import { useGetAllVehicles, useServerSupports } from "~/hooks/api"
 import { useTheme } from "~/hooks/useTheme"
 import GlobalStateStore from "~/stores/globalStateStore"
 import useOnboardingStore from "~/stores/onboardingStore"
@@ -26,6 +26,7 @@ export default function FavoriteVehicleScreen() {
     const { completeStep } = useOnboardingStore()
     const { data: vehicleList, isError, error, isLoading, refetch, isRefetching } = useGetAllVehicles()
     const analytics = useAnalytics()
+    const { isSupported: canAddVehicle } = useServerSupports("vehicleManagement")
 
     const vehicles = useMemo(
         () => Array.isArray(vehicleList) ? vehicleList as OnboardingVehicle[] : [],
@@ -125,10 +126,23 @@ export default function FavoriteVehicleScreen() {
                         </Text>
 
                         <Text style={[tw`text-sm font-HKGrotesk-Regular text-center mt-3 leading-5`, { color: theme.colors.text.secondary }]}>
-                            Vehicles cannot currently be created from the mobile app. Create a vehicle using the Lugelogger desktop version, then return here.
+                            {canAddVehicle
+                                ? "Add your first vehicle to get started."
+                                : "Create a vehicle from your LubeLogger web interface, then return here."}
                         </Text>
 
-                        <AnimatedPressable
+                        {canAddVehicle && <AnimatedPressable
+                            onPress={() => router.push("/vehicle-form")}
+                            style={[tw`flex-row items-center justify-center rounded-full px-6 py-3 mt-6`, { backgroundColor: theme.colors.brand.primary }]}>
+                            <Plus size={18} color="white" />
+                            <Text style={tw`text-white text-base font-HKGrotesk-Medium ml-2`}>Add vehicle</Text>
+                        </AnimatedPressable>}
+
+                        {canAddVehicle ? <AnimatedPressable disabled={isRefetching} onPress={() => refetch()} style={tw`mt-4`}>
+                            <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: theme.colors.brand.primary }]}>
+                                {isRefetching ? "Checking..." : "Added it on the server? Check again"}
+                            </Text>
+                        </AnimatedPressable> : <AnimatedPressable
                             disabled={isRefetching}
                             onPress={() => refetch()}
                             style={[
@@ -145,7 +159,7 @@ export default function FavoriteVehicleScreen() {
                             <Text style={tw`text-white text-base font-HKGrotesk-Medium ml-2`}>
                                 {isRefetching ? "Checking..." : "Check Again"}
                             </Text>
-                        </AnimatedPressable>
+                        </AnimatedPressable>}
                     </View>
                 ) : (
                     <>
