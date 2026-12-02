@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { View, Text, ScrollView, Modal, Platform, Linking } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
-import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft } from 'lucide-react-native'
+import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import { useAppColorScheme } from "twrnc"
 import SettingRow from "~/components/SettingRow"
@@ -24,13 +24,12 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import { useAnalytics } from "~/utils/Analytics"
+import { APP } from "~/constants/app"
 
 // Language picker is not part of the MVP (translations incomplete): set to true to bring it back
 const SHOW_LANGUAGE_PICKER = false
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.berinfo.lugeloggercompanion"
 // The app's own repository is still private: set to true once it is open source
 const SHOW_GITHUB_REPO = false
-const GITHUB_REPO_URL = "https://github.com/tomihbk/Lugelogger-Companion/"
 
 const Settings = () => {
   const { t } = useTranslation()
@@ -311,12 +310,20 @@ const Settings = () => {
               </Modal>
             </SettingRow>
 
+            {!!APP.PRIVACY_URL && <SettingRow
+              icon={<ShieldCheck size={20} color={theme.colors.text.primary} />}
+              label="Privacy Policy"
+              onPress={() => Linking.openURL(APP.PRIVACY_URL)}
+              color={theme.colors.text.primary}>
+              <ArrowRight size={20} color={theme.colors.text.primary} />
+            </SettingRow>}
+
             {SHOW_GITHUB_REPO && <SettingRow
               icon={<GitBranch size={20} color={theme.colors.text.primary} />}
               label="GitHub"
               onPress={() => {
                 analytics.settingChanged("github_consulted")
-                Linking.openURL(GITHUB_REPO_URL)
+                Linking.openURL(APP.GITHUB)
               }}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
@@ -334,7 +341,7 @@ const Settings = () => {
         {Platform.OS === 'android' && <AnimatedSection delay={240}>
           <AnimatedPressable style={[tw`mt-6 p-2 rounded-full border`, { backgroundColor: theme.colors.background.default, color: theme.colors.text.primary, borderColor: theme.colors.brand.primary + "60" }]} onPress={() => {
             analytics.settingChanged("rate_app_button_pressed")
-            Linking.openURL(PLAY_STORE_URL)
+            Linking.openURL(APP.PLAY_STORE)
           }}>
             <View style={tw`flex flex-row items-center justify-center`}>
               <Text style={[tw`text-lg font-HKGrotesk-Medium text-center`, { color: theme.colors.text.primary }]}>Rate App on PlayStore</Text>

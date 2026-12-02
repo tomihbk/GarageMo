@@ -1,8 +1,23 @@
+import Constants from "expo-constants"
+
+// Name, version and package id come from app.json, so a rename or a release bump only happens there
+const PACKAGE_ID =
+  Constants.expoConfig?.android?.package ?? "com.berinfo.garagemo"
+const WEBSITE = "https://berinfo.ch/garagemo"
+
 export const APP = {
-    NAME: "Lugelogger Companion",
-    WEBSITE: "",
-    SUPPORT_EMAIL: "",
-    PRIVACY_URL: "",
-    GITHUB: "https://github.com/tomihbk/Lugelogger-Companion",
+  NAME: Constants.expoConfig?.name ?? "GarageMo",
+  VERSION: Constants.expoConfig?.version ?? "unknown",
+  PACKAGE_ID,
+  SUPPORT_EMAIL: "info@berinfo.ch",
+  PLAY_STORE: `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`,
+  GITHUB: "https://github.com/tomihbk/Lugelogger-Companion",
+  WEBSITE,
+  // The Settings privacy row stays hidden while this is empty
+  PRIVACY_URL: `${WEBSITE}/privacy.html`,
 } as const
-// #TODO fill out information for the app constants, such as name, website, support email, privacy URL, and GitHub link.
+
+export const LUBELOGGER = {
+  GITHUB: "https://github.com/hargata/lubelog",
+  DOCS: "https://docs.lubelogger.com",
+} as const
