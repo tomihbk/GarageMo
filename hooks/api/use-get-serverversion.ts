@@ -5,11 +5,12 @@ import { FEATURE_MIN_VERSION, IsServerAtLeast } from "~/utils/VersionHandler"
 
 const QUERY_KEY = "serverversion"
 
-export const useServerVersion = () => {
+export const useServerVersion = (enabled = true) => {
   const query = useQuery<ServerVersion>({
     queryKey: [QUERY_KEY],
     queryFn: async () => await getServerVersion(),
     staleTime: 60 * 60 * 1000,
+    enabled,
   })
   return query
 }

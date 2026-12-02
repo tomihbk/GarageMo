@@ -34,7 +34,7 @@ export const useAddReminderRecord = () => {
       ErrorTracking.addBreadcrumb("Adding reminder record", "records.reminder")
       return await addReminderRecord(vehicleId, reminderRecord)
     },
-    onError: (err) => console.error("useAddReminderRecord error : " + err),
+    onError: (error) => analytics.recordActionFailed("reminder", "create", error),
     onSuccess: (_, variables) => {
       analytics.recordCreated("reminder")
       const { vehicleId } = variables
@@ -64,6 +64,7 @@ export const useUpdateReminderRecord = () => {
       )
       return await updateReminderRecord(recordID, reminderRecord)
     },
+    onError: (error) => analytics.recordActionFailed("reminder", "update", error),
     onSuccess: (_, variables) => {
       analytics.recordUpdated("reminder")
       const { vehicleId } = variables
@@ -91,6 +92,7 @@ export const useDeleteReminderRecord = () => {
       )
       return await deleteReminderRecord(recordID)
     },
+    onError: (error) => analytics.recordActionFailed("reminder", "delete", error),
     onSuccess: (_, variables) => {
       analytics.recordDeleted("reminder")
       const { vehicleId } = variables
