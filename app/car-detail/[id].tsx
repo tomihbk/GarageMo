@@ -217,7 +217,8 @@ const CarDetail = () => {
       const previous = Number(FuelRecords[i - 1].odometer)
       const current = Number(FuelRecords[i].odometer)
 
-      deltas.push(current - previous)
+      // A blank optional odometer is stored as 0, so there's no distance to show
+      deltas.push(previous > 0 && current > 0 ? current - previous : NaN)
     }
 
     return deltas.reverse()

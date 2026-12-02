@@ -18,6 +18,7 @@ import { getApiErrorMessage } from '~/api/axios'
 import GlobalStateStore from '~/stores/globalStateStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
+import { useMandatoryFields } from '~/hooks/useMandatoryFields'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
@@ -27,6 +28,7 @@ const NewRecord = () => {
     const { id, actionType }: { id: string, actionType: string } = useLocalSearchParams()
     const CarId = parseInt(id)
     const [currentActionType, setCurrentActionType] = useState<OdometerFunctionStoreProp>(OdometerFunctionStore)
+    const mandatoryFields = useMandatoryFields(currentActionType, CarId)
     const { mutateAsync: addServiceRecord } = useAddServiceRecord()
     const { mutateAsync: addOdometerRecord } = useAddOdometerRecord()
     const { mutateAsync: addRepairRecord } = useAddRepairRecord()
@@ -94,6 +96,8 @@ const NewRecord = () => {
         }
 
         // Convert comma-separated tags to space-separated string
+        // LubeLogger saves a blank optional odometer as 0, and its API rejects a blank one
+        const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
 
         try {
@@ -101,31 +105,31 @@ const NewRecord = () => {
                 case ServiceFunctionStore.key:
                     await addServiceRecord({
                         vehicleId: CarId,
-                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer: formData.Odometer, notes: formData.Notes, tags }]
+                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
                     })
                     break
                 case OdometerFunctionStore.key:
                     await addOdometerRecord({
                         vehicleId: CarId,
-                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer: formData.Odometer, notes: formData.Notes, tags }]
+                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags }]
                     })
                     break
                 case RepairFunctionStore.key:
                     await addRepairRecord({
                         vehicleId: CarId,
-                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer: formData.Odometer, notes: formData.Notes, tags }]
+                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
                     })
                     break
                 case UpgradeFunctionStore.key:
                     await addUpgradeRecord({
                         vehicleId: CarId,
-                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer: formData.Odometer, notes: formData.Notes, tags }]
+                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
                     })
                     break
                 case FuelFunctionStore.key:
                     await addFuelRecord({
                         vehicleId: CarId,
-                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer: formData.Odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
+                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
                     })
                     break
                 case TaxFunctionStore.key:
@@ -202,8 +206,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.description && currentActionType?.key === ReminderFunctionStore.key &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Description")}
-                                    {!currentActionType.mandatoryFields.description && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.description }}
+                                    {!mandatoryFields.description && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: mandatoryFields.description }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <TextInput
                                             style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg h-21 border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Description ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
@@ -222,7 +226,7 @@ const NewRecord = () => {
                                 <Controller
                                     control={control}
                                     name="metric"
-                                    rules={{ required: currentActionType.mandatoryFields.metric }}
+                                    rules={{ required: mandatoryFields.metric }}
                                     render={({ field: { onChange, value } }) => (
                                         <View style={tw`flex-row flex-wrap gap-2 mb-4`}>
                                             {(['Date', 'Odometer', 'Both'] as const).map((option) => (
@@ -251,7 +255,7 @@ const NewRecord = () => {
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1`, { color: theme.colors.text.primary }]}>
                                     Due {t("Date")}
                                 </Text>
-                                <Controller control={control} name="DueDate" rules={{ required: currentActionType.mandatoryFields.dueDate || showMetricFieldDueDate }}
+                                <Controller control={control} name="DueDate" rules={{ required: mandatoryFields.dueDate || showMetricFieldDueDate }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
@@ -289,7 +293,7 @@ const NewRecord = () => {
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1`, { color: theme.colors.text.primary }]}>Due {t("Odometer")}</Text>
                                 <Controller control={control} rules={{
-                                    required: { value: currentActionType.mandatoryFields.dueOdometer || showMetricFieldDueOdometer, message: "Required Field and must be a number" }
+                                    required: { value: mandatoryFields.dueOdometer || showMetricFieldDueOdometer, message: "Required Field and must be a number" }
                                 }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
@@ -324,10 +328,10 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.date &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1`, { color: theme.colors.text.primary }]}>{t("Date")}
-                                    {!currentActionType.mandatoryFields.date && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}
+                                    {!mandatoryFields.date && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}
                                 </Text>
 
-                                <Controller control={control} name="Date" rules={{ required: currentActionType.mandatoryFields.date }}
+                                <Controller control={control} name="Date" rules={{ required: mandatoryFields.date }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
@@ -366,7 +370,7 @@ const NewRecord = () => {
                             <>
                                 <View style={tw`flex-row items-center gap-2 mb-1 relative`}>
                                     <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Initial_Odometer")}
-                                        {!currentActionType.mandatoryFields.initialOdometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}
+                                        {!mandatoryFields.initialOdometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}
                                     </Text>
                                     <AnimatedPressable onPress={() => setShowTooltip(!showTooltip)}>
                                         <Info size={16} color={tint(0.1, currentActionType?.buttonColor[colorScheme])} />
@@ -385,7 +389,7 @@ const NewRecord = () => {
                                         </View>
                                     )}
                                 </View>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.initialOdometer }}
+                                <Controller control={control} rules={{ required: mandatoryFields.initialOdometer }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
@@ -414,9 +418,9 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.odometer &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Odometer")}
-                                    {!currentActionType.mandatoryFields.odometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                    {!mandatoryFields.odometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
                                 <Controller control={control} rules={{
-                                    required: { value: currentActionType.mandatoryFields.odometer, message: "Required Field and must be a number" }
+                                    required: { value: mandatoryFields.odometer, message: "Required Field and must be a number" }
                                 }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
@@ -451,8 +455,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.cost &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Cost")}
-                                    {!currentActionType.mandatoryFields.cost && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: { value: currentActionType.mandatoryFields.cost, message: "Required Field and must be a number" } }}
+                                    {!mandatoryFields.cost && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: { value: mandatoryFields.cost, message: "Required Field and must be a number" } }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
@@ -474,8 +478,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.description && currentActionType?.key != ReminderFunctionStore.key &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Description")}
-                                    {!currentActionType.mandatoryFields.description && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.description }}
+                                    {!mandatoryFields.description && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: mandatoryFields.description }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <TextInput
                                             style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg h-30 border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Description ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
@@ -491,8 +495,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.fuelConsumed &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>Amount of Fuel
-                                    {!currentActionType.mandatoryFields.fuelConsumed && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.fuelConsumed }}
+                                    {!mandatoryFields.fuelConsumed && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: mandatoryFields.fuelConsumed }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
@@ -514,7 +518,7 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.isFulltoFill &&
                             <View style={tw`flex flex-row items-center justify-between pt-2`}>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>Full Tank ?
-                                    {!currentActionType.mandatoryFields.isFulltoFill && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                    {!mandatoryFields.isFulltoFill && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
                                 <Controller control={control}
                                     render={({ field: { onChange, value } }) => (
                                         <ModernSwitch
@@ -528,7 +532,7 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.missedFuelUp &&
                             <View style={tw`flex flex-row items-center justify-between py-2`}>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>Missed Previous Record ?
-                                    {!currentActionType.mandatoryFields.missedFuelUp && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                    {!mandatoryFields.missedFuelUp && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
                                 <Controller control={control}
                                     render={({ field: { onChange, value } }) => (
                                         <ModernSwitch
@@ -542,8 +546,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.notes &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Notes")}
-                                    {!currentActionType.mandatoryFields.notes && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.notes }}
+                                    {!mandatoryFields.notes && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: mandatoryFields.notes }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <TextInput
                                             style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Notes ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
@@ -558,8 +562,8 @@ const NewRecord = () => {
                         {currentActionType?.visibleFields.tags &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base pt-1`, { color: theme.colors.text.primary }]}>Tags
-                                    {!currentActionType.mandatoryFields.tags && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
-                                <Controller control={control} rules={{ required: currentActionType.mandatoryFields.tags }}
+                                    {!mandatoryFields.tags && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Controller control={control} rules={{ required: mandatoryFields.tags }}
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <TagInput
                                             value={value}

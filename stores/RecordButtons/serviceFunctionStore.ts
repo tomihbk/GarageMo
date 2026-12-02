@@ -5,6 +5,8 @@ export interface ServiceFunctionStoreProp {
   buttonColor: { light: string; dark: string }
   visibleFields: IsFieldVisible
   mandatoryFields: IsFieldVisible
+  // The vehicle's Odometer Optional setting can make the odometer optional (as in LubeLogger's web UI)
+  allowsOptionalOdometer: boolean
 }
 
 const ServiceFunctionStore: ServiceFunctionStoreProp = {
@@ -25,6 +27,7 @@ const ServiceFunctionStore: ServiceFunctionStoreProp = {
     missedFuelUp: false,
     tags: true,
   },
+  allowsOptionalOdometer: true,
   mandatoryFields: {
     date: true,
     initialOdometer: false,
