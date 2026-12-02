@@ -42,7 +42,7 @@ const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { 
                         {DateHandler(item.date).toString()}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Bold text-base w-1/2 text-right`, { color: theme.colors.text.primary }]}>
-                        {NumberHandler(parseInt(item.odometer))} {preferredDistanceMeasurement}
+                        {Number(item.odometer) > 0 && `${NumberHandler(parseInt(item.odometer))} ${preferredDistanceMeasurement}`}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 mt-2`, { color: theme.colors.text.secondary }]}>
                         VOLUME
@@ -58,7 +58,7 @@ const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { 
                         {preferredCurrencySymbol} {cost}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 mt-2`, { color: theme.colors.text.secondary }]}>
-                        Δ{odometerDelta} {preferredDistanceMeasurement}
+                        {Number.isFinite(odometerDelta) && `Δ${odometerDelta} ${preferredDistanceMeasurement}`}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 text-right mt-2`, { color: theme.colors.text.secondary }]}>
                         {preferredCurrencySymbol} {costPerUnit}/{preferredLiquidMeasurement}
