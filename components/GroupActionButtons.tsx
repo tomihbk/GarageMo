@@ -7,7 +7,8 @@ import useThemeStore from "~/stores/themeStore"
 import { router } from 'expo-router'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 
-export default function GroupActionButtons() {
+// The name is the car detail's title until its own vehicle list has loaded
+export default function GroupActionButtons({ vehicleName }: { vehicleName: string }) {
     const favoriteCarID = GlobalStateStore((state) => state.favoriteCarId)
     const pathname = "/car-detail/[id]"
     const { colorScheme } = useThemeStore()
@@ -16,37 +17,37 @@ export default function GroupActionButtons() {
         <View style={tw`flex flex-wrap flex-row justify-between gap-3 my-5`}>
             <ActionButton ButtonTitle="Odo" LucideIconName="gauge" ThemeHexColor={OdometerFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: OdometerFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: OdometerFunctionStore.key, vehicleName }
                 })
             }} />
             <ActionButton ButtonTitle="Service" LucideIconName="clipboard-check" ThemeHexColor={ServiceFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: ServiceFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: ServiceFunctionStore.key, vehicleName }
                 })
             }} />
             <ActionButton ButtonTitle="Repairs" LucideIconName="construction" ThemeHexColor={RepairFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: RepairFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: RepairFunctionStore.key, vehicleName }
                 })
             }} />
             <ActionButton ButtonTitle="Upgrades" LucideIconName="package-plus" ThemeHexColor={UpgradeFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: UpgradeFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: UpgradeFunctionStore.key, vehicleName }
                 })
             }} />
             <ActionButton ButtonTitle="Fuel" LucideIconName="fuel" ThemeHexColor={FuelFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: FuelFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: FuelFunctionStore.key, vehicleName }
                 })
             }} />
             {/* <ActionButton ButtonTitle="Taxes" LucideIconName="landmark" ThemeHexColor={TaxFunctionStore.buttonColor} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: TaxFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: TaxFunctionStore.key, vehicleName }
                 })
             }} /> */}
             <ActionButton ButtonTitle="Reminder" LucideIconName="bell" ThemeHexColor={ReminderFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
-                    pathname, params: { id: favoriteCarID, actionType: ReminderFunctionStore.key }
+                    pathname, params: { id: favoriteCarID, actionType: ReminderFunctionStore.key, vehicleName }
                 })
             }} />
         </View>
