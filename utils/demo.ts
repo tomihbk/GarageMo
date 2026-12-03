@@ -5,7 +5,7 @@ import GlobalStateStore from "~/stores/globalStateStore"
 import useOnboardingStore from "~/stores/onboardingStore"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 
-// Connects to the demo server and completes the setup with defaults from the phone's region
+// Connects to the demo server and completes the setup with the demo data's units and the phone's currency
 export const enterDemo = async () => {
   ServerSettingsStore.getState().startDemo()
 
@@ -21,13 +21,12 @@ export const enterDemo = async () => {
   const globalState = GlobalStateStore.getState()
   globalState.setFavoriteCar(vehicles[0]?.id ?? 0)
 
-  const locale = getLocales()[0]
-  const isUS = locale?.regionCode === "US"
-  globalState.setPreferredDistanceMeasurement(isUS ? "mi" : "km")
-  globalState.setPreferredDLiquidMeasurement(isUS ? "gal" : "L")
-  globalState.setUseUSMPG(isUS)
+  // The app doesn't convert units, and the demo data is entered in km and litres
+  globalState.setPreferredDistanceMeasurement("km")
+  globalState.setPreferredDLiquidMeasurement("L")
+  globalState.setUseUSMPG(false)
   globalState.setUseUKMPG(false)
-  globalState.setPreferredCurrencySymbol(locale?.currencyCode ?? "USD")
+  globalState.setPreferredCurrencySymbol(getLocales()[0]?.currencyCode ?? "USD")
 
   const onboarding = useOnboardingStore.getState()
   onboarding.completeStep("server")

@@ -67,6 +67,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
     const [testError, setTestError] = useState<string | null>(null)
     const [testUser, setTestUser] = useState<any | null>(null)
     const [testedSettings, setTestedSettings] = useState<ServerSettingsForm | null>(null)
+    const [lastTestedSettings, setLastTestedSettings] = useState<ServerSettingsForm | null>(null)
     const [hidePass, setHidePass] = useState(true)
     const analytics = useAnalytics()
 
@@ -83,19 +84,21 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
         testedSettings.username === normalizedCurrentValues.username &&
         testedSettings.password === normalizedCurrentValues.password
 
+    // Any edit after a test, passed or failed, clears its result
+    const areFieldsSameAsLastTest =
+        lastTestedSettings !== null &&
+        lastTestedSettings.serverURL === normalizedCurrentValues.serverURL &&
+        lastTestedSettings.username === normalizedCurrentValues.username &&
+        lastTestedSettings.password === normalizedCurrentValues.password
+
     useEffect(() => {
-        if (!testedSettings || hasPassedCurrentSettings) return
+        if (!lastTestedSettings || areFieldsSameAsLastTest) return
 
         setHasTested(false)
         setTestUser(null)
         setTestError(null)
-    }, [
-        normalizedCurrentValues.serverURL,
-        normalizedCurrentValues.username,
-        normalizedCurrentValues.password,
-        testedSettings,
-        hasPassedCurrentSettings,
-    ])
+        setLastTestedSettings(null)
+    }, [lastTestedSettings, areFieldsSameAsLastTest])
 
     const handleTestConnection = async () => {
         const values = normalizeSettings(getValues())
@@ -105,6 +108,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
         setTestError(null)
         setTestUser(null)
         setTestedSettings(null)
+        setLastTestedSettings(values)
 
         if (!values.serverURL || !values.username || !values.password) {
             setTestError('Server URL, username and password are required')
@@ -130,22 +134,29 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             if (!res.ok) {
                 const reason = res.status === 401 || res.status === 403 ? "auth" : res.status === 404 ? "not_found" : "http_error"
                 analytics.serverConnectionFailed(reason, res.status)
-                setTestError(`${res.status} - ${text}`)
+                // The body is often a whole HTML page: never show it
+                setTestError(reason === "auth"
+                    ? "Wrong username or password."
+                    : reason === "not_found"
+                        ? "No LubeLogger server found at this address. Check the URL and port."
+                        : `The server answered with an error (${res.status}). Try again later.`)
                 return
             }
 
             try {
-                const data = JSON.parse(text)
-                setTestUser(data)
+                setTestUser(JSON.parse(text))
             } catch {
-                setTestUser({ raw: text })
+                // A web page instead of the API, e.g. a proxy login page in front of LubeLogger
+                analytics.serverConnectionFailed("http_error", res.status)
+                setTestError("This address doesn't look like a LubeLogger server.")
+                return
             }
 
             setTestedSettings(values)
         } catch (err: any) {
             // No connection, DNS or certificate problem: fetch doesn't tell them apart
             analytics.serverConnectionFailed("network")
-            setTestError(err?.message ?? String(err))
+            setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN).")
             setTestedSettings(null)
         } finally {
             setIsTesting(false)
