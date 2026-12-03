@@ -357,8 +357,9 @@ const CarDetail = () => {
         </Animated.ScrollView>
       </AnimatedSection>
 
-      {(isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
-        <AnimatedSection direction="fade" duration={200}>
+      {/* The Home tab is the dashboard below: it shows whatever is cached, even when a list fails */}
+      {selectedTabName === 'home' ? null : (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
+        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center`}>
             <Text style={{ color: theme.colors.text.secondary }}>
               Loading records...
@@ -366,7 +367,7 @@ const CarDetail = () => {
           </View>
         </AnimatedSection>
       ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
-        <AnimatedSection direction="fade" duration={200}>
+        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center px-5`}>
             <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
               Something went wrong

@@ -218,7 +218,7 @@ const NewRecord = () => {
                                             textAlignVertical="top"
                                             value={value} />)} name="Description" />
                             </>}
-                        {errors.Description && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
+                        {errors.Description && currentActionType?.key === ReminderFunctionStore.key && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
 
                         {currentActionType?.key === ReminderFunctionStore.key && (
                             <>
