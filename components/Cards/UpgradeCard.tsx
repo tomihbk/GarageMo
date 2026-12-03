@@ -39,7 +39,7 @@ const UpgradeCard = ({ item, selectedButtonHexColor, vehicleId }: { item: Upgrad
                 }}>
                 <View style={tw`flex flex-row flex-wrap justify-between`}>
                     <Text style={[tw`font-HKGrotesk-Bold text-lg w-1/2`, { color: theme.colors.text.primary }]}>{DateHandler(item.date).toString()}</Text>
-                    <Text style={[tw`font-HKGrotesk-Bold text-lg text-right w-1/2`, { color: theme.colors.text.primary }]}>{preferredCurrencySymbol} {item?.cost}</Text>
+                    <Text style={[tw`font-HKGrotesk-Bold text-lg text-right w-1/2`, { color: theme.colors.text.primary }]}>{preferredCurrencySymbol} {parseFloat(item.cost).toFixed(2)}</Text>
                     <Text style={[tw`font-HKGrotesk-Regular text-xs text-left`, { color: theme.colors.text.primary }]}>{GetWeekday(item.date)}</Text>
                     {Number(item.odometer) > 0 && <Text style={[tw`font-HKGrotesk-SemiBold text-xs text-right`, { color: theme.colors.text.primary }]}>{NumberHandler(parseInt(item.odometer || '0'))} {preferredDistanceMeasurement}</Text>}
                 </View>

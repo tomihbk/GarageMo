@@ -38,7 +38,7 @@ const TaxCard = ({ item, selectedButtonHexColor, vehicleId }: { item: TaxCardPro
                 }}>
                 <View style={tw`flex flex-row flex-wrap justify-between`}>
                     <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{DateHandler(item.date).toString()}</Text>
-                    <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{preferredCurrencySymbol} {item?.cost}</Text>
+                    <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{preferredCurrencySymbol} {parseFloat(item.cost).toFixed(2)}</Text>
                 </View>
                 {item.description && <Text style={[tw`mt-2 rounded-xl p-2 font-HKGrotesk-Medium text-base`, { color: theme.colors.text.primary, backgroundColor: selectedButtonHexColor + '20' }]} numberOfLines={2} ellipsizeMode="tail">{item.description}</Text>}
 
