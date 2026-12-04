@@ -1,9 +1,9 @@
-import { View, Text, TextInput} from 'react-native'
+import { View, Text, TextInput, Alert } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { useForm, Controller } from "react-hook-form"
-import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateReminderRecord } from '~/hooks/api/index'
+import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateReminderRecord, useDeleteOdometerRecord, useDeleteServiceRecord, useDeleteRepairRecord, useDeleteUpgradeRecord, useDeleteFuelRecord, useDeleteTaxRecord, useDeleteReminderRecord } from '~/hooks/api/index'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,7 @@ import TagInput from '~/components/TagInput'
 import DateHandler, { ConvertDateToAPIFormat } from '~/utils/DateHandler'
 import { SanitizeDecimalInput } from '~/utils/NumberHandler'
 import { getApiErrorMessage } from '~/api/axios'
-import { CalendarDays, GaugeCircle, Info, PenSquare, CircleDollarSign, FuelIcon, X } from 'lucide-react-native'
+import { CalendarDays, GaugeCircle, Info, PenSquare, CircleDollarSign, FuelIcon, X, Trash2 } from 'lucide-react-native'
 import { tint } from 'polished'
 import DatePicker from 'react-native-date-picker'
 import ModernSwitch from '~/components/ModernSwitch'
@@ -37,6 +37,15 @@ const UpdateRecord = () => {
     const { mutateAsync: updateFuelRecord } = useUpdateFuelRecord()
     const { mutateAsync: updateTaxRecord } = useUpdateTaxRecord()
     const { mutateAsync: updateReminderRecord } = useUpdateReminderRecord()
+    const deleteRecord: Record<string, (args: { recordID: number, vehicleId: number }) => Promise<unknown>> = {
+        [OdometerFunctionStore.key]: useDeleteOdometerRecord().mutateAsync,
+        [ServiceFunctionStore.key]: useDeleteServiceRecord().mutateAsync,
+        [RepairFunctionStore.key]: useDeleteRepairRecord().mutateAsync,
+        [UpgradeFunctionStore.key]: useDeleteUpgradeRecord().mutateAsync,
+        [FuelFunctionStore.key]: useDeleteFuelRecord().mutateAsync,
+        [TaxFunctionStore.key]: useDeleteTaxRecord().mutateAsync,
+        [ReminderFunctionStore.key]: useDeleteReminderRecord().mutateAsync
+    }
     const [openDatePickerModal, setOpenDatePickerModal] = useState(false)
     const [showTooltip, setShowTooltip] = useState(false)
     const [initialOdometerEditable, setInitialOdometerEditable] = useState(false)
@@ -161,6 +170,23 @@ const UpdateRecord = () => {
             isSaving.current = false
         }
         //console.log("Error odo Type : " + JSON.stringify(errors))
+    }
+
+    // Same confirmation as the cards' long-press delete
+    const confirmDelete = () => {
+        Alert.alert("Delete this record?", "It will be permanently deleted from your server.", [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Delete", style: "destructive", onPress: async () => {
+                    try {
+                        await deleteRecord[actionType]({ recordID: _recordID, vehicleId: _vehicleID })
+                        router.dismiss()
+                    } catch (error) {
+                        Alert.alert("Record not deleted", getApiErrorMessage(error))
+                    }
+                }
+            },
+        ])
     }
 
     const showMetricField = (option: formDataType["Metric"]) => {
@@ -591,6 +617,11 @@ const UpdateRecord = () => {
                                 {isSubmitting ? "Saving..." : "Update Record"}
                             </Text>
                          </AnimatedPressable>
+
+                        <AnimatedPressable onPress={confirmDelete} disabled={isSubmitting} style={tw`mb-6 p-3 flex-row justify-center items-center`}>
+                            <Trash2 size={18} color={theme.colors.status.danger} />
+                            <Text style={[tw`font-HKGrotesk-Medium text-base ml-2`, { color: theme.colors.status.danger }]}>Delete record</Text>
+                        </AnimatedPressable>
                     </View>
             </KeyboardAwareScrollView>
         </SafeAreaView>
