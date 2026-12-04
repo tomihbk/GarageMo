@@ -47,7 +47,11 @@ const CarDetail = () => {
   // The route param is stale after an edit: prefer the live list
   const vehicle = vehicleList?.find((item) => item.id === carId)
   const headerVehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : vehicleName
-  const { setSelectedTabName, selectedTabName } = GlobalStateStore((state) => state)
+  const { setSelectedTabName, selectedTabName: storedTabName } = GlobalStateStore((state) => state)
+  // The stored tab is from the last visit until actionType replaces it: show actionType meanwhile
+  const isTabSynced = useRef(false)
+  if (!actionType || storedTabName === actionType) isTabSynced.current = true
+  const selectedTabName = isTabSynced.current ? storedTabName : actionType
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
   const theme = useTheme()

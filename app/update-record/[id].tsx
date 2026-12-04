@@ -613,7 +613,7 @@ const UpdateRecord = () => {
                             </View>}
 
                         <AnimatedPressable onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
-                            <Text style={[tw`mt-4 py-4 px-5 font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: currentActionType?.buttonColor[colorScheme] + '90', color: theme.colors.text.primary }]}>
+                            <Text style={[tw`mt-4 py-4 px-5 font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: currentActionType?.buttonColor[colorScheme] + '90', color: "white" }]}>
                                 {isSubmitting ? "Saving..." : "Update Record"}
                             </Text>
                          </AnimatedPressable>
