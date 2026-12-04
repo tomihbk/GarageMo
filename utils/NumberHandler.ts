@@ -11,6 +11,15 @@ const NumberHandler = (
   return fmt.format(number)
 }
 
+const wholePriceFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+const centsPriceFmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+// Prices: "58" rather than "58.00", but "58.50" rather than "58.5"
+export const FormatPrice = (value: number | string): string => {
+  const rounded = Math.round(Number(value) * 100) / 100
+  return Number.isInteger(rounded) ? wholePriceFmt.format(rounded) : centsPriceFmt.format(rounded)
+}
+
 // Decimal form input: the keyboard may type "," or "." depending on the phone language, we always keep one "."
 export const SanitizeDecimalInput = (text: string): string => {
   const numericValue = text.replace(/,/g, ".").replace(/[^0-9.]/g, "")

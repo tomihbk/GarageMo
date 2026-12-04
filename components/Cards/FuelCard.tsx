@@ -8,7 +8,7 @@ import { useDeleteFuelRecord } from '~/hooks/api/use-get-fuelrecords'
 import DeleteButton from '../DeleteButton'
 import { router } from 'expo-router'
 import { FuelFunctionStore } from '~/stores/RecordButtons'
-import NumberHandler from '~/utils/NumberHandler'
+import NumberHandler, { FormatPrice } from '~/utils/NumberHandler'
 import Tag from '../TagComponent'
 import { Droplet } from 'lucide-react-native'
 import { useTheme } from '~/hooks/useTheme'
@@ -17,8 +17,8 @@ import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated'
 const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { item: RecordBase[0], odometerDelta: number, selectedButtonHexColor: string, vehicleId: number }) => {
     const { preferredCurrencySymbol, preferredDistanceMeasurement, preferredLiquidMeasurement } = GlobalStateStore((state) => state)
 
-    const cost = parseFloat(item.cost).toFixed(2)
-    const costPerUnit = (parseFloat(item.cost) / parseFloat(item.fuelConsumed)).toFixed(2)
+    const cost = FormatPrice(item.cost)
+    const costPerUnit = FormatPrice(parseFloat(item.cost) / parseFloat(item.fuelConsumed))
     const [showDeleteButton, setShowDeleteButton] = useState(false)
     const { mutateAsync: deleteFuelRecord } = useDeleteFuelRecord()
     const theme = useTheme()
