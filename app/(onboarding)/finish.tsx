@@ -28,7 +28,7 @@ type Vehicle = {
 export default function FinishScreen() {
     const insets = useSafeAreaInsets()
     const { finish } = useOnboardingStore()
-    const { colorScheme } = useThemeStore()
+    const preference = useThemeStore((state) => state.preference)
     const { getSettings } = ServerSettingsStore()
     const [size, setSize] = useState<{ width: number, height: number } | null>(null)
     const [wheelArea, setWheelArea] = useState(0)
@@ -126,7 +126,7 @@ export default function FinishScreen() {
             <SummaryRow
                 icon={<Settings2 size={20} color="white" />}
                 title="Preferences"
-                value={`${colorScheme === "dark" ? "Dark" : "Light"} · ${preferredDistanceMeasurement} · ${fuelUnit} · ${preferredCurrencySymbol}`}
+                value={`${preference[0].toUpperCase() + preference.slice(1)} · ${preferredDistanceMeasurement} · ${fuelUnit} · ${preferredCurrencySymbol}`}
             />
 
             <AnimatedPressable
