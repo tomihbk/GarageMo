@@ -21,11 +21,11 @@ export default function OnboardingLayout() {
                 animation: "slide_from_right",
                 statusBarStyle: colorScheme == 'light' ? 'dark' : 'light',
             }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="server" />
+            <Stack.Screen name="index" options={{ statusBarStyle: "light" }} />
+            <Stack.Screen name="server" options={{ animation: "slide_from_right", animationDuration: 350 }} />
             <Stack.Screen name="favorite-vehicle" />
             <Stack.Screen name="preferences" />
-            <Stack.Screen name="finish" />
+            <Stack.Screen name="finish" options={{ statusBarStyle: "light" }} />
         </Stack>
     )
 }
