@@ -25,6 +25,7 @@ export const DEMO = {
 } as const
 
 export const LUBELOGGER = {
+  WEBSITE: "https://lubelogger.com",
   GITHUB: "https://github.com/hargata/lubelog",
   DOCS: "https://docs.lubelogger.com",
 } as const

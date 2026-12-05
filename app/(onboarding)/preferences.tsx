@@ -170,12 +170,12 @@ export default function PreferencesScreen() {
                     </Text>
 
                     <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: theme.colors.text.secondary }]}>
-                        Step 4 of 5
+                        Step 3 of 4
                     </Text>
                 </View>
 
                 <View style={[tw`h-1.5 w-full rounded-full mt-3 overflow-hidden`, { backgroundColor: theme.colors.background.default }]}>
-                    <View style={{ width: "80%", height: "100%", borderRadius: 999, backgroundColor: theme.colors.brand.primary }} />
+                    <View style={{ width: "75%", height: "100%", borderRadius: 999, backgroundColor: theme.colors.brand.primary }} />
                 </View>
 
                 <ScrollView style={tw`flex-1`} contentContainerStyle={tw`pb-6`} showsVerticalScrollIndicator={false}>

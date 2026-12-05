@@ -82,12 +82,12 @@ export default function ServerScreen() {
                     </Text>
 
                     <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: theme.colors.text.secondary }]}>
-                        Step 2 of 5
+                        Step 1 of 4
                     </Text>
                 </View>
 
                 <View style={[tw`h-1.5 w-full rounded-full mt-3 overflow-hidden`, { backgroundColor: theme.colors.background.default }]}>
-                    <View style={{ width: "40%", height: "100%", borderRadius: 999, backgroundColor: theme.colors.brand.primary }} />
+                    <View style={{ width: "25%", height: "100%", borderRadius: 999, backgroundColor: theme.colors.brand.primary }} />
                 </View>
 
                 <View style={tw`mt-6`}>
