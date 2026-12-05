@@ -47,7 +47,11 @@ const CarDetail = () => {
   // The route param is stale after an edit: prefer the live list
   const vehicle = vehicleList?.find((item) => item.id === carId)
   const headerVehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : vehicleName
-  const { setSelectedTabName, selectedTabName } = GlobalStateStore((state) => state)
+  const { setSelectedTabName, selectedTabName: storedTabName } = GlobalStateStore((state) => state)
+  // The stored tab is from the last visit until actionType replaces it: show actionType meanwhile
+  const isTabSynced = useRef(false)
+  if (!actionType || storedTabName === actionType) isTabSynced.current = true
+  const selectedTabName = isTabSynced.current ? storedTabName : actionType
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
   const theme = useTheme()
@@ -357,8 +361,9 @@ const CarDetail = () => {
         </Animated.ScrollView>
       </AnimatedSection>
 
-      {(isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
-        <AnimatedSection direction="fade" duration={200}>
+      {/* The Home tab is the dashboard below: it shows whatever is cached, even when a list fails */}
+      {selectedTabName === 'home' ? null : (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
+        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center`}>
             <Text style={{ color: theme.colors.text.secondary }}>
               Loading records...
@@ -366,7 +371,7 @@ const CarDetail = () => {
           </View>
         </AnimatedSection>
       ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
-        <AnimatedSection direction="fade" duration={200}>
+        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center px-5`}>
             <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
               Something went wrong

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { View, Text, ScrollView, Modal, Platform, Linking } from "react-native"
+import { View, Text, ScrollView, Modal, Platform, Linking, Keyboard } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
 import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
@@ -20,6 +20,7 @@ import { useTheme } from "~/hooks/useTheme"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import useOnboardingStore from "~/stores/onboardingStore"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
@@ -238,9 +239,8 @@ const Settings = () => {
                 animationType="slide"
                 visible={modalServerVisible}
                 hardwareAccelerated={true}
-                onRequestClose={() => {
-                  setModalServerVisible(!modalServerVisible)
-                }}>
+                // Some phones send back to the modal instead of closing the keyboard first
+                onRequestClose={() => Keyboard.isVisible() ? Keyboard.dismiss() : setModalServerVisible(false)}>
 
                 <SafeAreaView style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
@@ -248,10 +248,11 @@ const Settings = () => {
                       onPress={() => { setModalServerVisible(!modalServerVisible) }} />
                     <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Server Settings</Text>
                   </View>
-                  <ScrollView showsVerticalScrollIndicator={false}>
+                  {/* Lets the fields scroll above the keyboard, down to Save */}
+                  <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
                     <ServerCompatibility />
                     <ServerSettings onSave={() => { setModalServerVisible(!modalServerVisible) }} />
-                  </ScrollView>
+                  </KeyboardAwareScrollView>
                 </SafeAreaView>
               </Modal>
             </SettingRow>}

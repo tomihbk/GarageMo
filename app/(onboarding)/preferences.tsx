@@ -208,8 +208,11 @@ export default function PreferencesScreen() {
                         />
                     </View>
 
-                    <Text style={[tw`text-lg font-HKGrotesk-Bold mt-6 mb-3`, { color: theme.colors.text.primary }]}>
+                    <Text style={[tw`text-lg font-HKGrotesk-Bold mt-6 mb-1`, { color: theme.colors.text.primary }]}>
                         Distance
+                    </Text>
+                    <Text style={[tw`text-sm font-HKGrotesk-Regular mb-3`, { color: theme.colors.text.secondary }]}>
+                        Use the same units as your LubeLogger server: the app shows your values as they are, without converting them.
                     </Text>
 
                     <View style={tw`flex-row gap-3`}>

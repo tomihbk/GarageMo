@@ -14,10 +14,16 @@ type TagInputProps = {
 
 const TagInput = ({ value, onChangeText, onBlur, color, hasError }: TagInputProps) => {
     const [currentInput, setCurrentInput] = useState('')
+    // Chips; the forms load their values before rendering, so the initial value is enough
+    const [tags, setTags] = useState(() => value ? value.split(' ').filter(tag => tag !== '') : [])
     const theme = useTheme()
 
-    // Split existing value into tags
-    const tags = value ? value.split(' ').filter(tag => tag !== '') : []
+    // The word being typed is part of the value too, so Save keeps it without a trailing space or comma
+    const update = (nextTags: string[], pending: string) => {
+        setTags(nextTags)
+        setCurrentInput(pending)
+        onChangeText([...nextTags, pending.trim()].filter(tag => tag !== '').join(' '))
+    }
 
     const handleTextChange = (text: string) => {
         const lastChar = text.slice(-1)
@@ -25,20 +31,14 @@ const TagInput = ({ value, onChangeText, onBlur, color, hasError }: TagInputProp
         // If user types space or comma
         if (lastChar === ' ' || lastChar === ',') {
             const newTag = text.slice(0, -1).trim()
-            if (newTag) {
-                // Add the new tag to existing tags
-                const updatedTags = [...tags, newTag]
-                onChangeText(updatedTags.join(' '))
-                setCurrentInput('')
-            }
+            if (newTag) update([...tags, newTag], '')
         } else {
-            setCurrentInput(text)
+            update(tags, text)
         }
     }
 
     const removeTag = (indexToRemove: number) => {
-        const updatedTags = tags.filter((_, index) => index !== indexToRemove)
-        onChangeText(updatedTags.join(' '))
+        update(tags.filter((_, index) => index !== indexToRemove), currentInput)
     }
 
     return (

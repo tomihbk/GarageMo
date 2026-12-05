@@ -87,7 +87,7 @@ export default function Home() {
           {isVehicleFound &&
             <>
               <AnimatedSection delay={120}>
-                <GroupActionButtons />
+                <GroupActionButtons vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />
               </AnimatedSection>
 
               <AnimatedSection delay={180}>
