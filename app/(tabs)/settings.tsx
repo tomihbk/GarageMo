@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from "react"
+import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View, Text, ScrollView, Modal, Platform, Linking, Keyboard } from "react-native"
 import tw from "~/tw.config"
 import i18n from "~/i18n/i18n.config"
 import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
-import { useAppColorScheme } from "twrnc"
 import SettingRow from "~/components/SettingRow"
 import GlobalStateStore from "~/stores/globalStateStore"
 import ModernSwitch from "~/components/ModernSwitch"
@@ -37,8 +36,7 @@ const Settings = () => {
   const { t } = useTranslation()
   const theme = useTheme()
 
-  const { colorScheme: colorSchemeStore, setColorScheme: setColorSchemeStore } = useThemeStore()
-  const [, , setColorScheme] = useAppColorScheme(tw)
+  const { preference: colorSchemeStore, setColorScheme: setColorSchemeStore } = useThemeStore()
   const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
   const tabBarHeight = useBottomTabBarHeight()
   const analytics = useAnalytics()
@@ -69,12 +67,8 @@ const Settings = () => {
     GlobalStateStore.getState().setPreferredDLiquidMeasurement("L")
     GlobalStateStore.getState().setUseUSMPG(false)
     GlobalStateStore.getState().setUseUKMPG(false)
-    useThemeStore.getState().setColorScheme("light")
+    useThemeStore.getState().setColorScheme("system")
   }
-  // Sync Zustand store with twrnc
-  useEffect(() => {
-    setColorScheme(colorSchemeStore)
-  }, [colorSchemeStore])
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} >
