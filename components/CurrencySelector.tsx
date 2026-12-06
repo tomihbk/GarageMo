@@ -11,31 +11,30 @@ import { useAnalytics } from "~/utils/Analytics"
 interface Currency {
     code: string
     name: string
-    symbol: string
     flag: string
 }
 
 const currencies: Currency[] = [
-    { code: "USD", name: "US Dollar", symbol: "$", flag: "🇺🇸" },
-    { code: "EUR", name: "Euro", symbol: "€", flag: "🇪🇺" },
-    { code: "GBP", name: "British Pound", symbol: "£", flag: "🇬🇧" },
-    { code: "JPY", name: "Japanese Yen", symbol: "¥", flag: "🇯🇵" },
-    { code: "AUD", name: "Australian Dollar", symbol: "A$", flag: "🇦🇺" },
-    { code: "CAD", name: "Canadian Dollar", symbol: "C$", flag: "🇨🇦" },
-    { code: "CHF", name: "Swiss Franc", symbol: "CHF", flag: "🇨🇭" },
-    { code: "CNY", name: "Chinese Yuan", symbol: "¥", flag: "🇨🇳" },
-    { code: "INR", name: "Indian Rupee", symbol: "₹", flag: "🇮🇳" },
-    { code: "MXN", name: "Mexican Peso", symbol: "$", flag: "🇲🇽" },
-    { code: "BRL", name: "Brazilian Real", symbol: "R$", flag: "🇧🇷" },
-    { code: "ZAR", name: "South African Rand", symbol: "R", flag: "🇿🇦" },
-    { code: "KRW", name: "South Korean Won", symbol: "₩", flag: "🇰🇷" },
-    { code: "SGD", name: "Singapore Dollar", symbol: "S$", flag: "🇸🇬" },
-    { code: "NZD", name: "New Zealand Dollar", symbol: "NZ$", flag: "🇳🇿" },
-    { code: "SEK", name: "Swedish Krona", symbol: "kr", flag: "🇸🇪" },
-    { code: "NOK", name: "Norwegian Krone", symbol: "kr", flag: "🇳🇴" },
-    { code: "DKK", name: "Danish Krone", symbol: "kr", flag: "🇩🇰" },
-    { code: "PLN", name: "Polish Złoty", symbol: "zł", flag: "🇵🇱" },
-    { code: "THB", name: "Thai Baht", symbol: "฿", flag: "🇹🇭" },
+    { code: "USD", name: "US Dollar", flag: "🇺🇸" },
+    { code: "EUR", name: "Euro", flag: "🇪🇺" },
+    { code: "GBP", name: "British Pound", flag: "🇬🇧" },
+    { code: "JPY", name: "Japanese Yen", flag: "🇯🇵" },
+    { code: "AUD", name: "Australian Dollar", flag: "🇦🇺" },
+    { code: "CAD", name: "Canadian Dollar", flag: "🇨🇦" },
+    { code: "CHF", name: "Swiss Franc", flag: "🇨🇭" },
+    { code: "CNY", name: "Chinese Yuan", flag: "🇨🇳" },
+    { code: "INR", name: "Indian Rupee", flag: "🇮🇳" },
+    { code: "MXN", name: "Mexican Peso", flag: "🇲🇽" },
+    { code: "BRL", name: "Brazilian Real", flag: "🇧🇷" },
+    { code: "ZAR", name: "South African Rand", flag: "🇿🇦" },
+    { code: "KRW", name: "South Korean Won", flag: "🇰🇷" },
+    { code: "SGD", name: "Singapore Dollar", flag: "🇸🇬" },
+    { code: "NZD", name: "New Zealand Dollar", flag: "🇳🇿" },
+    { code: "SEK", name: "Swedish Krona", flag: "🇸🇪" },
+    { code: "NOK", name: "Norwegian Krone", flag: "🇳🇴" },
+    { code: "DKK", name: "Danish Krone", flag: "🇩🇰" },
+    { code: "PLN", name: "Polish Złoty", flag: "🇵🇱" },
+    { code: "THB", name: "Thai Baht", flag: "🇹🇭" },
 ]
 
 interface CurrencySelectorProps {
