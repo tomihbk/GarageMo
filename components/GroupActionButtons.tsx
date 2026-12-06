@@ -14,7 +14,7 @@ export default function GroupActionButtons({ vehicleName }: { vehicleName: strin
     const { colorScheme } = useThemeStore()
 
     return (
-        <View style={tw`flex flex-wrap flex-row justify-between gap-3 my-5`}>
+        <View style={tw`flex flex-wrap flex-row gap-3 my-5`}>
             <ActionButton ButtonTitle="Odo" LucideIconName="gauge" ThemeHexColor={OdometerFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
                     pathname, params: { id: favoriteCarID, actionType: OdometerFunctionStore.key, vehicleName }
