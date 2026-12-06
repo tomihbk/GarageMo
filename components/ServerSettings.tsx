@@ -332,7 +332,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                             { opacity: !isValid || isTesting ? 0.4 : 1 },
                         ]}>
                         <View style={[tw`p-3 rounded-full flex-row items-center justify-center`, { borderColor: theme.colors.brand.primary, borderWidth: 2 }]}>
-                            {isTesting && <ActivityIndicator color="white" style={tw`mr-3`} />}
+                            {isTesting && <ActivityIndicator color={theme.colors.brand.primary} style={tw`mr-3`} />}
                             <Text style={[tw`text-center font-HKGrotesk-Medium text-white`, { color: theme.colors.brand.primary }]}>
                                 {isTesting ? 'Testing connection...' : 'Test Connection'}
                             </Text>
