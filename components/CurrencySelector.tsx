@@ -1,5 +1,5 @@
 import { FlashList } from "@shopify/flash-list"
-import { Check } from "lucide-react-native"
+import { Check, X } from "lucide-react-native"
 import React, { useState } from "react"
 import { View, Text, Modal, Pressable } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -137,6 +137,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
                             onPress={() => setModalVisible(false)}
                             style={tw`px-2 py-1`}
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                            <X size={24} color={theme.colors.text.primary} />
                         </Pressable>
                     </View>
                     <FlashList

@@ -30,21 +30,21 @@ const ThemeOption = ({ icon: Icon, label, description, isSelected, onPress, icon
         <AnimatedPressable
             onPress={onPress}
             style={[
-                tw`mb-3 rounded-3xl p-5 border-2`,
+                tw`mb-3 rounded-3xl p-5 border`,
                 {
                     backgroundColor: isSelected
                         ? theme.colors.background.subtle
-                        : theme.colors.background.default,
+                        : theme.colors.background.field,
                     borderColor: isSelected
                         ? theme.colors.border.selected
-                        : theme.colors.border.unselected,
+                        : theme.colors.border.default,
                 },
             ]}
         >
             <View style={tw`flex-row items-center mb-2`}>
                 <View style={[
                     tw`rounded-full p-3`,
-                    isSelected ? tw`bg-blue-500` : tw`bg-gray-100`
+                    isSelected ? tw`bg-blue-500` : { backgroundColor: iconColor + "1A" }
                 ]}>
                     <Icon
                         size={24}
