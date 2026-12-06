@@ -38,7 +38,7 @@ const ServiceButton = (props: ServiceButtonProps) => {
     }
 
     return (
-        <AnimatedPressable onPress={props.OnPress} style={[tw`flex flex-col size-24 p-3 mb-2 rounded-2xl justify-between shadow-lg`, {
+        <AnimatedPressable onPress={props.OnPress} style={[tw`flex flex-col grow basis-[30%] h-24 p-3 rounded-2xl justify-between shadow-lg`, {
             backgroundColor: colorSchemeStore === 'dark' ? shade(0.7, props.ThemeHexColor) : 'white',
             elevation: colorSchemeStore === 'light' ? 18 : 0,
             shadowColor: props.ThemeHexColor + "40"
