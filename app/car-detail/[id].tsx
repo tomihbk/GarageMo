@@ -325,6 +325,29 @@ const CarDetail = () => {
     ],
   }))
 
+  // A list that failed with nothing cached would make the Home totals wrong
+  const isHomeMissingRecords = (isServiceError && !ServiceRecords) || (isRepairError && !RepairRecords) || (isUpgradeError && !UpgradeRecords) ||
+    (isFuelError && !FuelRecords) || (isTaxError && !TaxRecords)
+
+  const recordsErrorView = (
+    <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
+      <View style={tw`flex-1 items-center justify-center px-5`}>
+        <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
+          Something went wrong
+        </Text>
+        <Text style={[tw`font-HKGrotesk-Regular text-sm mt-1 text-center`, { color: theme.colors.text.secondary }]}>
+          Make sure the server is running and server settings have been correctly configured
+        </Text>
+        {/* Only the record lists that failed are fetched again */}
+        <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mt-4 w-1/2`}>
+          <Text style={[tw`p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
+            Retry
+          </Text>
+        </AnimatedPressable>
+      </View>
+    </AnimatedSection>
+  )
+
   return (
     <View style={[tw`flex-1 px-3`, { backgroundColor: theme.colors.background.default }]}>
       <Stack.Screen options={{
@@ -356,7 +379,7 @@ const CarDetail = () => {
         </Animated.ScrollView>
       </AnimatedSection>
 
-      {/* The Home tab is the dashboard below: it shows whatever is cached, even when a list fails */}
+      {/* The Home tab is the dashboard below: it shows cached lists even when they fail to refresh */}
       {selectedTabName === 'home' ? null : (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
         <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center`}>
@@ -366,22 +389,7 @@ const CarDetail = () => {
           </View>
         </AnimatedSection>
       ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
-        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
-          <View style={tw`flex-1 items-center justify-center px-5`}>
-            <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
-              Something went wrong
-            </Text>
-            <Text style={[tw`font-HKGrotesk-Regular text-sm mt-1 text-center`, { color: theme.colors.text.secondary }]}>
-              Make sure the server is running and server settings have been correctly configured
-            </Text>
-            {/* Only the record lists that failed are fetched again */}
-            <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mt-4 w-1/2`}>
-              <Text style={[tw`p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
-                Retry
-              </Text>
-            </AnimatedPressable>
-          </View>
-        </AnimatedSection>
+        recordsErrorView
       ) : selectedDataSet.length === 0 && selectedTabName != 'home' && selectedTabName != 'notes' ? (
         <AnimatedSection direction="up" duration={250}>
           <View style={tw`items-center justify-center h-11/12`}>
@@ -481,7 +489,7 @@ const CarDetail = () => {
           </Animated.View>
         </>
       )}
-      {selectedTabName === 'home' && <Dashboard />}
+      {selectedTabName === 'home' && (isHomeMissingRecords ? recordsErrorView : <Dashboard />)}
     </View>
   )
 }
