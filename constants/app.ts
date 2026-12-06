@@ -24,6 +24,12 @@ export const DEMO = {
   RESET_HOURS: 6,
 } as const
 
+// Floating tab bar: its height and its gap above the bottom safe area
+export const TAB_BAR = {
+  HEIGHT: 64,
+  LIFT: 12,
+} as const
+
 export const LUBELOGGER = {
   WEBSITE: "https://lubelogger.com",
   GITHUB: "https://github.com/hargata/lubelog",

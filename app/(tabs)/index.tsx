@@ -11,6 +11,7 @@ import GlobalStateStore from '~/stores/globalStateStore'
 import { useGetVehicle, useGetAllVehicles } from "~/hooks/api"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
+import { TAB_BAR } from "~/constants/app"
 import NextReminderCard from "~/components/Cards/NextReminderCard"
 import GreetingHeader from "~/components/GreetingHeader"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -44,7 +45,7 @@ export default function Home() {
 
   return (
     <SafeAreaView>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
         {/* <Redirect href="/(tabs)/garage" /> */}
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>
