@@ -110,8 +110,8 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
         setTestedSettings(null)
         setLastTestedSettings(values)
 
-        if (!values.serverURL || !values.username || !values.password) {
-            setTestError('Server URL, username and password are required')
+        if (!values.serverURL) {
+            setTestError('Server URL is required')
             setIsTesting(false)
             return
         }
@@ -135,8 +135,9 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                 const reason = res.status === 401 || res.status === 403 ? "auth" : res.status === 404 ? "not_found" : "http_error"
                 analytics.serverConnectionFailed(reason, res.status)
                 // The body is often a whole HTML page: never show it
+                // Without login fields, a refusal means the server has security on
                 setTestError(reason === "auth"
-                    ? "Wrong username or password."
+                    ? values.username || values.password ? "Wrong username or password." : "This server needs a username and password."
                     : reason === "not_found"
                         ? "No LubeLogger server found at this address. Check the URL and port."
                         : `The server answered with an error (${res.status}). Try again later.`)
@@ -243,13 +244,12 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                 )}
 
                 <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1 mt-3`, { color: theme.colors.text.primary }]}>
-                    Username
+                    Username<Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}> - optional</Text>
                 </Text>
 
                 <Controller
                     control={control}
                     name="username"
-                    rules={{ required: 'Username is required' }}
                     render={({ field: { onChange, value } }) => (
                         <TextInput
                             style={[
@@ -279,13 +279,12 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                 )}
 
                 <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1 mt-3`, { color: theme.colors.text.primary }]}>
-                    Password
+                    Password<Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}> - optional</Text>
                 </Text>
 
                 <Controller
                     control={control}
                     name="password"
-                    rules={{ required: 'Password is required' }}
                     render={({ field: { onChange, value } }) => (
                         <View style={tw`relative flex-row items-center`}>
                             <TextInput
@@ -364,7 +363,8 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                             </Text>
 
                             <Text style={[tw`text-sm`, { color: theme.colors.status.successful }]}>
-                                Welcome {testUser.name ?? testUser.username ?? testUser.raw ?? 'user'}
+                                {/* Without a login the server calls everyone "admin" */}
+                                {testedSettings?.username ? `Welcome ${testUser.name ?? testUser.username ?? testUser.raw ?? 'user'}` : 'This server has no login'}
                             </Text>
                         </View>
                     </View>
