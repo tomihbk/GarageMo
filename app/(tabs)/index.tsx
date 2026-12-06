@@ -49,7 +49,7 @@ export default function Home() {
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>
           <AnimatedSection>
-            <GreetingHeader brand={vehicleWithoutStats.make} userName={isDemo ? "Demo" : UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
+            <GreetingHeader brand={vehicleWithoutStats.make} userName={isDemo ? "Demo" : savedSettings?.username && UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
             <ServerCompatibility onlyIssues />
           </AnimatedSection>
 
