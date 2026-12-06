@@ -6,6 +6,7 @@ import Animated, {
     withSpring,
 } from "react-native-reanimated"
 
+const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable)
 
 interface AnimatedPressableProps extends PressableProps {
     scaleTo?: number
@@ -20,7 +21,6 @@ const AnimatedPressable = ({
     ...props
 }: AnimatedPressableProps) => {
     const scale = useSharedValue(1)
-    const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable)
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
