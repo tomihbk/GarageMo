@@ -32,7 +32,7 @@ const FavoriteCarShowcase = (props: FavoriteCarShowCaseProps) => {
     const { colorScheme } = useThemeStore()
 
     return (
-        <AnimatedPressable style={tw`mb-4`} onPress={() => {
+        <AnimatedPressable style={tw``} onPress={() => {
             router.push({
                 pathname, params: { id: props.CarID, actionType: "home", vehicleName: props.vehicleName }
             })

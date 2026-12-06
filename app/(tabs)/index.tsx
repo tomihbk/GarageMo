@@ -1,5 +1,5 @@
-import React, { useEffect } from "react"
-import { Redirect, Stack } from 'expo-router'
+import React from "react"
+import { Stack } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView, Text, ActivityIndicator } from 'react-native'
 import tw from '~/tw.config'
@@ -20,6 +20,7 @@ import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import { useTheme } from "~/hooks/useTheme"
 import { queryClient } from "~/app/_layout"
 import ServerCompatibility from "~/components/ServerCompatibility"
+import DriveStatsRow from "~/components/DriveStatsRow"
 
 export default function Home() {
   const { t } = useTranslation()
@@ -86,6 +87,9 @@ export default function Home() {
 
           {isVehicleFound &&
             <>
+              {/* Engine hours aren't a distance */}
+              {!vehicleWithoutStats.useHours && <DriveStatsRow carId={favoriteCarId} isElectric={!!vehicleWithoutStats.isElectric} />}
+
               <AnimatedSection delay={120}>
                 <GroupActionButtons vehicleName={`${vehicleWithoutStats.make} ${vehicleWithoutStats.model}`} />
               </AnimatedSection>
