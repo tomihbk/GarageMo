@@ -8,7 +8,7 @@ import { useDeleteFuelRecord } from '~/hooks/api/use-get-fuelrecords'
 import DeleteButton from '../DeleteButton'
 import { router } from 'expo-router'
 import { FuelFunctionStore } from '~/stores/RecordButtons'
-import NumberHandler, { FormatPrice } from '~/utils/NumberHandler'
+import NumberHandler, { FormatCurrency } from '~/utils/NumberHandler'
 import Tag from '../TagComponent'
 import { Droplet } from 'lucide-react-native'
 import { useTheme } from '~/hooks/useTheme'
@@ -17,8 +17,8 @@ import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated'
 const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { item: RecordBase[0], odometerDelta: number, selectedButtonHexColor: string, vehicleId: number }) => {
     const { preferredCurrencySymbol, preferredDistanceMeasurement, preferredLiquidMeasurement } = GlobalStateStore((state) => state)
 
-    const cost = FormatPrice(item.cost)
-    const costPerUnit = FormatPrice(parseFloat(item.cost) / parseFloat(item.fuelConsumed))
+    const cost = FormatCurrency(item.cost, preferredCurrencySymbol)
+    const costPerUnit = FormatCurrency(parseFloat(item.cost) / parseFloat(item.fuelConsumed), preferredCurrencySymbol)
     const [showDeleteButton, setShowDeleteButton] = useState(false)
     const { mutateAsync: deleteFuelRecord } = useDeleteFuelRecord()
     const theme = useTheme()
@@ -55,13 +55,13 @@ const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { 
                         <Text style={[tw`font-HKGrotesk-Bold text-base w-1/2`, { color: theme.colors.text.primary }]}> {item.fuelConsumed}{preferredLiquidMeasurement}</Text>
                     </View>
                     <Text style={[tw`font-HKGrotesk-Bold text-base w-3/5 text-right`, { color: theme.colors.text.primary }]}>
-                        {preferredCurrencySymbol} {cost}
+                        {cost}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 mt-2`, { color: theme.colors.text.secondary }]}>
                         {Number.isFinite(odometerDelta) && `Δ${odometerDelta} ${preferredDistanceMeasurement}`}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 text-right mt-2`, { color: theme.colors.text.secondary }]}>
-                        {preferredCurrencySymbol} {costPerUnit}/{preferredLiquidMeasurement}
+                        {costPerUnit}/{preferredLiquidMeasurement}
                     </Text>
                 </View>
                 {item.notes && (

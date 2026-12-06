@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { View, Text, Modal, ScrollView } from 'react-native'
 import tw from '~/tw.config'
 import { lighten } from 'polished'
-import NumberHandler from '~/utils/NumberHandler'
+import { FormatCurrency } from '~/utils/NumberHandler'
 import DateHandler from '~/utils/DateHandler'
 import {
     FuelFunctionStore,
@@ -149,7 +149,7 @@ const ExpenseOverview: React.FC<ExpenseOverviewProps> = ({
             </View>
             <View style={tw`flex-row`}>
                 <Text style={[tw`text-3xl font-HKGrotesk-Bold mt-3`, { color: theme.colors.text.primary }]} numberOfLines={1}>
-                    {preferredCurrencySymbol} {NumberHandler(total)}
+                    {FormatCurrency(total, preferredCurrencySymbol)}
                 </Text>
             </View>
             <View style={[tw`flex-row my-2 h-12 gap-[2px] rounded-[11px] border p-[3px] font-HKGrotesk-Regular -mx-1`, { borderColor: theme.colors.border.unselected }]}>
@@ -177,7 +177,7 @@ const ExpenseOverview: React.FC<ExpenseOverviewProps> = ({
                             </View>
 
                             <Text style={[tw`font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
-                                {preferredCurrencySymbol} {NumberHandler(item.amount)}
+                                {FormatCurrency(item.amount, preferredCurrencySymbol)}
                             </Text>
                         </View>
                     )
