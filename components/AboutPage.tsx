@@ -27,7 +27,7 @@ export default function AboutScreen() {
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-Regular leading-6 mb-1`, { color: theme.colors.text.secondary }]}>
                     A beautifully crafted mobile experience for your vehicle maintenance.
-                    This React Native app transforms LubeLogger's powerful features into a modern, intuitive, and mobile first experience.
+                    It brings LubeLogger's powerful features to your phone in a modern, intuitive, mobile-first app.
                 </Text>
             </View>
             <Text style={[tw`text-xl font-HKGrotesk-Bold mb-3`, { color: theme.colors.text.primary }]}>
@@ -94,14 +94,14 @@ export default function AboutScreen() {
                     2. Enter your server URL and credentials in this app
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-Regular leading-6`, { color: theme.colors.text.secondary }]}>
-                    3. ????
+                    3. Log fuel, services, repairs, taxes and reminders for your vehicles
                 </Text>
                 <Text style={[tw`text-base font-HKGrotesk-Regular leading-6`, { color: theme.colors.text.secondary }]}>
-                    4. Profit
+                    4. Everything you add is saved straight to your server
                 </Text>
             </View>
             <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5 mb-4`, { color: theme.colors.text.secondary }]}>
-                Your data stays on your server—this app simply provides a better way
+                Your vehicle data stays on your server—this app simply provides a better way
                 to access and interact with it on your phone.
             </Text>
 
@@ -117,8 +117,8 @@ export default function AboutScreen() {
             </Text>
             <Text style={[tw`text-base font-HKGrotesk-Regular leading-6 mb-3`, { color: theme.colors.text.secondary }]}>
                 LubeLogger is completely free and open-source, licensed under MIT for
-                both personal and commercial use. No subscriptions, no tracking, no
-                cloud dependencies—just pure, self-hosted vehicle maintenance.
+                both personal and commercial use. No subscriptions and no cloud
+                dependencies—just pure, self-hosted vehicle maintenance.
             </Text>
             <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5 mb-3`, { color: theme.colors.text.primary }]}>
                 If you love the ecosystem, consider supporting the LubeLogger project
@@ -137,8 +137,8 @@ export default function AboutScreen() {
                 </Text>
                 <Text style={[tw`text-sm font-HKGrotesk-Regular leading-5`, { color: theme.colors.text.secondary }]}>
                     This mobile app is an independent project and not affiliated with or
-                    endorsed by LubeLogger or Hargata Softworks. You need your own
-                    LubeLogger server to use it.
+                    endorsed by LubeLogger or Hargata Softworks. To track your own vehicles,
+                    you need your own LubeLogger server; the demo lets you try the app without one.
                 </Text>
             </View>
 

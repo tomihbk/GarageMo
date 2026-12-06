@@ -270,32 +270,18 @@ const CarDetail = () => {
       },
     ],
   }))
-  useEffect(() => {
-    if (!scrollViewRef.current) return
+  // Measured pill positions: the pills have different widths, so the selected one is centred from its real layout
+  const pillLayouts = useRef<Record<string, { x: number, width: number }>>({})
 
-    if (selectedTabName === "home") {
-      scrollViewRef.current.scrollTo({
-        x: 0,
-        animated: true,
-      })
-      return
-    }
+  const scrollToPill = (key: string, animated = true) => {
+    const layout = pillLayouts.current[key]
+    if (!layout || !scrollViewRef.current) return
 
-    const selectedTabIndex = ActionButtons.findIndex(
-      button => button.key === selectedTabName,
-    )
+    const x = key === "home" ? 0 : Math.max(0, layout.x + layout.width / 2 - Dimensions.get("window").width / 2)
+    scrollViewRef.current.scrollTo({ x, animated })
+  }
 
-    if (selectedTabIndex === -1) return
-
-    const scrollPosition =
-      selectedTabIndex *
-      (Dimensions.get("window").width / ActionButtons.length * 2)
-
-    scrollViewRef.current.scrollTo({
-      x: scrollPosition,
-      animated: true,
-    })
-  }, [selectedTabName])
+  useEffect(() => scrollToPill(selectedTabName), [selectedTabName])
 
   const StatsComponentHandler = (actiontype: string) => {
     switch (actiontype) {
@@ -325,6 +311,29 @@ const CarDetail = () => {
     ],
   }))
 
+  // A list that failed with nothing cached would make the Home totals wrong
+  const isHomeMissingRecords = (isServiceError && !ServiceRecords) || (isRepairError && !RepairRecords) || (isUpgradeError && !UpgradeRecords) ||
+    (isFuelError && !FuelRecords) || (isTaxError && !TaxRecords)
+
+  const recordsErrorView = (
+    <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
+      <View style={tw`flex-1 items-center justify-center px-5`}>
+        <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
+          Something went wrong
+        </Text>
+        <Text style={[tw`font-HKGrotesk-Regular text-sm mt-1 text-center`, { color: theme.colors.text.secondary }]}>
+          Make sure the server is running and server settings have been correctly configured
+        </Text>
+        {/* Only the record lists that failed are fetched again */}
+        <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mt-4 w-1/2`}>
+          <Text style={[tw`p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
+            Retry
+          </Text>
+        </AnimatedPressable>
+      </View>
+    </AnimatedSection>
+  )
+
   return (
     <View style={[tw`flex-1 px-3`, { backgroundColor: theme.colors.background.default }]}>
       <Stack.Screen options={{
@@ -347,6 +356,11 @@ const CarDetail = () => {
             {ActionButtons.map((button) => (
               <PillRecordNavigation
                 color={button.color} key={button.key} buttonIndex={button.key} label={button.label}
+                onLayout={(event) => {
+                  pillLayouts.current[button.key] = event.nativeEvent.layout
+                  // Opening straight on a record tab: the effect ran before the pills were measured
+                  if (button.key === selectedTabName) scrollToPill(button.key, false)
+                }}
                 onClick={() => {
                   setSelectedTabName(button.key)
                   analytics.recordTypeViewed(button.key)
@@ -356,7 +370,7 @@ const CarDetail = () => {
         </Animated.ScrollView>
       </AnimatedSection>
 
-      {/* The Home tab is the dashboard below: it shows whatever is cached, even when a list fails */}
+      {/* The Home tab is the dashboard below: it shows cached lists even when they fail to refresh */}
       {selectedTabName === 'home' ? null : (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
         <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center`}>
@@ -366,22 +380,7 @@ const CarDetail = () => {
           </View>
         </AnimatedSection>
       ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
-        <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
-          <View style={tw`flex-1 items-center justify-center px-5`}>
-            <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>
-              Something went wrong
-            </Text>
-            <Text style={[tw`font-HKGrotesk-Regular text-sm mt-1 text-center`, { color: theme.colors.text.secondary }]}>
-              Make sure the server is running and server settings have been correctly configured
-            </Text>
-            {/* Only the record lists that failed are fetched again */}
-            <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mt-4 w-1/2`}>
-              <Text style={[tw`p-2 text-white font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: theme.colors.brand.primary }]}>
-                Retry
-              </Text>
-            </AnimatedPressable>
-          </View>
-        </AnimatedSection>
+        recordsErrorView
       ) : selectedDataSet.length === 0 && selectedTabName != 'home' && selectedTabName != 'notes' ? (
         <AnimatedSection direction="up" duration={250}>
           <View style={tw`items-center justify-center h-11/12`}>
@@ -407,6 +406,8 @@ const CarDetail = () => {
           <FlashList
             ref={flashListRef}
             showsVerticalScrollIndicator={false}
+            // Room for the + button above the last card
+            contentContainerStyle={{ paddingBottom: 110 }}
             ListHeaderComponent={StatsComponentHandler(selectedTabName)}
             data={selectedDataSet}
             onMomentumScrollEnd={() => {
@@ -481,7 +482,7 @@ const CarDetail = () => {
           </Animated.View>
         </>
       )}
-      {selectedTabName === 'home' && <Dashboard />}
+      {selectedTabName === 'home' && (isHomeMissingRecords ? recordsErrorView : <Dashboard />)}
     </View>
   )
 }

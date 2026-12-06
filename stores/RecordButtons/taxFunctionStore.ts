@@ -11,7 +11,7 @@ const TaxFunctionStore: TaxFunctionStoreProp = {
   key: "tax",
     buttonColor: {
     light: "#5e636e",
-    dark: "#5B7FFF",
+    dark: "#A1A7B3",
   },
   visibleFields: {
     date: true,
