@@ -6,7 +6,7 @@ import i18n from "~/i18n/i18n.config"
 import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import SettingRow from "~/components/SettingRow"
-import GlobalStateStore from "~/stores/globalStateStore"
+import GlobalStateStore, { FuelUnit, selectFuelUnit } from "~/stores/globalStateStore"
 import ModernSwitch from "~/components/ModernSwitch"
 import { Flag } from "~/assets/flags/"
 import CurrencySelector from "~/components/CurrencySelector"
@@ -32,12 +32,19 @@ const SHOW_LANGUAGE_PICKER = false
 // The app's own repository is still private: set to true once it is open source
 const SHOW_GITHUB_REPO = false
 
+const FUEL_UNITS: { unit: FuelUnit, label: string }[] = [
+  { unit: "liters", label: "L" },
+  { unit: "us-gallons", label: "US gal" },
+  { unit: "uk-gallons", label: "UK gal" },
+]
+
 const Settings = () => {
   const { t } = useTranslation()
   const theme = useTheme()
 
   const { preference: colorSchemeStore, setColorScheme: setColorSchemeStore } = useThemeStore()
-  const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
+  const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setFuelUnit, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
+  const fuelUnit = GlobalStateStore(selectFuelUnit)
   const tabBarHeight = useBottomTabBarHeight()
   const analytics = useAnalytics()
   const isDemo = ServerSettingsStore((state) => state.isDemo)
@@ -196,6 +203,19 @@ const Settings = () => {
                       //activeColor={"#2563eb"}
                       activeColor={theme.colors.brand.primary}
                     />
+                  </View>
+                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
+                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Fuel volume</Text>
+                    <View style={[tw`flex-row rounded-full border p-0.5`, { borderColor: theme.colors.border.default }]}>
+                      {FUEL_UNITS.map(({ unit, label }) => (
+                        <AnimatedPressable key={unit} onPress={() => {
+                          setFuelUnit(unit)
+                          analytics.settingChanged("fuel_unit", unit)
+                        }} style={[tw`rounded-full px-3 py-1.5`, fuelUnit === unit && { backgroundColor: theme.colors.brand.primary + "99" }]}>
+                          <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: fuelUnit === unit ? "white" : theme.colors.text.primary }]}>{label}</Text>
+                        </AnimatedPressable>
+                      ))}
+                    </View>
                   </View>
                   <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
                     <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Currency</Text>

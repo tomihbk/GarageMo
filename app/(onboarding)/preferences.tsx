@@ -6,7 +6,7 @@ import { ScrollView, Text, View } from "react-native"
 import CurrencySelector from "~/components/CurrencySelector"
 import Screen from "~/components/ui/Screen"
 import { useTheme } from "~/hooks/useTheme"
-import GlobalStateStore from "~/stores/globalStateStore"
+import GlobalStateStore, { selectFuelUnit } from "~/stores/globalStateStore"
 import useOnboardingStore from "~/stores/onboardingStore"
 import useThemeStore from "~/stores/themeStore"
 import tw from "~/tw.config"
@@ -25,43 +25,12 @@ export default function PreferencesScreen() {
     const {
         preferredCurrencySymbol,
         preferredDistanceMeasurement,
-        preferredLiquidMeasurement,
-        isUseUSMPG,
-        isUseUKMPG,
         optInCrashReports,
         setPreferredDistanceMeasurement,
-        setPreferredDLiquidMeasurement,
-        setUseUSMPG,
-        setUseUKMPG,
+        setFuelUnit: handleFuelUnitChange,
         setOptInCrashReports,
     } = GlobalStateStore()
-
-    const selectedFuelUnit =
-        preferredLiquidMeasurement === "L"
-            ? "liters"
-            : isUseUKMPG
-                ? "uk-gallons"
-                : "us-gallons"
-
-    const handleFuelUnitChange = (unit: "liters" | "us-gallons" | "uk-gallons") => {
-        switch (unit) {
-            case "liters":
-                setPreferredDLiquidMeasurement("L")
-                setUseUSMPG(false)
-                setUseUKMPG(false)
-                break
-            case "us-gallons":
-                setPreferredDLiquidMeasurement("gal")
-                setUseUSMPG(true)
-                setUseUKMPG(false)
-                break
-            case "uk-gallons":
-                setPreferredDLiquidMeasurement("gal")
-                setUseUSMPG(false)
-                setUseUKMPG(true)
-                break
-        }
-    }
+    const selectedFuelUnit = GlobalStateStore(selectFuelUnit)
 
     const handleContinue = () => {
         completeStep("preferences")

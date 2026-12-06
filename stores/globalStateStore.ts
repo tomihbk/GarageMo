@@ -2,6 +2,8 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { zustandStorage } from "./zustandStorage"
 
+export type FuelUnit = "liters" | "us-gallons" | "uk-gallons"
+
 interface GlobalStateStoreProp {
   favoriteCarId: number
   selectedTabName: string
@@ -19,6 +21,7 @@ interface GlobalStateStoreProp {
   setPreferredDLiquidMeasurement: (LOrGal: string) => void
   setUseUSMPG: (useUSMPG: boolean) => void
   setUseUKMPG: (useUKMPG: boolean) => void
+  setFuelUnit: (unit: FuelUnit) => void
   setOptInCrashReports: (optInCrashReports: boolean) => void
   setTelemetryUserId: (telemetryUserId: string | null) => void
 }
@@ -47,6 +50,11 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
         set(() => ({ selectedTabName: lastSelectedTab })),
       setUseUSMPG: (useUSMPG) => set(() => ({ isUseUSMPG: useUSMPG })),
       setUseUKMPG: (useUKMPG) => set(() => ({ isUseUKMPG: useUKMPG })),
+      setFuelUnit: (unit) => set(() => ({
+        preferredLiquidMeasurement: unit === "liters" ? "L" : "gal",
+        isUseUSMPG: unit === "us-gallons",
+        isUseUKMPG: unit === "uk-gallons",
+      })),
       setTelemetryUserId: (telemetryUserId: string | null) => set(() => ({ telemetryUserId })),
       setOptInCrashReports: (optInCrashReports) =>
         set(() => ({ optInCrashReports })),
@@ -58,5 +66,8 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
     },
   ),
 )
+
+export const selectFuelUnit = (state: GlobalStateStoreProp): FuelUnit =>
+  state.preferredLiquidMeasurement === "L" ? "liters" : state.isUseUKMPG ? "uk-gallons" : "us-gallons"
 
 export default GlobalStateStore
