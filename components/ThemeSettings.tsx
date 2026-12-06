@@ -1,14 +1,15 @@
 import React from "react"
 import { ScrollView, Text, View } from "react-native"
-import { Sun, Moon, LucideIcon } from "lucide-react-native"
+import { Sun, Moon, Smartphone, LucideIcon } from "lucide-react-native"
 import tw from "~/tw.config"
 import { useTheme } from "~/hooks/useTheme"
 import AnimatedPressable from "./Animations/AnimatedPressable"
 import { useAnalytics } from "~/utils/Analytics"
+import { ThemePreference } from "~/stores/themeStore"
 
 type ThemeSettingProps = {
-    colorSchemeStore: 'light' | 'dark' | 'system'
-    setColorSchemeStore: (scheme: "light" | "dark") => void
+    colorSchemeStore: ThemePreference
+    setColorSchemeStore: (scheme: ThemePreference) => void
     setModalThemeVisible: (visible: boolean) => void
     modalThemeVisible: boolean
 }
@@ -71,7 +72,14 @@ const ThemeOption = ({ icon: Icon, label, description, isSelected, onPress, icon
 const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, setModalThemeVisible, modalThemeVisible }: ThemeSettingProps) => {
     const theme = useTheme()
     const analytics = useAnalytics()
-    const themes = [
+    const themes: { id: ThemePreference, icon: LucideIcon, label: string, description: string, iconColor: string }[] = [
+        {
+            id: 'system',
+            icon: Smartphone,
+            label: 'System',
+            description: 'Follow device settings',
+            iconColor: '#8b5cf6'
+        },
         {
             id: 'light',
             icon: Sun,
@@ -86,13 +94,6 @@ const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, setModalThemeVisi
             description: 'Easy on the eyes at night',
             iconColor: '#6366f1'
         },
-        // {
-        //     id: 'system',
-        //     icon: Smartphone,
-        //     label: 'System',
-        //     description: 'Follow device settings',
-        //     iconColor: '#8b5cf6'
-        // }
     ]
 
     return (

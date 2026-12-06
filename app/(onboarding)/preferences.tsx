@@ -1,6 +1,6 @@
 import React from "react"
 import { Href, router } from "expo-router"
-import { Check, ChevronRight, Moon, Sun } from "lucide-react-native"
+import { Check, ChevronRight, Moon, Smartphone, Sun } from "lucide-react-native"
 import { ScrollView, Text, View } from "react-native"
 
 import CurrencySelector from "~/components/CurrencySelector"
@@ -18,7 +18,7 @@ import { useAnalytics } from "~/utils/Analytics"
 
 export default function PreferencesScreen() {
     const theme = useTheme()
-    const { colorScheme, setColorScheme } = useThemeStore()
+    const { preference, setColorScheme } = useThemeStore()
     const { completeStep } = useOnboardingStore()
     const analytics = useAnalytics()
 
@@ -192,18 +192,26 @@ export default function PreferencesScreen() {
 
                     <View style={tw`flex-row gap-3`}>
                         <CompactOption
+                            label="System"
+                            showCheckmark={false}
+                            selected={preference === "system"}
+                            icon={<Smartphone size={26} color={preference === "system" ? theme.colors.brand.primary : theme.colors.text.secondary} />}
+                            onPress={() => setColorScheme("system")}
+                        />
+
+                        <CompactOption
                             label="Light"
                             showCheckmark={false}
-                            selected={colorScheme === "light"}
-                            icon={<Sun size={26} color={colorScheme === "light" ? theme.colors.brand.primary : theme.colors.text.secondary} />}
+                            selected={preference === "light"}
+                            icon={<Sun size={26} color={preference === "light" ? theme.colors.brand.primary : theme.colors.text.secondary} />}
                             onPress={() => setColorScheme("light")}
                         />
 
                         <CompactOption
                             label="Dark"
                             showCheckmark={false}
-                            selected={colorScheme === "dark"}
-                            icon={<Moon size={26} color={colorScheme === "dark" ? theme.colors.brand.primary : theme.colors.text.secondary} />}
+                            selected={preference === "dark"}
+                            icon={<Moon size={26} color={preference === "dark" ? theme.colors.brand.primary : theme.colors.text.secondary} />}
                             onPress={() => setColorScheme("dark")}
                         />
                     </View>

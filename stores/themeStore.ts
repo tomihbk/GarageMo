@@ -1,38 +1,56 @@
 // themeStore.ts
+import { Appearance } from "react-native"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { zustandStorage } from "./zustandStorage"
 import { themes, Theme } from "~/stores/globalThemes"
+import tw from "~/tw.config"
+
+export type ThemePreference = "light" | "dark" | "system"
 
 interface ThemeState {
+  // What the user picked; colorScheme is what is actually shown
+  preference: ThemePreference
   colorScheme: "light" | "dark"
   theme: Theme
-  toggleColorScheme: () => void
-  setColorScheme: (scheme: "light" | "dark") => void
+  setColorScheme: (preference: ThemePreference) => void
 }
 
+const resolve = (preference: ThemePreference) =>
+  preference === "system" ? (Appearance.getColorScheme() === "dark" ? "dark" : "light") : preference
+
 const useThemeStore = create<ThemeState>()(
-  persist(
+  persist<ThemeState, [], [], { preference: ThemePreference }>(
     (set) => ({
-      colorScheme: "light",
-      theme: themes.light,
-      toggleColorScheme: () =>
-        set((state) => {
-          const next = state.colorScheme === "light" ? "dark" : "light"
-          return { colorScheme: next, theme: themes[next] }
-        }),
-      setColorScheme: (scheme) =>
-        set({ colorScheme: scheme, theme: themes[scheme] }),
+      preference: "system",
+      colorScheme: resolve("system"),
+      theme: themes[resolve("system")],
+      setColorScheme: (preference) => {
+        const scheme = resolve(preference)
+        // Before the store update, so screens re-rendering for it already get the right dark: classes.
+        // twrnc's own hooks use this method but leave it out of the types; they only apply it in an effect, too late
+        ;(tw as typeof tw & { setColorScheme: (scheme: "light" | "dark") => void }).setColorScheme(scheme)
+        set({ preference, colorScheme: scheme, theme: themes[scheme] })
+      },
     }),
     {
       name: "app-theme-setting",
       storage: createJSONStorage(() => zustandStorage),
-      partialize: (state) => ({ colorScheme: state.colorScheme }),
-      onRehydrateStorage: () => (state) => {
-        if (state) state.theme = themes[state.colorScheme]
+      version: 1,
+      partialize: (state) => ({ preference: state.preference }),
+      // Installs from before the System option keep the theme they picked
+      migrate: (persisted, version) => {
+        const state = persisted as { preference: ThemePreference, colorScheme?: "light" | "dark" }
+        return version === 0 ? { preference: state.colorScheme ?? "light" } : state
       },
+      onRehydrateStorage: () => (state) => state?.setColorScheme(state.preference),
     },
   ),
 )
+
+Appearance.addChangeListener(() => {
+  const { preference, setColorScheme } = useThemeStore.getState()
+  if (preference === "system") setColorScheme("system")
+})
 
 export default useThemeStore

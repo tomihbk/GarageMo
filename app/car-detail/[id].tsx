@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, Dimensions } from 'react-native'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { FlashList } from '@shopify/flash-list'
@@ -152,7 +152,8 @@ const CarDetail = () => {
   }, [selectedTabName, ServiceRecords, OdometerRecords, RepairRecords, UpgradeRecords, FuelRecords, TaxRecords, ReminderRecords,
   ])
 
-  const [selectedButtonHexColor, setSelectedButtonHexColor] = useState<string>(ActionButtons.filter((button) => button.key == actionType)[0].color)
+  // Derived, not stored, so it follows theme changes
+  const selectedButtonHexColor = (ActionButtons.find((button) => button.key === selectedTabName) ?? ActionButtons[0]).color
   const scrollViewRef = useRef<ScrollView>(null)
   const flashListRef = useRef<FlashList<any>>(null)
   const plusButtonVisible = useSharedValue(1)
@@ -162,11 +163,6 @@ const CarDetail = () => {
 
     setSelectedTabName(actionType)
     analytics.recordTypeViewed(actionType)
-
-    const button = ActionButtons.find(b => b.key === actionType)
-    if (button) {
-      setSelectedButtonHexColor(button.color)
-    }
   }, [actionType])
 
   useEffect(() => {
@@ -354,7 +350,6 @@ const CarDetail = () => {
                 onClick={() => {
                   setSelectedTabName(button.key)
                   analytics.recordTypeViewed(button.key)
-                  setSelectedButtonHexColor(button.color)
                 }} selectedTabName={selectedTabName} />
             ))}
           </Animated.View>
