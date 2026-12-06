@@ -2,7 +2,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native'
 import React, { useState } from 'react'
 import GlobalStateStore from '~/stores/globalStateStore'
 import tw from '~/tw.config'
-import { FormatPrice } from '~/utils/NumberHandler'
+import { FormatCurrency } from '~/utils/NumberHandler'
 import DateHandler from '~/utils/DateHandler'
 import { RecordBase } from '~/api/records-base.types'
 import { TaxRecord } from '~/api/index-records.types'
@@ -39,7 +39,7 @@ const TaxCard = ({ item, selectedButtonHexColor, vehicleId }: { item: TaxCardPro
                 }}>
                 <View style={tw`flex flex-row flex-wrap justify-between`}>
                     <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{DateHandler(item.date).toString()}</Text>
-                    <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{preferredCurrencySymbol} {FormatPrice(item.cost)}</Text>
+                    <Text style={[tw`font-HKGrotesk-Bold text-lg`, { color: theme.colors.text.primary }]}>{FormatCurrency(item.cost, preferredCurrencySymbol)}</Text>
                 </View>
                 {item.description && <Text style={[tw`mt-2 rounded-xl p-2 font-HKGrotesk-Medium text-base`, { color: theme.colors.text.primary, backgroundColor: selectedButtonHexColor + '20' }]} numberOfLines={2} ellipsizeMode="tail">{item.description}</Text>}
 
