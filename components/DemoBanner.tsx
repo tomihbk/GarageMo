@@ -8,8 +8,9 @@ import ServerSettingsStore from "~/stores/serverSettingsStore"
 import tw from "~/tw.config"
 import { useAnalytics } from "~/utils/Analytics"
 import { exitDemo } from "~/utils/demo"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { TAB_BAR } from "~/constants/app"
 
-const TAB_BAR_HEIGHT = 68
 // Extra bottom padding for tab screens so their last content isn't hidden behind the banner
 export const DEMO_BANNER_INSET = 52
 
@@ -35,6 +36,7 @@ export default function DemoBanner() {
     const theme = useTheme()
     const isDemo = ServerSettingsStore((state) => state.isDemo)
     const confirmExit = useExitDemo()
+    const insets = useSafeAreaInsets()
 
     if (!isDemo) return null
 
@@ -42,8 +44,9 @@ export default function DemoBanner() {
         <AnimatedPressable
             onPress={confirmExit}
             style={[
-                tw`absolute left-4 right-4 rounded-full px-4 py-2.5 flex-row items-center`,
-                { bottom: TAB_BAR_HEIGHT + 8, backgroundColor: theme.colors.brand.primary },
+                tw`absolute left-8 right-8 rounded-full px-4 py-2.5 flex-row items-center`,
+                // Just above the floating tab bar
+                { bottom: insets.bottom + TAB_BAR.LIFT + TAB_BAR.HEIGHT + 8, backgroundColor: theme.colors.brand.primary },
             ]}>
             <FlaskConical size={16} color="white" />
 

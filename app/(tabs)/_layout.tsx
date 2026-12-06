@@ -9,11 +9,14 @@ import { useDeviceContext } from "twrnc"
 import { useTheme } from "~/hooks/useTheme"
 import useOnboardingStore, { CURRENT_SETUP_VERSION } from "~/stores/onboardingStore"
 import DemoBanner from "~/components/DemoBanner"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { TAB_BAR } from "~/constants/app"
 
 export default function TabLayout() {
   const globalStoreThemeColor = useThemeStore((color) => color.colorScheme)
   const { colorScheme: colorSchemeStore } = useThemeStore()
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
 
   const { setupVersion, steps } = useOnboardingStore()
   const setupComplete = setupVersion >= CURRENT_SETUP_VERSION
@@ -47,19 +50,26 @@ export default function TabLayout() {
           animation: "shift",
           sceneStyle: { backgroundColor: theme.colors.background.default }, // Body background color colorSchemeStore == 'light' ? '#fafafa' : '#121212'
           headerShown: false,
+          // Floating pill: screens scroll underneath it. Dark mode has no shadow to lift it, so a thin border outlines it
           tabBarBackground: () =>
             <View
-              style={[tw`h-full mx-4 rounded-tr-2xl rounded-tl-2xl shadow-2xl shadow-blue-700/80`,
-              { shadowOffset: { width: 0, height: -5 }, elevation: colorSchemeStore === 'light' ? 18 : 0, backgroundColor: theme.colors.surface.card }]} />,
+              style={[tw`h-full rounded-full shadow-md shadow-slate-900/50`,
+              { elevation: colorSchemeStore === 'light' ? 6 : 0, backgroundColor: theme.colors.surface.card, borderWidth: colorSchemeStore === 'dark' ? 1 : 0, borderColor: theme.colors.border.default }]} />,
           tabBarStyle: {
             position: 'absolute',
+            bottom: insets.bottom + TAB_BAR.LIFT,
+            marginHorizontal: 32,
+            height: TAB_BAR.HEIGHT,
+            paddingBottom: 0,
             shadowColor: 'transparent',
-            height: 68,
             borderColor: 'transparent',
+            borderTopWidth: 0,
             borderWidth: 0,
+            elevation: 0,
           },
+          tabBarItemStyle: { margin: 6, borderRadius: 999, overflow: 'hidden' },
+          tabBarActiveBackgroundColor: theme.colors.brand.primary + '1A',
           tabBarLabelStyle: {
-            marginBottom: 10,
             fontFamily: "HankenGrotesk-Bold",
             fontSize: 12,
           }

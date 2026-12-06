@@ -8,12 +8,13 @@ import { router } from "expo-router"
 import { Plus } from "lucide-react-native"
 import { VehicleInfo } from "~/api/index-records.types"
 import { useTheme } from "~/hooks/useTheme"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
+import { TAB_BAR } from "~/constants/app"
 
 
 export default function garage() {
@@ -21,6 +22,8 @@ export default function garage() {
   const { data: vehicleList, isError, error, isLoading, refetch } = useGetAllVehicles()
   const theme = useTheme()
   const tabBarHeight = useBottomTabBarHeight()
+  // The screen skips the bottom safe area, which the floating tab bar sits above
+  const insets = useSafeAreaInsets()
   const serverURL = ServerSettingsStore((state) => state.settings?.serverURL)
   const isDemo = ServerSettingsStore((state) => state.isDemo)
   const { isSupported: canAddVehicle, serverVersion, minVersion } = useServerSupports("vehicleManagement")
@@ -32,7 +35,7 @@ export default function garage() {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]}>
+    <SafeAreaView edges={["top", "left", "right"]} style={tw`flex-1`}>
 
       <AnimatedSection>
         <View style={tw`px-5 mb-5 flex-row items-center justify-between`}>
@@ -46,7 +49,7 @@ export default function garage() {
         </View>
       </AnimatedSection>
 
-      <View style={tw`p-5 py-0`}>
+      <View style={tw`flex-1 p-5 py-0`}>
         {isLoading && <AnimatedSection delay={60}><View style={tw`flex flex-col items-center justify-center`}>
           <Text style={[tw`text-lg font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]}>Fetching data...</Text>
           <ActivityIndicator size="large" color={theme.colors.brand.primary} />
@@ -69,8 +72,8 @@ export default function garage() {
 
           // TODO: Rework the lost connection logic 
         }
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
-          <View style={tw`flex flex-row flex-wrap mb-16`}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+          <View style={tw`flex flex-row flex-wrap`}>
             {!isError && vehicleList?.map((vehicle: VehicleInfo, index: number) => (
               <AnimatedSection
                 key={vehicle.id}

@@ -18,7 +18,7 @@ import ThemeSetting from "~/components/ThemeSettings"
 import { useTheme } from "~/hooks/useTheme"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import useOnboardingStore from "~/stores/onboardingStore"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
@@ -26,6 +26,7 @@ import AnimatedSection from "~/components/Animations/AnimatedSection"
 import { useAnalytics } from "~/utils/Analytics"
 import { APP } from "~/constants/app"
 import { DEMO_BANNER_INSET, useExitDemo } from "~/components/DemoBanner"
+import { TAB_BAR } from "~/constants/app"
 
 // Language picker is not part of the MVP (translations incomplete): set to true to bring it back
 const SHOW_LANGUAGE_PICKER = false
@@ -46,6 +47,8 @@ const Settings = () => {
   const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setFuelUnit, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
   const fuelUnit = GlobalStateStore(selectFuelUnit)
   const tabBarHeight = useBottomTabBarHeight()
+  // The screen skips the bottom safe area, which the floating tab bar sits above
+  const insets = useSafeAreaInsets()
   const analytics = useAnalytics()
   const isDemo = ServerSettingsStore((state) => state.isDemo)
   const confirmExitDemo = useExitDemo()
@@ -78,11 +81,11 @@ const Settings = () => {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} >
+    <SafeAreaView edges={["top", "left", "right"]} style={tw`flex-1`}>
       <AnimatedSection>
         <Text style={[tw`w-5/12 text-2xl font-HKGrotesk-Black px-5 mb-3`, { color: theme.colors.text.primary }]}>{t("Settings")}</Text>
       </AnimatedSection>
-      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: insets.bottom + tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
 
         <AnimatedSection delay={60}>
           <Text style={[tw`font-HKGrotesk-Regular mb-1`, { color: theme.colors.text.primary }]}>Personalisation</Text>
