@@ -270,32 +270,18 @@ const CarDetail = () => {
       },
     ],
   }))
-  useEffect(() => {
-    if (!scrollViewRef.current) return
+  // Measured pill positions: the pills have different widths, so the selected one is centred from its real layout
+  const pillLayouts = useRef<Record<string, { x: number, width: number }>>({})
 
-    if (selectedTabName === "home") {
-      scrollViewRef.current.scrollTo({
-        x: 0,
-        animated: true,
-      })
-      return
-    }
+  const scrollToPill = (key: string, animated = true) => {
+    const layout = pillLayouts.current[key]
+    if (!layout || !scrollViewRef.current) return
 
-    const selectedTabIndex = ActionButtons.findIndex(
-      button => button.key === selectedTabName,
-    )
+    const x = key === "home" ? 0 : Math.max(0, layout.x + layout.width / 2 - Dimensions.get("window").width / 2)
+    scrollViewRef.current.scrollTo({ x, animated })
+  }
 
-    if (selectedTabIndex === -1) return
-
-    const scrollPosition =
-      selectedTabIndex *
-      (Dimensions.get("window").width / ActionButtons.length * 2)
-
-    scrollViewRef.current.scrollTo({
-      x: scrollPosition,
-      animated: true,
-    })
-  }, [selectedTabName])
+  useEffect(() => scrollToPill(selectedTabName), [selectedTabName])
 
   const StatsComponentHandler = (actiontype: string) => {
     switch (actiontype) {
@@ -370,6 +356,11 @@ const CarDetail = () => {
             {ActionButtons.map((button) => (
               <PillRecordNavigation
                 color={button.color} key={button.key} buttonIndex={button.key} label={button.label}
+                onLayout={(event) => {
+                  pillLayouts.current[button.key] = event.nativeEvent.layout
+                  // Opening straight on a record tab: the effect ran before the pills were measured
+                  if (button.key === selectedTabName) scrollToPill(button.key, false)
+                }}
                 onClick={() => {
                   setSelectedTabName(button.key)
                   analytics.recordTypeViewed(button.key)
@@ -415,6 +406,8 @@ const CarDetail = () => {
           <FlashList
             ref={flashListRef}
             showsVerticalScrollIndicator={false}
+            // Room for the + button above the last card
+            contentContainerStyle={{ paddingBottom: 110 }}
             ListHeaderComponent={StatsComponentHandler(selectedTabName)}
             data={selectedDataSet}
             onMomentumScrollEnd={() => {
