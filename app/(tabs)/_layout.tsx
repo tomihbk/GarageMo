@@ -67,30 +67,33 @@ export default function TabLayout() {
             borderWidth: 0,
             elevation: 0,
           },
-          tabBarItemStyle: { margin: 6, borderRadius: 999, overflow: 'hidden' },
+          // React Navigation pins icon and label to the top inside a 28px icon box: centre them so top and bottom gaps match
+          tabBarItemStyle: { margin: 4, borderRadius: 999, overflow: 'hidden', justifyContent: 'center' },
+          tabBarIconStyle: { height: 20 },
           tabBarActiveBackgroundColor: theme.colors.brand.primary + '1A',
           tabBarLabelStyle: {
             fontFamily: "HankenGrotesk-Bold",
-            fontSize: 12,
+            fontSize: 11,
+            marginTop: 2,
           }
         }}>
         <Tabs.Screen
           name="index"
           options={{
             title: "Home",
-            tabBarIcon: ({ color }) => <Home color={color} />,
+            tabBarIcon: ({ color }) => <Home size={20} color={color} />,
           }} />
         <Tabs.Screen
           name="garage"
           options={{
             title: "Garage",
-            tabBarIcon: ({ color }) => <Warehouse color={color} />,
+            tabBarIcon: ({ color }) => <Warehouse size={20} color={color} />,
           }} />
         <Tabs.Screen
           name="settings"
           options={{
             title: "Settings",
-            tabBarIcon: ({ color }) => <Settings color={color} />,
+            tabBarIcon: ({ color }) => <Settings size={20} color={color} />,
           }} />
       </Tabs>
       <DemoBanner />
