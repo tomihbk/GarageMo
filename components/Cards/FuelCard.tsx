@@ -52,13 +52,13 @@ const FuelCard = ({ item, odometerDelta, selectedButtonHexColor, vehicleId }: { 
                     </Text>
                     <View style={tw`w-2/5 flex flex-row`}>
                         <Droplet color={selectedButtonHexColor} size={20} />
-                        <Text style={[tw`font-HKGrotesk-Bold text-base w-1/2`, { color: theme.colors.text.primary }]}> {item.fuelConsumed}{preferredLiquidMeasurement}</Text>
+                        <Text style={[tw`font-HKGrotesk-Bold text-base w-1/2`, { color: theme.colors.text.primary }]}> {NumberHandler(parseFloat(item.fuelConsumed))}{preferredLiquidMeasurement}</Text>
                     </View>
                     <Text style={[tw`font-HKGrotesk-Bold text-base w-3/5 text-right`, { color: theme.colors.text.primary }]}>
                         {cost}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 mt-2`, { color: theme.colors.text.secondary }]}>
-                        {Number.isFinite(odometerDelta) && `Δ${odometerDelta} ${preferredDistanceMeasurement}`}
+                        {Number.isFinite(odometerDelta) && `Δ${NumberHandler(odometerDelta)} ${preferredDistanceMeasurement}`}
                     </Text>
                     <Text style={[tw`font-HKGrotesk-Medium text-sm w-1/2 text-right mt-2`, { color: theme.colors.text.secondary }]}>
                         {costPerUnit}/{preferredLiquidMeasurement}

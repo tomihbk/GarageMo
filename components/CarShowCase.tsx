@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text } from 'react-native'
 import React from 'react'
 import tw from '~/tw.config'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -10,6 +10,7 @@ import VehicleImage from './VehicleImage'
 import AnimatedPressable from './Animations/AnimatedPressable'
 import { useAnalytics } from '~/utils/Analytics'
 import { haptics } from '~/utils/Haptics'
+import NumberHandler from '~/utils/NumberHandler'
 
 type CarShowCaseProps = {
     Year: number
@@ -51,7 +52,7 @@ const CarShowCase = (props: CarShowCaseProps) => {
                             <Text style={tw`text-white text-xs uppercase tracking-wider font-HKGrotesk-SemiBold`} numberOfLines={1}>{props.Make}</Text>
                             <View style={tw`flex-row items-end justify-between pb-1`}>
                                 <Text style={tw`flex-1 mr-3 text-white text-base font-HKGrotesk-Bold`} numberOfLines={1}>{props.Model}</Text>
-                                <Text style={tw`text-white text-base font-HKGrotesk-Bold`}>{lastOdometerRecord?.toString()} {preferredDistanceMeasurement}</Text>
+                                <Text style={tw`text-white text-base font-HKGrotesk-Bold`}>{lastOdometerRecord != null && NumberHandler(Number(lastOdometerRecord))} {preferredDistanceMeasurement}</Text>
                             </View>
                             <View style={tw`flex-row justify-between`}>
                                 <Text style={tw`flex-1 mr-3 text-white text-base font-HKGrotesk-Bold`} numberOfLines={1}>{props.PlateNumber}</Text>

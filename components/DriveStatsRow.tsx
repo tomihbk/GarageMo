@@ -21,18 +21,21 @@ const EASE = Easing.out(Easing.cubic)
 // The UI thread has no Intl: the phone's separators are read once here
 const SEPARATOR = NumberHandler(1000).replace(/\d/g, '')
 const DECIMAL = NumberHandler(1.5).replace(/\d/g, '')
-const formatNumber = (value: number, decimals: number) => {
+const formatNumber = (value: number, decimals: number, decimal = DECIMAL) => {
     'worklet'
-    const [whole, fraction] = value.toFixed(decimals).split('.')
-    return whole.replace(/\B(?=(\d{3})+(?!\d))/g, SEPARATOR) + (fraction ? DECIMAL + fraction : '')
+    // No trailing zeros, like everywhere else: "1.2", not "1.20"
+    const fixed = value.toFixed(decimals)
+    const [whole, fraction] = (decimals ? fixed.replace(/\.?0+$/, '') : fixed).split('.')
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g, SEPARATOR) + (fraction ? decimal + fraction : '')
 }
 
-// Where the phone's language puts the currency symbol, and how many decimals the currency has: "$1.50", "1,50 €", "¥2"
+// Where the phone's language puts the currency symbol, how many decimals the currency has and its decimal mark: "$1.25", "1,25 €", "¥1".
+// Some languages write money with another mark than plain numbers (Swiss: "1.25 CHF" but "1,5")
 const currencyFormat = (currency: string) => {
-    const sample = FormatCurrency(1.5, currency)
-    const number = sample.match(/\d[\d.,]*/)?.[0] ?? '1.50'
+    const sample = FormatCurrency(1.25, currency)
+    const number = sample.match(/\d[\d.,]*/)?.[0] ?? '1.25'
     const start = sample.indexOf(number)
-    return { prefix: sample.slice(0, start), suffix: sample.slice(start + number.length), decimals: number.split(/[.,]/)[1]?.length ?? 0 }
+    return { prefix: sample.slice(0, start), suffix: sample.slice(start + number.length), decimals: number.split(/[.,]/)[1]?.length ?? 0, decimal: number.match(/[.,]/)?.[0] }
 }
 
 // Played once per app launch: coming back to Home or a refetch shows the numbers straight away
@@ -42,8 +45,8 @@ const daysAgoText = (days: number) =>
     days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 60 ? `${days} days ago` : days < 730 ? `${Math.round(days / 30)} mo ago` : `${Math.floor(days / 365)} yr ago`
 
 // Counts up on the UI thread: a TextInput's text can change without a React render
-type Format = { prefix?: string, suffix?: string, decimals?: number }
-const CountUp = ({ value, animate, format: { prefix = '', suffix = '', decimals = 0 } = {}, style }: { value: number, animate: boolean, format?: Format, style: TextStyle[] }) => {
+type Format = { prefix?: string, suffix?: string, decimals?: number, decimal?: string }
+const CountUp = ({ value, animate, format: { prefix = '', suffix = '', decimals = 0, decimal = DECIMAL } = {}, style }: { value: number, animate: boolean, format?: Format, style: TextStyle[] }) => {
     const shown = useSharedValue(animate ? 0 : value)
     const isFirst = useRef(true)
 
@@ -52,8 +55,8 @@ const CountUp = ({ value, animate, format: { prefix = '', suffix = '', decimals 
         isFirst.current = false
     }, [value])
 
-    const animatedProps = useAnimatedProps(() => ({ text: prefix + formatNumber(shown.value, decimals) + suffix }) as Record<string, string>)
-    return <AnimatedTextInput editable={false} pointerEvents="none" underlineColorAndroid="transparent" defaultValue={prefix + formatNumber(animate ? 0 : value, decimals) + suffix}
+    const animatedProps = useAnimatedProps(() => ({ text: prefix + formatNumber(shown.value, decimals, decimal) + suffix }) as Record<string, string>)
+    return <AnimatedTextInput editable={false} pointerEvents="none" underlineColorAndroid="transparent" defaultValue={prefix + formatNumber(animate ? 0 : value, decimals, decimal) + suffix}
         animatedProps={animatedProps} style={[...style, { padding: 0, fontVariant: ['tabular-nums'] }]} />
 }
 
