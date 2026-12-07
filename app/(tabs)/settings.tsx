@@ -280,7 +280,7 @@ const Settings = () => {
                   {/* Lets the fields scroll above the keyboard, down to Save */}
                   <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
                     <ServerCompatibility />
-                    <ServerSettings onSave={() => { setModalServerVisible(!modalServerVisible) }} />
+                    <ServerSettings requireSuccessfulTest onSave={() => { setModalServerVisible(!modalServerVisible) }} />
                   </KeyboardAwareScrollView>
                 </SafeAreaView>
               </Modal>

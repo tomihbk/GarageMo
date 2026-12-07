@@ -118,6 +118,9 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
         }
 
         const url = values.serverURL + ENDPOINT
+        // Android's fetch has no timeout: a firewall that silently drops the connection would keep the test spinning for minutes. Same limit as the API calls
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 15000)
 
         try {
             const token = base64Encode(`${values.username}:${values.password}`)
@@ -128,6 +131,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                     Accept: 'application/json',
                     Authorization: `Basic ${token}`,
                 },
+                signal: controller.signal,
             })
 
             const text = await res.text()
@@ -165,6 +169,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN).")
             setTestedSettings(null)
         } finally {
+            clearTimeout(timeout)
             setIsTesting(false)
         }
     }
