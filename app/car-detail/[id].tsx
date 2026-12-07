@@ -147,7 +147,8 @@ const CarDetail = () => {
       const dateA = DateHandler(a.date, true) as Date
       const dateB = DateHandler(b.date, true) as Date
 
-      return dateB.getTime() - dateA.getTime()
+      // Same day: the higher mileage is the newer record
+      return dateB.getTime() - dateA.getTime() || (parseFloat(b.odometer) || 0) - (parseFloat(a.odometer) || 0)
     })
   }, [selectedTabName, ServiceRecords, OdometerRecords, RepairRecords, UpgradeRecords, FuelRecords, TaxRecords, ReminderRecords,
   ])
