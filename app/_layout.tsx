@@ -1,6 +1,6 @@
 import React, { useEffect } from "react"
 import { Stack } from "expo-router"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { KeyboardController, KeyboardProvider } from "react-native-keyboard-controller"
 import * as Sentry from "@sentry/react-native"
 import { Platform } from "react-native"
@@ -10,8 +10,16 @@ import ErrorFallback from "~/components/ErrorFallback"
 import { PostHogProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
 import GlobalStateStore from "~/stores/globalStateStore"
+import { haptics } from "~/utils/Haptics"
 
-export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
+// Every add, edit and delete of a record or vehicle is a mutation. Edits are routine, so their hooks set silentSuccess; a failure always vibrates
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1 } },
+  mutationCache: new MutationCache({
+    onSuccess: (_data, _variables, _context, mutation) => { if (!mutation.meta?.silentSuccess) haptics.success() },
+    onError: haptics.error,
+  }),
+})
 
 Sentry.init({
   dsn: "https://3ddb7d96c7ee4b67b6a3ae86e0d11b03@o4512006388121600.ingest.de.sentry.io/4512006390415440",

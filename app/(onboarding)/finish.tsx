@@ -15,6 +15,7 @@ import WelcomeBackdrop from "~/components/WelcomeBackdrop"
 import WheelLockIn from "~/components/WheelLockIn"
 import useWelcomeRimStore from "~/stores/welcomeRimStore"
 import { useAnalytics } from "~/utils/Analytics"
+import { haptics } from "~/utils/Haptics"
 
 type Vehicle = {
     id: number
@@ -132,6 +133,7 @@ export default function FinishScreen() {
             <AnimatedPressable
                 disabled={isLoading}
                 onPress={() => {
+                    haptics.welcome()
                     analytics.onboardingCompleted()
                     finish()
                 }}

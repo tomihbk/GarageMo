@@ -49,6 +49,7 @@ export const useAddTaxRecord = () => {
 export const useUpdateTaxRecord = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async ({
       recordID,
       vehicleId,

@@ -49,6 +49,7 @@ export const useAddReminderRecord = () => {
 export const useUpdateReminderRecord = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async ({
       recordID,
       vehicleId,

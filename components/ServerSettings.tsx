@@ -10,6 +10,7 @@ import { useTheme } from '~/hooks/useTheme'
 import { EyeIcon, EyeOffIcon } from 'lucide-react-native'
 import AnimatedPressable from './Animations/AnimatedPressable'
 import { useAnalytics } from '~/utils/Analytics'
+import { haptics } from '~/utils/Haptics'
 
 type ServerSettingsForm = {
     serverURL: string
@@ -134,6 +135,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             if (!res.ok) {
                 const reason = res.status === 401 || res.status === 403 ? "auth" : res.status === 404 ? "not_found" : "http_error"
                 analytics.serverConnectionFailed(reason, res.status)
+                haptics.error()
                 // The body is often a whole HTML page: never show it
                 // Without login fields, a refusal means the server has security on
                 setTestError(reason === "auth"
@@ -149,14 +151,17 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             } catch {
                 // A web page instead of the API, e.g. a proxy login page in front of LubeLogger
                 analytics.serverConnectionFailed("http_error", res.status)
+                haptics.error()
                 setTestError("This address doesn't look like a LubeLogger server.")
                 return
             }
 
             setTestedSettings(values)
+            haptics.success()
         } catch (err: any) {
             // No connection, DNS or certificate problem: fetch doesn't tell them apart
             analytics.serverConnectionFailed("network")
+            haptics.error()
             setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN).")
             setTestedSettings(null)
         } finally {
