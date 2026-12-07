@@ -26,8 +26,8 @@ export const DEMO = {
 
 // Floating tab bar: its height and its gap above the bottom safe area
 export const TAB_BAR = {
-  HEIGHT: 64,
-  LIFT: 12,
+  HEIGHT: 55,
+  LIFT: 10,
 } as const
 
 export const LUBELOGGER = {
