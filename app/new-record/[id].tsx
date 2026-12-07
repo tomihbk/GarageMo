@@ -23,6 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import OdometerHint from '~/components/OdometerHint'
+import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
 
 const NewRecord = () => {
     const { t } = useTranslation()
@@ -195,7 +196,7 @@ const NewRecord = () => {
                 headerShown: true,
                 headerTintColor: theme.colors.text.primary, // this handles the back arrow color on the header
                 headerStyle: { backgroundColor: theme.colors.background.default },
-                headerTitle: () => <Text style={tw`font-HKGrotesk-Bold text-lg text-[${currentActionType?.buttonColor[colorScheme]}]`}>Add New {actionType.toString()} Record</Text>,
+                headerTitle: () => <Text style={tw`font-HKGrotesk-Bold text-lg text-[${currentActionType?.buttonColor[colorScheme]}]`}>Add New {CapitalizeFirstLetter(actionType.toString())} Record</Text>,
                 statusBarStyle: colorScheme == 'light' ? 'dark' : 'light',
                 headerTransparent: true,
             }} />

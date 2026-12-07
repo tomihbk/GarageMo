@@ -21,6 +21,7 @@ import { useMandatoryFields } from '~/hooks/useMandatoryFields'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
+import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
 
 const UpdateRecord = () => {
     const { t } = useTranslation()
@@ -226,7 +227,7 @@ const UpdateRecord = () => {
                 headerShown: true,
                 headerTintColor: theme.colors.text.primary, // this handles the back arrow color on the header
                 headerStyle: { backgroundColor: theme.colors.background.default },
-                headerTitle: () => <Text style={tw`font-HKGrotesk-Bold text-lg text-[${currentActionType?.buttonColor[colorScheme]}]`}>Update {actionType.toString()} Record</Text>,
+                headerTitle: () => <Text style={tw`font-HKGrotesk-Bold text-lg text-[${currentActionType?.buttonColor[colorScheme]}]`}>Update {CapitalizeFirstLetter(actionType.toString())} Record</Text>,
                 statusBarStyle: colorScheme == 'light' ? 'dark' : 'light',
                 headerTransparent: true,
             }} />
