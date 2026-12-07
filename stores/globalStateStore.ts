@@ -13,6 +13,7 @@ interface GlobalStateStoreProp {
   isUseUSMPG: boolean
   isUseUKMPG: boolean
   optInCrashReports: boolean
+  hapticsEnabled: boolean
   telemetryUserId: string | null,
   setFavoriteCar: (carId: number) => void
   setSelectedTabName: (lastSelectedTab: string) => void
@@ -23,6 +24,7 @@ interface GlobalStateStoreProp {
   setUseUKMPG: (useUKMPG: boolean) => void
   setFuelUnit: (unit: FuelUnit) => void
   setOptInCrashReports: (optInCrashReports: boolean) => void
+  setHapticsEnabled: (hapticsEnabled: boolean) => void
   setTelemetryUserId: (telemetryUserId: string | null) => void
 }
 
@@ -38,6 +40,7 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
       isUseUSMPG: false,
       isUseUKMPG: false,
       optInCrashReports: true,
+      hapticsEnabled: true,
       telemetryUserId: null,
       setFavoriteCar: (carId) => set(() => ({ favoriteCarId: carId })),
       setPreferredCurrencySymbol: (currencyISO4217Symbol) =>
@@ -58,6 +61,7 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
       setTelemetryUserId: (telemetryUserId: string | null) => set(() => ({ telemetryUserId })),
       setOptInCrashReports: (optInCrashReports) =>
         set(() => ({ optInCrashReports })),
+      setHapticsEnabled: (hapticsEnabled) => set(() => ({ hapticsEnabled })),
     }),
 
     {
