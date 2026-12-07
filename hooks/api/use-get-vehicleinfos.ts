@@ -4,8 +4,7 @@ import { getAllVehicles, getVehicle, addVehicle, updateVehicle, deleteVehicle } 
 import { queryClient } from "~/app/_layout"
 import { ErrorTracking } from "~/utils/ErrorTracking"
 import { useAnalytics } from "~/utils/Analytics"
-
-const QUERY_KEY = "vehiclelist"
+import { VEHICLE_KEY as QUERY_KEY } from "./queryKeys"
 
 export const getQueryKey = (
   requestType?: string,
