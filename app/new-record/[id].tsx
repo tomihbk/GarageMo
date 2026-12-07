@@ -22,6 +22,7 @@ import { useMandatoryFields } from '~/hooks/useMandatoryFields'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
+import OdometerHint from '~/components/OdometerHint'
 
 const NewRecord = () => {
     const { t } = useTranslation()
@@ -50,7 +51,7 @@ const NewRecord = () => {
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
-    const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    const { control, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
         defaultValues: {
             Date: new Date(),
             Odometer: "",
@@ -291,7 +292,8 @@ const NewRecord = () => {
 
                         {currentActionType?.visibleFields.dueOdometer && showMetricFieldDueOdometer &&
                             <>
-                                <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1`, { color: theme.colors.text.primary }]}>Due {t("Odometer")}</Text>
+                                <Text style={[tw`font-HKGrotesk-SemiBold text-base mb-1`, { color: theme.colors.text.primary }]} numberOfLines={1}>Due {t("Odometer")}
+                                    <OdometerHint value={watch("DueOdometer")} last={Number(lastOdometerReading)} unit={preferredDistanceMeasurement} isReminder /></Text>
                                 <Controller control={control} rules={{
                                     required: { value: mandatoryFields.dueOdometer || showMetricFieldDueOdometer, message: "Required Field and must be a number" }
                                 }}
@@ -417,8 +419,9 @@ const NewRecord = () => {
 
                         {currentActionType?.visibleFields.odometer &&
                             <>
-                                <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Odometer")}
-                                    {!mandatoryFields.odometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
+                                <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]} numberOfLines={1}>{t("Odometer")}
+                                    {!mandatoryFields.odometer && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}
+                                    <OdometerHint value={watch("Odometer")} last={Number(lastOdometerReading)} unit={preferredDistanceMeasurement} /></Text>
                                 <Controller control={control} rules={{
                                     required: { value: mandatoryFields.odometer, message: "Required Field and must be a number" }
                                 }}
