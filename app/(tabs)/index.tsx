@@ -50,7 +50,7 @@ export default function Home() {
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>
           <AnimatedSection>
-            <GreetingHeader brand={vehicleWithoutStats.make} userName={isDemo ? "Demo" : savedSettings?.username && UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
+            <GreetingHeader brand={isVehicleFound ? vehicleWithoutStats.make : undefined} userName={isDemo ? "Demo" : savedSettings?.username && UserInfo?.username ? CapitalizeFirstLetter(UserInfo.username) : ""} />
             <ServerCompatibility onlyIssues />
           </AnimatedSection>
 
@@ -66,8 +66,13 @@ export default function Home() {
             {!isFavoriteMissing && isError &&
               <View>
                 <View style={[tw`border p-4 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>
-                  <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>API Error : {error.message}</Text>
-                  <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Make sure the server is running and server settings have been correctly configured</Text>
+                  {/* Axios reports no answer at all (offline, wrong network, server down) as "Network Error" */}
+                  <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>{error.message === "Network Error" ? "Can't reach your server" : `Server error: ${error.message}`}</Text>
+                  <Text style={[tw`font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>
+                    {error.message === "Network Error"
+                      ? "Check your internet connection, and that this phone can reach the server (same network or VPN)."
+                      : "Make sure the server is running and server settings have been correctly configured"}
+                  </Text>
                 </View>
                 {/* Everything that failed is fetched again: vehicle, but also the user name of the greeting */}
                 <AnimatedPressable onPress={() => queryClient.refetchQueries({ predicate: (query) => query.state.status === "error" })} style={tw`mb-4`}>

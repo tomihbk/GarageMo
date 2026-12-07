@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, Dimensions, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, Dimensions, StyleSheet } from 'react-native'
 import tw from '~/tw.config'
 import { LinearGradient } from 'expo-linear-gradient'
 import GlobalStateStore from '~/stores/globalStateStore'
@@ -9,6 +9,7 @@ import { useFetchImageAccent } from '~/hooks/useFetchImageAccent'
 import { router } from 'expo-router'
 import useThemeStore from '~/stores/themeStore'
 import AnimatedPressable from './Animations/AnimatedPressable'
+import NumberHandler from '~/utils/NumberHandler'
 
 type FavoriteCarShowCaseProps = {
     CarID: number
@@ -67,7 +68,7 @@ const FavoriteCarShowcase = (props: FavoriteCarShowCaseProps) => {
                                 <View style={tw`flex-row items-center gap-2 bg-black/40 rounded-xl px-3 py-2`}>
                                     <Gauge size={16} color="rgba(255,255,255,0.7)" />
                                     <Text style={tw`text-white text-xs font-HKGrotesk-Medium`}>
-                                        {props.Mileage} {preferredDistanceMeasurement}
+                                        {props.Mileage != null && NumberHandler(Number(props.Mileage))} {preferredDistanceMeasurement}
                                     </Text>
                                 </View>
 

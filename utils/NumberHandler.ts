@@ -11,26 +11,16 @@ const NumberHandler = (
   return fmt.format(number)
 }
 
-const wholePriceFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-const centsPriceFmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-
-// Prices: "58" rather than "58.00", but "58.50" rather than "58.5"
-export const FormatPrice = (value: number | string): string => {
-  const rounded = Math.round(Number(value) * 100) / 100
-  return Number.isInteger(rounded) ? wholePriceFmt.format(rounded) : centsPriceFmt.format(rounded)
-}
+// Prices never show trailing zeros, to save space: "58", "58.5", "58.25"
+export const FormatPrice = (value: number | string): string => fmt.format(Math.round(Number(value) * 100) / 100)
 
 // Built once per currency: creating Intl formatters on every card render is slow on Hermes
-const currencyFormatters: Record<string, { whole: Intl.NumberFormat, cents: Intl.NumberFormat } | null> = {}
-const getCurrencyFormatters = (currency: string) => {
+const currencyFormatters: Record<string, Intl.NumberFormat | null> = {}
+const getCurrencyFormatter = (currency: string) => {
   if (!(currency in currencyFormatters)) {
     try {
-      const options: Intl.NumberFormatOptions = { style: "currency", currency, currencyDisplay: "narrowSymbol" }
-      currencyFormatters[currency] = {
-        whole: new Intl.NumberFormat(locale, { ...options, minimumFractionDigits: 0, maximumFractionDigits: 0 }),
-        // The currency's own decimals: none for yen or won
-        cents: new Intl.NumberFormat(locale, options),
-      }
+      // At most the currency's own decimals: none for yen or won
+      currencyFormatters[currency] = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: 0 })
     } catch {
       // Unknown code or no currency support in the engine: the caller falls back to the code
       currencyFormatters[currency] = null
@@ -39,12 +29,11 @@ const getCurrencyFormatters = (currency: string) => {
   return currencyFormatters[currency]
 }
 
-// Amounts with the symbol where the phone's language puts it: "$58", "58 €", "58,50 kr"
+// Amounts with the symbol where the phone's language puts it: "$58", "58 €", "58,5 kr"
 export const FormatCurrency = (value: number | string, currency: string): string => {
   const rounded = Math.round(Number(value) * 100) / 100
-  const formatters = getCurrencyFormatters(currency)
-  if (!formatters) return `${currency} ${FormatPrice(rounded)}`
-  return (Number.isInteger(rounded) ? formatters.whole : formatters.cents).format(rounded)
+  const formatter = getCurrencyFormatter(currency)
+  return formatter ? formatter.format(rounded) : `${currency} ${FormatPrice(rounded)}`
 }
 
 // Decimal form input: the keyboard may type "," or "." depending on the phone language, we always keep one "."

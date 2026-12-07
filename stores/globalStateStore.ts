@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { zustandStorage } from "./zustandStorage"
+import { phoneCurrency } from "~/constants/currencies"
 
 export type FuelUnit = "liters" | "us-gallons" | "uk-gallons"
 
@@ -34,7 +35,7 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
       favoriteCarId: 1,
       isInteractedWithForms: false,
       selectedTabName: "home",
-      preferredCurrencySymbol: "USD",
+      preferredCurrencySymbol: phoneCurrency(),
       preferredDistanceMeasurement: "km",
       preferredLiquidMeasurement: "L",
       isUseUSMPG: false,

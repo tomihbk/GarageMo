@@ -11,12 +11,18 @@ import { PostHogProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
 import GlobalStateStore from "~/stores/globalStateStore"
 import { haptics } from "~/utils/Haptics"
+import { recordKeys, VEHICLE_KEY } from "~/hooks/api/queryKeys"
 
-// Every add, edit and delete of a record or vehicle is a mutation. Edits are routine, so their hooks set silentSuccess; a failure always vibrates
+// Every add, edit and delete of a record or vehicle is a mutation. Edits are routine, so their hooks set silentSuccess; a failure always vibrates.
+// Any record can carry a mileage, and the server derives each vehicle's last odometer from them, so vehicle data and last odometers are refreshed after every change
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1 } },
   mutationCache: new MutationCache({
-    onSuccess: (_data, _variables, _context, mutation) => { if (!mutation.meta?.silentSuccess) haptics.success() },
+    onSuccess: (_data, _variables, _context, mutation) => {
+      if (!mutation.meta?.silentSuccess) haptics.success()
+      queryClient.invalidateQueries({ queryKey: [VEHICLE_KEY] })
+      queryClient.invalidateQueries({ queryKey: [recordKeys.odometer.root, "last"] })
+    },
     onError: haptics.error,
   }),
 })

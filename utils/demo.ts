@@ -1,4 +1,4 @@
-import { getLocales } from "expo-localization"
+import { phoneCurrency } from "~/constants/currencies"
 import { queryClient } from "~/app/_layout"
 import { getAllVehicles } from "~/api/vehicle-info"
 import GlobalStateStore from "~/stores/globalStateStore"
@@ -26,7 +26,7 @@ export const enterDemo = async () => {
   globalState.setPreferredDLiquidMeasurement("L")
   globalState.setUseUSMPG(false)
   globalState.setUseUKMPG(false)
-  globalState.setPreferredCurrencySymbol(getLocales()[0]?.currencyCode ?? "USD")
+  globalState.setPreferredCurrencySymbol(phoneCurrency())
 
   const onboarding = useOnboardingStore.getState()
   onboarding.completeStep("server")

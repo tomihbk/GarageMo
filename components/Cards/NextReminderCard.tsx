@@ -4,6 +4,7 @@ import tw from "~/tw.config"
 import { Bell } from "lucide-react-native"
 import { useReminderRecords } from "~/hooks/api"
 import DateHandler from "~/utils/DateHandler"
+import NumberHandler from "~/utils/NumberHandler"
 import { useLastOdometerRecord } from '~/hooks/api/use-get-odometerrecords'
 
 import GlobalStateStore from "~/stores/globalStateStore"
@@ -130,7 +131,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                         {nextReminder.nextDueMetric === "Date" && nextReminder.dueDate
                             ? DateHandler(nextReminder.dueDate).toString()
                             : nextReminder.nextDueMetric === "Odometer" && nextReminder.dueOdometer
-                                ? `${nextReminder.dueOdometer}${preferredDistanceMeasurement}`
+                                ? `${NumberHandler(parseInt(nextReminder.dueOdometer))} ${preferredDistanceMeasurement}`
                                 : null}
 
                         {/* Separator and secondary only when the user picked Both: a Date reminder still has a stored odometer, and the other way around */}
@@ -142,7 +143,7 @@ const NextReminderCard = ({ carId }: ReminderCardProps) => {
                         {nextReminder.remindBy !== "Both"
                             ? null
                             : nextReminder.nextDueMetric === "Date" && parseInt(nextReminder.dueOdometer) > 0
-                                ? `${nextReminder.dueOdometer}${preferredDistanceMeasurement}`
+                                ? `${NumberHandler(parseInt(nextReminder.dueOdometer))} ${preferredDistanceMeasurement}`
                                 : nextReminder.nextDueMetric === "Odometer" && nextReminder.dueDate
                                     ? DateHandler(nextReminder.dueDate).toString()
                                     : null}

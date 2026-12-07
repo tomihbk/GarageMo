@@ -57,7 +57,8 @@ const GreetingHeader = ({ brand, userName }: Props) => {
             <Text style={[tw`text-xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
                 {getGreeting(timeOfDay)}{userName ? `, ${userName}` : ""}
             </Text>
-            <Text style={[tw`text-sm font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>{phrase}</Text>
+            {/* The phrases are about the car: none until it's loaded, but the line keeps its height so Home doesn't jump */}
+            <Text style={[tw`text-sm font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>{brand ? phrase : " "}</Text>
         </View>
     )
 }

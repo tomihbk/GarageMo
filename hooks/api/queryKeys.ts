@@ -1,3 +1,6 @@
+// Prefix of every vehicle query: the list, a single vehicle with its stats, and the user info
+export const VEHICLE_KEY = "vehiclelist"
+
 const FUEL_KEY = ["fuelrecords"] as const
 const ODOMETER_KEY = ["odometerrecords"] as const
 const REMINDER_KEY = ["reminderrecords"] as const

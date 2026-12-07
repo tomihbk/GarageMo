@@ -26,6 +26,8 @@ const useThemeStore = create<ThemeState>()(
       colorScheme: resolve("system"),
       theme: themes[resolve("system")],
       setColorScheme: (preference) => {
+        // Native dialogs (delete confirmations) follow the app's theme, not the phone's. First, so "system" reads the phone's theme again
+        Appearance.setColorScheme(preference === "system" ? null : preference)
         const scheme = resolve(preference)
         // Before the store update, so screens re-rendering for it already get the right dark: classes.
         // twrnc's own hooks use this method but leave it out of the types; they only apply it in an effect, too late
