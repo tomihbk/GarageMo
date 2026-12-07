@@ -49,6 +49,7 @@ export const useAddRepairRecord = () => {
 export const useUpdateRepairRecord = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async ({
       recordID,
       vehicleId,

@@ -9,6 +9,7 @@ import { useLastOdometerRecord } from '~/hooks/api/use-get-odometerrecords'
 import VehicleImage from './VehicleImage'
 import AnimatedPressable from './Animations/AnimatedPressable'
 import { useAnalytics } from '~/utils/Analytics'
+import { haptics } from '~/utils/Haptics'
 
 type CarShowCaseProps = {
     Year: number
@@ -40,6 +41,7 @@ const CarShowCase = (props: CarShowCaseProps) => {
                     end={{ x: 0, y: .3 }}>
                     <View style={tw`flex flex-col h-full justify-between`}>
                         <AnimatedPressable style={tw`self-end m-5`} onPress={() => {
+                            haptics.tap()
                             setFavoriteCar(props.carId)
                             analytics.primaryVehicleChanged()
                         }}>

@@ -58,6 +58,7 @@ export const useAddOdometerRecord = () => {
 export const useUpdateOdometerRecord = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async ({
       recordID,
       vehicleId,

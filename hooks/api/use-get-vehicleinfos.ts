@@ -57,6 +57,7 @@ export const useAddVehicle = () => {
 export const useUpdateVehicle = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async (vehicle: VehicleForm) => {
       ErrorTracking.addBreadcrumb("Updating vehicle", "vehicles")
       return await updateVehicle(vehicle)

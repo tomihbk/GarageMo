@@ -10,6 +10,7 @@ import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import WelcomeBackdrop from "~/components/WelcomeBackdrop"
 import { RIM_TYPES, RimType } from "~/components/Rim"
 import { useAnalytics } from "~/utils/Analytics"
+import { haptics } from "~/utils/Haptics"
 
 // A brand moment: the same bright screen in light and dark themes
 export default function WelcomeScreen() {
@@ -26,6 +27,7 @@ export default function WelcomeScreen() {
     useEffect(() => setWelcomeRim(rimType), [rimType])
 
     const handleGetStarted = () => {
+        haptics.tap()
         completeStep("index")
         analytics.onboardingStep("onboarding_begun")
         router.push("/(onboarding)/server" as Href)

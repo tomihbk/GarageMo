@@ -44,7 +44,7 @@ const Settings = () => {
   const theme = useTheme()
 
   const { preference: colorSchemeStore, setColorScheme: setColorSchemeStore } = useThemeStore()
-  const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setFuelUnit, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol } = GlobalStateStore((state) => state)
+  const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setFuelUnit, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol, hapticsEnabled, setHapticsEnabled } = GlobalStateStore((state) => state)
   const fuelUnit = GlobalStateStore(selectFuelUnit)
   const tabBarHeight = useBottomTabBarHeight()
   // The screen skips the bottom safe area, which the floating tab bar sits above
@@ -223,6 +223,18 @@ const Settings = () => {
                   <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
                     <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Currency</Text>
                     <CurrencySelector savedCurrencyCode={preferredCurrencySymbol} />
+                  </View>
+
+                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
+                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Haptic feedback</Text>
+                    <ModernSwitch
+                      onValueChange={(val) => {
+                        setHapticsEnabled(val)
+                        analytics.settingChanged("haptics", val)
+                      }}
+                      value={hapticsEnabled}
+                      activeColor={theme.colors.brand.primary}
+                    />
                   </View>
 
                   <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>

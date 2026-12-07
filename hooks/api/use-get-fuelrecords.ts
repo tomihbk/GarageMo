@@ -49,6 +49,7 @@ export const useAddFuelRecord = () => {
 export const useUpdateFuelRecord = () => {
   const analytics = useAnalytics()
   const query = useMutation({
+    meta: { silentSuccess: true },
     mutationFn: async ({
       recordID,
       vehicleId,

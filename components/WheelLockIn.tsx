@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from "react"
+import React, { useCallback, useEffect, useMemo, useRef } from "react"
 import { Pressable, StyleSheet } from "react-native"
 import Svg, { Circle, G, Path } from "react-native-svg"
 import Animated, {
@@ -6,6 +6,7 @@ import Animated, {
     withDelay, withRepeat, withSequence, withTiming,
 } from "react-native-reanimated"
 import { P, RimType, spokePath } from "~/components/Rim"
+import { haptics } from "~/utils/Haptics"
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 const AnimatedPath = Animated.createAnimatedComponent(Path)
@@ -46,10 +47,13 @@ const WheelLockIn = ({ type, size }: { type: RimType, size: number }) => {
     const cap = useSharedValue(0)
     const checkOffset = useSharedValue(CHECK_LENGTH)
     const burst = useSharedValue(0)
+    const lockedIn = useRef<ReturnType<typeof setTimeout>>(undefined)
 
     const play = useCallback(() => {
         [spin, ringOffset, nuts, cap, checkOffset, burst].forEach((value) => cancelAnimation(value))
+        clearTimeout(lockedIn.current)
         if (reduceMotion) {
+            haptics.success()
             spin.value = 0
             ringOffset.value = 0
             nuts.value = 1
@@ -74,11 +78,16 @@ const WheelLockIn = ({ type, size }: { type: RimType, size: number }) => {
         cap.value = withDelay(3250, withTiming(1, { duration: 450, easing: Easing.bezier(0.3, 1.6, 0.5, 1) }))
         checkOffset.value = withDelay(3600, withTiming(0, { duration: 350, easing: Easing.out(Easing.cubic) }))
         burst.value = withDelay(3600, withTiming(1, { duration: 900, easing: Easing.linear }))
+        // Felt as the check mark starts drawing
+        lockedIn.current = setTimeout(haptics.success, 3600)
     }, [reduceMotion])
 
     useEffect(() => {
         play()
-        return () => [spin, ringOffset, nuts, cap, checkOffset, burst].forEach((value) => cancelAnimation(value))
+        return () => {
+            [spin, ringOffset, nuts, cap, checkOffset, burst].forEach((value) => cancelAnimation(value))
+            clearTimeout(lockedIn.current)
+        }
     }, [play])
 
     // Every layer is a square view or svg centred on the wheel's 0,0, so rotating and scaling them never wobbles
