@@ -1,13 +1,26 @@
-import React from "react"
+import React, { useState } from "react"
 import { ScrollView, View, Text, Linking, Image } from "react-native"
+import * as Updates from "expo-updates"
+import { haptics } from "~/utils/Haptics"
 import { useTheme } from "~/hooks/useTheme";
 import tw from "~/tw.config"
 import AnimatedPressable from "./Animations/AnimatedPressable";
 import { APP, LUBELOGGER } from "~/constants/app"
 import { MIN_SERVER_VERSION, TESTED_SERVER_VERSION } from "~/utils/VersionHandler"
 
+const getBuildInfo = () => {
+    // Dev clients report updates as enabled but with no update id, date or channel
+    if (__DEV__) return "Development build"
+    if (!Updates.isEnabled) return "Updates disabled"
+    const channel = Updates.channel || "no channel"
+    if (Updates.isEmbeddedLaunch || !Updates.updateId) return `Built-in · ${channel}`
+    const date = Updates.createdAt?.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) ?? "unknown date"
+    return `Update ${Updates.updateId.slice(0, 8)} · ${date} · ${channel}`
+}
+
 export default function AboutScreen() {
     const theme = useTheme()
+    const [showBuildInfo, setShowBuildInfo] = useState(false)
     return (
         <ScrollView style={tw`flex flex-col`}>
             {/* 1. This app */}
@@ -16,9 +29,17 @@ export default function AboutScreen() {
                 <Text style={[tw`text-2xl font-HKGrotesk-Bold text-center`, { color: theme.colors.text.primary }]}>
                     {APP.NAME}
                 </Text>
-                <Text style={[tw`text-sm font-HKGrotesk-Regular text-center`, { color: theme.colors.text.secondary }]}>
+                {/* Hidden: long-press reveals which JS bundle runs, to confirm an OTA update arrived */}
+                <Text
+                    onLongPress={() => { haptics.tap(); setShowBuildInfo((shown) => !shown) }}
+                    style={[tw`text-sm font-HKGrotesk-Regular text-center`, { color: theme.colors.text.secondary }]}>
                     Version {APP.VERSION}
                 </Text>
+                {showBuildInfo && (
+                    <Text selectable style={[tw`text-xs font-HKGrotesk-Regular text-center`, { color: theme.colors.text.secondary }]}>
+                        {getBuildInfo()}
+                    </Text>
+                )}
                 <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
                     Works with LubeLogger {MIN_SERVER_VERSION} to {TESTED_SERVER_VERSION}
                 </Text>
