@@ -80,7 +80,7 @@ export default Sentry.wrap(function RootLayout() {
               <Stack.Screen name="(tabs)" />
 
               <Stack.Screen
-                name="car-detail"
+                name="car-detail/[id]"
                 options={{
                   animation: "fade",
                 }} />
