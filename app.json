@@ -21,7 +21,8 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true
+            "usesCleartextTraffic": true,
+            "enableMinifyInReleaseBuilds": true
           }
         }
       ],
@@ -50,7 +51,13 @@
         {
           "url": "https://sentry.io/",
           "project": "garagemo",
-          "organization": "berinfo"
+          "organization": "berinfo",
+          "experimental_android": {
+            "enableAndroidGradlePlugin": true,
+            "uploadNativeSymbols": false,
+            "autoUploadNativeSymbols": false,
+            "includeNativeSources": false
+          }
         }
       ],
       "@sentry/react-native",
@@ -89,7 +96,7 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/9e112d4f-b78c-41c2-9d45-9a33a8db1270",
+      "url": "https://u.expo.dev/4e5d9b60-5e4d-489b-9005-f2f0fa10d8bf",
       "requestHeaders": {
         "expo-channel-name": "production"
       }
