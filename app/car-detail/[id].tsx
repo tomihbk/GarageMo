@@ -5,7 +5,8 @@ import tw from '~/tw.config'
 import { FlashList } from '@shopify/flash-list'
 import { RecordBase } from '~/api/records-base.types'
 import { useOdometerRecords, useServiceRecords, useRepairRecords, useUpgradeRecords, useFuelRecords, useTaxRecords, useReminderRecords, useGetAllVehicles, useServerSupports } from '~/hooks/api/index'
-import { Pencil } from 'lucide-react-native'
+import { ArrowLeft, Pencil } from 'lucide-react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FuelRecordAdd, OdometerRecord, FuelRecordGet, ReminderRecord } from '~/api/index-records.types'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import GlobalStateStore from '~/stores/globalStateStore'
@@ -55,6 +56,7 @@ const CarDetail = () => {
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
   const analytics = useAnalytics()
 
   const ActionButtons = [
@@ -338,13 +340,21 @@ const CarDetail = () => {
   return (
     <View style={[tw`flex-1 px-3`, { backgroundColor: theme.colors.background.default }]}>
       <Stack.Screen options={{
-        headerTitle: () => <Text style={[tw`text-xl font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]} numberOfLines={1}>{headerVehicleName}</Text>,
-        headerRight: () => canEditVehicle
-          ? <AnimatedPressable hitSlop={10} onPress={() => router.push({ pathname: "/vehicle-form", params: { vehicleId: CarId } })}>
+        contentStyle: { backgroundColor: theme.colors.background.default },
+        statusBarStyle: colorScheme === "light" ? "dark" : "light",
+      }} />
+      {/* JS header: the native one sometimes skips the status bar inset on first open */}
+      <View style={[tw`flex-row items-center h-14 -mx-3`, { marginTop: insets.top }]}>
+        <AnimatedPressable hitSlop={10} accessibilityLabel="Navigate up" onPress={() => router.back()} style={tw`w-14 h-14 items-center justify-center`}>
+          <ArrowLeft size={24} color={theme.colors.text.primary} />
+        </AnimatedPressable>
+        <Text style={[tw`flex-1 ml-2 text-xl font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]} numberOfLines={1}>{headerVehicleName}</Text>
+        {canEditVehicle
+          ? <AnimatedPressable hitSlop={10} onPress={() => router.push({ pathname: "/vehicle-form", params: { vehicleId: CarId } })} style={tw`px-4`}>
             <Pencil size={20} color={theme.colors.text.primary} />
           </AnimatedPressable>
-          : null,
-      }} />
+          : null}
+      </View>
       <AnimatedSection delay={60} duration={400} direction='right'>
         <Animated.ScrollView
           ref={scrollViewRef}
