@@ -1,177 +1,180 @@
 <div align="center">
-  <img src="./assets/icon.png" alt="GarageMo app icon" width="112" />
 
-  # GarageMo
+<img src="docs/images/feature-graphic.png" alt="GarageMo: your garage, in your pocket" width="100%" />
 
-  **Your vehicle records, wherever you go.**
+# GarageMo
 
-  An independent mobile companion for your self-hosted **LubeLogger** server.
+**Your LubeLogger garage, in your pocket.**
 
-  **Android:** preparing for release · **iOS:** planned
+A native Android app for your self-hosted [LubeLogger](https://lubelogger.com) server.<br/>
+Log fill-ups at the pump and services in the garage. Your data stays on your server.
+
+<a href="#install"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72"/></a>
+
+[![Google Play](https://img.shields.io/badge/Google_Play-closed_testing-34A853?logo=googleplay&logoColor=white)](#install)
+[![License: GPL-3.0](https://img.shields.io/github/license/tomihbk/GarageMo)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/commits/main)
+[![Issues](https://img.shields.io/github/issues/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/issues)
+<br/>
+[![LubeLogger](https://img.shields.io/badge/LubeLogger-v1.5.3_to_v1.7.5-2563EB)](https://github.com/hargata/lubelog)
+[![Expo SDK 54](https://img.shields.io/badge/Expo-SDK_54-000020?logo=expo&logoColor=white)](https://docs.expo.dev/versions/v54.0.0/)
+
+<p>
+  <img src="docs/images/01-home.png" width="24%" alt="Home" />
+  <img src="docs/images/02-garage.png" width="24%" alt="Garage" />
+  <img src="docs/images/03-service.png" width="24%" alt="Service records" />
+  <img src="docs/images/04-stats.png" width="24%" alt="Expense overview" />
+</p>
+
 </div>
 
 ---
 
-## Overview
+## Why GarageMo?
 
-GarageMo brings your vehicle management data to your phone. Connect it to your own LubeLogger server to view vehicle information, log records, review expenses, and keep up with maintenance while you're away from your computer.
+I run LubeLogger at home and love it, but I kept forgetting to log things once I was back at my computer. I wanted to add a fill-up right at the pump, or a service while I'm still standing in the garage. So I built a native app for it.
 
-The app is a **client**, not a replacement for the LubeLogger server. You need an existing, reachable LubeLogger instance to use it.
-
-> **Project status:** The Android app is approaching its first public release. iOS support is planned but has not yet completed platform-specific testing. Store download links will be added when available.
+GarageMo talks straight to **your own LubeLogger server**. There's no account to create, no cloud and no backend in between. It's a companion to LubeLogger, not a replacement: you still need a running server.
 
 ## Features
 
-- **Vehicle dashboard** — view your vehicles and choose a primary vehicle for quick access.
-- **Record management** — create, view, edit, and delete fuel, odometer, service, repair, upgrade, and tax records.
-- **Maintenance reminders** — keep track of upcoming vehicle-related tasks.
-- **Statistics and expenses** — review vehicle usage, costs, and record summaries.
-- **Vehicle images** — display images from your authenticated LubeLogger server.
-- **Personal preferences** — configure distance and liquid units, currency display, and US/UK MPG preferences.
-- **Light and dark themes** — a mobile interface that adapts to your preferred appearance.
-- **Guided setup** — connect to your server, select a primary vehicle, and configure preferences during onboarding.
-- **Over-the-air updates** — compatible JavaScript and asset fixes can be delivered through Expo EAS Update without a new store download.
+- **Garage:** see all your vehicles, then add, edit or delete them
+- **Fuel:** log fill-ups (full tank and missed fill-up flags included) and see fuel economy in L, US gal or UK gal
+- **Service, repairs and upgrades:** add, edit and delete records with notes and tags
+- **Odometer, taxes and reminders:** the same, plus your next reminder due on the home screen
+- **Stats:** monthly spending, cost per record type, and driving and fill-up stats
+- **Quick add:** start a new record of any type in one tap from the home screen
+- **Vehicle pictures** load from your server with your login
+- **Your units:** km or miles, litres or gallons, US or UK MPG, your currency
+- **Light and dark themes**
+- **Demo mode** so you can look around before you connect your own server
+- **Over-the-air fixes:** small fixes arrive without a Play Store update
 
-## Screenshots
+## Not yet supported
 
-<p align="center">
-  <img src="./assets/screenshots/home-page.jpg" width="24%" alt="Dashboard" />
-  <img src="./assets/screenshots/dashboard.jpg" width="24%" alt="Vehicle details" />
-  <img src="./assets/screenshots/fuel-page.jpg" width="24%" alt="Records" />
-  <img src="./assets/screenshots/settings-page.jpg" width="24%" alt="Statistics" />
-</p>
+Better you know up front:
 
-## Requirements
+- **Planner, Supplies, Equipment and Notes:** the API has them, the app doesn't show them yet
+- **Attachments:** you can't view or add files on records
+- **Extra fields:** custom fields on records aren't shown or edited (they're kept on vehicles when you edit one)
+- **Electric vehicles:** charging logs don't have the starting and ending state of charge fields yet
+- **API keys:** only Basic Auth for now, so SSO/OIDC-only accounts can't sign in yet
+- **Setting vehicle pictures** (the API doesn't allow it). Add them in the web UI.
+- **Web-only features** like inspections, collaborators, vehicle maps, kiosk mode and the reminder calendar stay in the web UI
+- **iOS** isn't available yet
 
-- A running **LubeLogger server** that your phone can reach.
-- Your server address and valid LubeLogger login credentials.
-- An Android device for the currently tested platform.
+## Compatibility
 
-For access outside your home network, configure your own secure remote access to the server. **HTTPS is recommended**, particularly when using username/password authentication. The app also supports HTTP connections for local or self-hosted setups; avoid exposing an unencrypted server to the public internet.
-
-## Getting started
-
-1. Install GarageMo when a release build is available.
-2. Open the app and follow the onboarding steps.
-3. Enter the URL of your LubeLogger server and your login credentials.
-4. Select your primary vehicle and preferred units.
-5. Start managing your vehicle records.
-
-The app connects to **your** LubeLogger instance; it does not provide a hosted LubeLogger account or server.
-
-## Development
-
-The app is built with **Expo SDK 54**, **React Native**, **TypeScript**, and **Expo Router**.
-
-### Tech stack
-
-| Area | Technology |
+| | |
 | --- | --- |
-| Mobile framework | React Native + Expo |
-| Navigation | Expo Router / React Navigation |
-| Language | TypeScript |
-| Server data | Axios + TanStack React Query |
-| Local settings | Zustand + MMKV |
-| Styling | `twrnc` |
-| Animations | React Native Reanimated |
-| Lists | FlashList |
-| Graphics | React Native Skia |
-| Crash reporting | Sentry |
-| Product analytics | PostHog |
-| OTA delivery | Expo EAS Update |
+| LubeLogger | v1.5.3 to v1.7.5 (tested on 1.7.5) |
+| Sign-in | Basic Auth (your LubeLogger username and password) |
+| Connection | HTTPS recommended; plain HTTP works for servers on your local network |
+| Android | Android 7.0 or newer |
+| iOS | Planned |
 
-### Run locally
+Want to use it away from home? Put your server behind HTTPS (a reverse proxy, Tailscale, Cloudflare Tunnel and so on). Please don't expose a plain HTTP server to the internet.
 
-Install dependencies:
+## Install
 
-```powershell
-npm install
-```
+GarageMo is in a **closed test on Google Play** right now. To join:
 
-Start the Expo development server:
+1. Join the testers group: https://groups.google.com/g/garagemo-testers
+2. Opt in to the test: https://play.google.com/apps/testing/com.berinfo.garagemo
+3. Download the app: https://play.google.com/store/apps/details?id=com.berinfo.garagemo
 
-```powershell
-npx expo start --dev-client
-```
+Use the **same Google account** for all three steps. Once the public release is out, step 3 is all you'll need.
 
-This project uses native modules, so **Expo Go is not sufficient**. Install or build a compatible development client first. For example, with an Android SDK configured:
-
-```powershell
-npx expo run:android
-```
-
-The first native build may take a while. Subsequent JavaScript changes can usually be tested through the development server.
-
-### Environment variables
-
-Create a local `.env.local` file if you need environment-specific configuration:
-
-```dotenv
-# Optional development server fallback
-EXPO_PUBLIC_API_URL=http://YOUR_SERVER_ADDRESS
-
-# Telemetry project configuration
-EXPO_PUBLIC_POSTHOG_KEY=YOUR_POSTHOG_PROJECT_KEY
-EXPO_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
-```
-
-The app also supports entering server details directly during onboarding, so a hard-coded server URL is not required for normal users.
-
-**Security:** Values prefixed with `EXPO_PUBLIC_` are embedded in the application bundle. Never put real passwords, private API secrets, or a Sentry authentication token in these variables. `SENTRY_AUTH_TOKEN`, when needed for source-map uploads, must be provided securely in the build environment and must not be committed.
-
-## Updates and releases
-
-The project uses **EAS Update** with separate `preview` and `production` channels.
-
-- **Preview:** test OTA changes on a preview-channel build.
-- **Production:** deliver verified, compatible updates to installed production builds.
-
-For a preview update:
-
-```powershell
-eas update --channel preview --message "Describe the change"
-```
-
-For a production update:
-
-```powershell
-eas update --channel production --message "Describe the change"
-```
-
-**Important:** EAS Update is for changes compatible with the native runtime already installed. Native dependency changes, Expo SDK upgrades, and native configuration changes require a new Android/iOS binary. The app currently uses an `appVersion` runtime policy, so versioning and update compatibility must be managed together.
-
-For **local Gradle release builds** (without EAS Build), the intended update channel must also be included in the native build configuration, such as through `expo.updates.requestHeaders["expo-channel-name"]` before running `expo prebuild`.
+iOS is planned. Follow [#77](https://github.com/tomihbk/GarageMo/issues/77) for progress.
 
 ## Privacy and diagnostics
 
-GarageMo connects directly to the LubeLogger server you configure. Server connection settings and app preferences are managed locally on your device.
+- GarageMo only talks to **the server you enter**. Your server address, username and password are stored on your phone, in encrypted storage.
+- The Play Store build sends **diagnostics**: anonymous crash reports ([Sentry](https://sentry.io)) and usage events ([PostHog](https://posthog.com)) to help me fix bugs. They use a random ID, never your LubeLogger account, and never include server addresses, credentials, plates, VINs or record contents.
+- Diagnostics are **on by default**. You can turn them off during setup or any time in **Settings**.
+- Builds you make yourself send **nothing**: diagnostics only exist when you add your own keys.
 
-The app integrates:
+Full details: [privacy policy](https://berinfo.ch/garagemo/privacy.html).
 
-- **Sentry** for crash and error diagnostics.
-- **PostHog** for aggregate product-usage analytics.
+## Building your own
 
-A telemetry preference is available in the app's settings. The telemetry integration uses a randomly generated, pseudonymous identifier rather than your LubeLogger account identity. Manually tracked events are designed to describe actions (such as creating a record) without including server addresses, credentials, vehicle identifiers, or free-text record content.
+GarageMo is an [Expo](https://expo.dev) SDK 54 app written in TypeScript with Expo Router.
 
-Before public release, review the app's privacy policy and the actual behavior of all integrated SDKs. Do not treat this README as a substitute for the published privacy disclosure.
+```bash
+git clone https://github.com/tomihbk/GarageMo.git
+cd GarageMo
+npm install
+cp .env.example .env.local      # every variable is optional
+npx expo run:android            # builds and installs a development client
+```
+
+The app uses native modules, so **Expo Go won't work**: you need a development build (`npx expo run:android`, or `eas build --profile development`).
+
+With an empty `.env.local` you get a clean build: package `com.example.garagemo`, no crash reporting, no analytics, no OTA updates and no demo mode. Fill in only what you need; [`.env.example`](.env.example) explains every variable. EAS builds, OTA updates and publishing your own version are covered in [docs/BUILDING.md](docs/BUILDING.md).
+
+<details>
+<summary><b>Tech stack</b></summary>
+
+| Area | Technology |
+| --- | --- |
+| Framework | React Native + Expo SDK 54 |
+| Navigation | Expo Router |
+| Language | TypeScript |
+| Server data | Axios + TanStack Query |
+| Local state | Zustand + MMKV |
+| Styling | twrnc |
+| Animations and graphics | Reanimated, Skia |
+| Lists | FlashList |
+| Crash reporting | Sentry (optional) |
+| Analytics | PostHog (optional) |
+| OTA | EAS Update (optional) |
+
+</details>
 
 ## Roadmap
 
-- [ ] Publish the first Android release on Google Play.
-- [ ] Complete iOS device testing and TestFlight validation.
-- [ ] Publish an iOS release.
-- [ ] Continue improving usability, performance, and compatibility based on community feedback.
+- [x] Android app in Google Play closed testing
+- [ ] Public release on Google Play
+- [ ] Planner, Supplies, Equipment and Notes
+- [ ] Attachments and extra fields
+- [ ] API key sign-in
+- [ ] Unit and end-to-end tests
+- [ ] iOS ([#77](https://github.com/tomihbk/GarageMo/issues/77))
 
-## Contributing and feedback
+Have an idea? [Open a feature request](https://github.com/tomihbk/GarageMo/issues/new/choose).
 
-Bug reports, suggestions, and contributions are welcome through this repository's **Issues** and **Pull Requests**.
+## FAQ
 
-When reporting a bug, include your app version, Android/iOS version, steps to reproduce, and a description of the expected behavior. **Do not include server credentials, authorization headers, private server URLs, license plates, VINs, or other personal vehicle data** in public issues or logs.
+**Is this the official LubeLogger app?**
+No. GarageMo is an independent project. LubeLogger is made by [hargata](https://github.com/hargata) and its contributors.
 
-## Relationship to LubeLogger
+**Do I need my own server?**
+Yes. GarageMo is a client for LubeLogger. Demo mode lets you try it on a shared demo server first.
 
-GarageMo is an **independently developed companion app** for the LubeLogger server project. It is not the server itself. LubeLogger remains a separate project with its own maintainers, documentation, and licensing.
+**Does my data go anywhere else?**
+No. Records go between your phone and your server only. The optional diagnostics above never contain your records.
+
+**Can I use it without HTTPS?**
+Yes, on your local network. Over the internet, please use HTTPS: Basic Auth sends your password with every request.
+
+**My server uses SSO/OIDC. Can I sign in?**
+Not yet. API key sign-in is on the roadmap.
+
+**When is iOS coming?**
+It's planned after the Android release. Watch [#77](https://github.com/tomihbk/GarageMo/issues/77).
+
+## Contributing
+
+Bug reports, ideas and pull requests are all welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+When you report a bug, include the app version, your Android version and your LubeLogger version. **Never post credentials, server URLs, plates, VINs or other personal data** in an issue.
+
+If GarageMo is useful to you, a star on GitHub helps ⭐
+
+## Acknowledgements
+
+A huge thank you to **[hargata](https://github.com/hargata)** and everyone who contributes to **[LubeLogger](https://github.com/hargata/lubelog)**. GarageMo wouldn't exist without it. 🚗🔧
 
 ## License
 
-TBD
+The code is licensed under the [GNU General Public License v3.0](LICENSE).
