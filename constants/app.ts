@@ -1,8 +1,8 @@
 import Constants from "expo-constants"
 
-// Name, version and package id come from app.json, so a rename or a release bump only happens there
+// Name, version and package id come from app.config.ts, so a rename or a release bump only happens there
 const PACKAGE_ID =
-  Constants.expoConfig?.android?.package ?? "com.berinfo.garagemo"
+  Constants.expoConfig?.android?.package ?? "com.example.garagemo"
 const WEBSITE = "https://berinfo.ch/garagemo"
 
 export const APP = {
@@ -11,16 +11,22 @@ export const APP = {
   PACKAGE_ID,
   SUPPORT_EMAIL: "info@berinfo.ch",
   PLAY_STORE: `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`,
-  GITHUB: "https://github.com/tomihbk/Lugelogger-Companion",
+  GITHUB: "https://github.com/tomihbk/GarageMo",
   WEBSITE,
   // The Settings privacy row stays hidden while this is empty
   PRIVACY_URL: `${WEBSITE}/privacy.html`,
 } as const
 
+const DEMO_SERVER_URL = process.env.EXPO_PUBLIC_DEMO_SERVER_URL ?? ""
+const DEMO_USERNAME = process.env.EXPO_PUBLIC_DEMO_USERNAME ?? ""
+const DEMO_PASSWORD = process.env.EXPO_PUBLIC_DEMO_PASSWORD ?? ""
+
 export const DEMO = {
-  SERVER_URL: "https://demo.berinfo.ch",
-  USERNAME: process.env.EXPO_PUBLIC_DEMO_USERNAME ?? "",
-  PASSWORD: process.env.EXPO_PUBLIC_DEMO_PASSWORD ?? "",
+  SERVER_URL: DEMO_SERVER_URL,
+  USERNAME: DEMO_USERNAME,
+  PASSWORD: DEMO_PASSWORD,
+  // Builds without a demo server (forks) don't offer the demo
+  ENABLED: !!(DEMO_SERVER_URL && DEMO_USERNAME && DEMO_PASSWORD),
   RESET_HOURS: 6,
 } as const
 
