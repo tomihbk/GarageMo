@@ -31,7 +31,7 @@ import { TAB_BAR } from "~/constants/app"
 // Language picker is not part of the MVP (translations incomplete): set to true to bring it back
 const SHOW_LANGUAGE_PICKER = false
 // The app's own repository is still private: set to true once it is open source
-const SHOW_GITHUB_REPO = false
+const SHOW_GITHUB_REPO = true
 
 const FUEL_UNITS: { unit: FuelUnit, label: string }[] = [
   { unit: "liters", label: "L" },
