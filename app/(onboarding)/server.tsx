@@ -42,7 +42,7 @@ export default function ServerScreen() {
         router.push("/(onboarding)/favorite-vehicle" as Href)
     }
 
-    const demoOption = !!DEMO.USERNAME && (
+    const demoOption = DEMO.ENABLED && (
         <View style={tw`mt-6 mb-8`}>
             <AnimatedPressable
                 disabled={isStartingDemo}

@@ -27,8 +27,11 @@ export const queryClient = new QueryClient({
   }),
 })
 
-Sentry.init({
-  dsn: "https://3ddb7d96c7ee4b67b6a3ae86e0d11b03@o4512006388121600.ingest.de.sentry.io/4512006390415440",
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN
+
+// Builds without a DSN (forks) never start Sentry; its other calls are then no-ops
+if (SENTRY_DSN) Sentry.init({
+  dsn: SENTRY_DSN,
   sendDefaultPii: false,
   beforeSend(event) {
     return GlobalStateStore.getState().optInCrashReports

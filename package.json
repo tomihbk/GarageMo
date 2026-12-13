@@ -1,6 +1,7 @@
 {
   "name": "garagemo",
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --dev-client",
@@ -9,6 +10,8 @@
     "build:dev": "eas build --profile development",
     "build:preview": "eas build --profile preview",
     "build:prod": "eas build --profile production",
+    "update:preview": "eas update --channel preview --environment preview",
+    "update:prod": "eas update --channel production --environment production",
     "prebuild": "expo prebuild",
     "lint": "eslint \"**/*.{js,jsx,ts,tsx}\" && prettier -c \"**/*.{js,jsx,ts,tsx,json}\"",
     "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",

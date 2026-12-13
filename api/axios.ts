@@ -1,5 +1,4 @@
 import Axios, {
-  AxiosError,
   AxiosRequestHeaders,
   InternalAxiosRequestConfig,
 } from "axios"
@@ -15,11 +14,12 @@ const getServerSettings = () => {
     return { baseURL: savedSettings?.serverURL ?? "", username: savedSettings?.username ?? "", password: savedSettings?.password ?? "" }
   }
 
-  // Dev-only fallback from .env, never used in release builds or mixed with saved settings
+  // Dev-only fallback from .env, never used in release builds or mixed with saved settings.
+  // __DEV__ on each value lets release bundles drop the strings, not just skip this branch
   return {
-    baseURL: process.env.EXPO_PUBLIC_API_URL || "",
-    username: process.env.EXPO_PUBLIC_API_USERNAME || "",
-    password: process.env.EXPO_PUBLIC_API_PASSWORD || "",
+    baseURL: (__DEV__ && process.env.EXPO_PUBLIC_API_URL) || "",
+    username: (__DEV__ && process.env.EXPO_PUBLIC_API_USERNAME) || "",
+    password: (__DEV__ && process.env.EXPO_PUBLIC_API_PASSWORD) || "",
   }
 }
 
@@ -130,18 +130,3 @@ export const updateAxiosSettings = () => {
   const { baseURL } = getServerSettings()
   axios.defaults.baseURL = baseURL
 }
-
-// axios.interceptors.request.use(request => {
-//   console.log('Starting Request', JSON.stringify(request, null, 2))
-//   return request
-// })
-
-// axios.interceptors.response.use(null, (error) => {
-//   console.warn(error.config); // log the request details
-//   return Promise.reject(error); // ensure the promise chain keeps failing
-// });
-
-// axios.interceptors.response.use(response => {
-//   console.log('Response:', JSON.stringify(response.data, null, 2))
-//   return response
-// })
