@@ -51,7 +51,10 @@ jobs:
           SENTRY_DISABLE_AUTO_UPLOAD: true
         run: |
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64
+          # Release lint isn't needed for E2E and ran the default 512 MB Metaspace out
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+            -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
 
       - name: Start and seed LubeLogger
         run: |
