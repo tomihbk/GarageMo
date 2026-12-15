@@ -220,6 +220,7 @@ export default function FavoriteVehicleScreen() {
                         </ScrollView>
 
                         <AnimatedPressable
+                            testID="favorite-vehicle-continue"
                             disabled={selectedVehicleId === null}
                             onPress={handleContinueButton}
                             style={[

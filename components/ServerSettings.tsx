@@ -226,6 +226,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                     }}
                     render={({ field: { onChange, value } }) => (
                         <TextInput
+                            testID="server-url-input"
                             style={[
                                 tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`,
                                 {
@@ -334,6 +335,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
 
                 <View style={tw`flex-col justify-between mt-4 gap-5`}>
                     <AnimatedPressable
+                        testID="server-test-button"
                         disabled={!isValid || isTesting}
                         onPress={handleTestConnection}
                         style={[
@@ -349,6 +351,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
                     </AnimatedPressable>
 
                     <AnimatedPressable
+                        testID="server-save-button"
                         disabled={saveDisabled}
                         onPress={handleSubmit(handleSave)}
                         style={[
@@ -364,7 +367,7 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
 
             <View style={tw`mt-2`}>
                 {hasTested && !isTesting && testUser && hasPassedCurrentSettings && (
-                    <View style={[tw`mt-3 p-3 flex-row items-start rounded-md border`, { backgroundColor: theme.colors.status.successful + '40', borderColor: theme.colors.status.successful + '40' }]}>
+                    <View testID="server-test-success" style={[tw`mt-3 p-3 flex-row items-start rounded-md border`, { backgroundColor: theme.colors.status.successful + '40', borderColor: theme.colors.status.successful + '40' }]}>
                         <View style={[tw`w-3 h-3 rounded-full mr-3 mt-1`, { backgroundColor: theme.colors.status.successful }]} />
 
                         <View style={tw`flex-1`}>

@@ -15,7 +15,7 @@ export default function GroupActionButtons({ vehicleName }: { vehicleName: strin
 
     return (
         <View style={tw`flex flex-wrap flex-row gap-3 my-5`}>
-            <ActionButton ButtonTitle="Odo" LucideIconName="gauge" ThemeHexColor={OdometerFunctionStore.buttonColor[colorScheme]} OnPress={() => {
+            <ActionButton testID="action-odometer" ButtonTitle="Odo" LucideIconName="gauge" ThemeHexColor={OdometerFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
                     pathname, params: { id: favoriteCarID, actionType: OdometerFunctionStore.key, vehicleName }
                 })
@@ -35,7 +35,7 @@ export default function GroupActionButtons({ vehicleName }: { vehicleName: strin
                     pathname, params: { id: favoriteCarID, actionType: UpgradeFunctionStore.key, vehicleName }
                 })
             }} />
-            <ActionButton ButtonTitle="Fuel" LucideIconName="fuel" ThemeHexColor={FuelFunctionStore.buttonColor[colorScheme]} OnPress={() => {
+            <ActionButton testID="action-fuel" ButtonTitle="Fuel" LucideIconName="fuel" ThemeHexColor={FuelFunctionStore.buttonColor[colorScheme]} OnPress={() => {
                 router.push({
                     pathname, params: { id: favoriteCarID, actionType: FuelFunctionStore.key, vehicleName }
                 })
