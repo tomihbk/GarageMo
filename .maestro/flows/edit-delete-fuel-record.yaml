@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+tags:
+  - records
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+# Its own record, so the flow doesn't depend on others
+- runFlow:
+    file: ../subflows/add-fuel-record.yaml
+    env:
+      ODOMETER: "12500"
+      COST: "50"
+      FUEL: "35"
+
+- tapOn: .*12.?500 km.*
+- tapOn:
+    id: record-cost-input
+- eraseText
+- inputText: "70"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: record-save-button
+- tapOn:
+    id: record-save-button
+- extendedWaitUntil:
+    notVisible:
+      id: record-save-button
+    timeout: 20000
+- assertVisible: '.*12.?500 km.*\$70.*'
+
+- tapOn: .*12.?500 km.*
+- scrollUntilVisible:
+    element:
+      id: record-delete-button
+- tapOn:
+    id: record-delete-button
+# Android may show the alert's buttons in capitals
+- tapOn: (?i)delete
+- extendedWaitUntil:
+    notVisible: .*12.?500 km.*
+    timeout: 20000

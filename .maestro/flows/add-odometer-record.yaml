@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+tags:
+  - records
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+- scrollUntilVisible:
+    element:
+      id: action-odometer
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: action-odometer
+- extendedWaitUntil:
+    visible: Toyota Corolla
+    timeout: 20000
+- tapOn:
+    id: new-record-button
+
+- tapOn:
+    id: record-odometer-input
+- inputText: "13000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: record-save-button
+- tapOn:
+    id: record-save-button
+- extendedWaitUntil:
+    notVisible:
+      id: record-save-button
+    timeout: 20000
+- assertVisible: .*13.?000 km.*

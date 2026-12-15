@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+- tapOn: Settings
+- scrollUntilVisible:
+    element: About
+- tapOn: About
+- assertVisible: Version .*
+- back
+- assertVisible: Licenses

@@ -1,0 +1,41 @@
+# Onboarding steps from the welcome screen against the seeded test server, crash reports off
+appId: ${APP_ID}
+---
+- tapOn:
+    id: onboarding-get-started
+
+- tapOn:
+    id: server-url-input
+- eraseText
+- inputText: ${SERVER_URL}
+- hideKeyboard
+- tapOn:
+    id: server-test-button
+- extendedWaitUntil:
+    visible:
+      id: server-test-success
+    timeout: 20000
+- tapOn:
+    id: server-save-button
+
+- extendedWaitUntil:
+    visible: .*Corolla.*
+    timeout: 20000
+- tapOn: .*Corolla.*
+- tapOn:
+    id: favorite-vehicle-continue
+
+- scrollUntilVisible:
+    element:
+      id: crash-reports-switch
+- tapOn:
+    id: crash-reports-switch
+- tapOn:
+    id: preferences-continue
+
+- extendedWaitUntil:
+    visible: Start logging
+    timeout: 20000
+- tapOn:
+    id: onboarding-finish
+- assertVisible: Home
