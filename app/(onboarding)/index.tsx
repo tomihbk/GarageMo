@@ -57,7 +57,7 @@ export default function WelcomeScreen() {
                     {" "}server.
                 </Text>
 
-                <AnimatedPressable onPress={handleGetStarted}
+                <AnimatedPressable testID="onboarding-get-started" onPress={handleGetStarted}
                     style={[tw`mt-5.5 h-14 w-full rounded-full bg-white items-center justify-center`, { boxShadow: "0 12px 30px rgba(15,23,42,0.45)" }]}>
                     <Text style={tw`text-base font-HKGrotesk-SemiBold text-[#1d4ed8]`}>Get started</Text>
                 </AnimatedPressable>

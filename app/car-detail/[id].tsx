@@ -482,9 +482,10 @@ const CarDetail = () => {
             }}
             estimatedItemSize={10} />
 
+          {/* Fills the list area so the + stays inside its parent's bounds, where TalkBack and test tools can reach it */}
           <Animated.View
             pointerEvents="box-none"
-            style={plusButtonStyle}>
+            style={[tw`absolute inset-y-0 inset-x-3`, plusButtonStyle]}>
             <NewRecordButton
               selectedButtonHexColor={selectedButtonHexColor}
               selectedTabName={selectedTabName}

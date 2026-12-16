@@ -429,6 +429,7 @@ const NewRecord = () => {
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
+                                                testID="record-odometer-input"
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Odometer ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) => {
@@ -464,6 +465,7 @@ const NewRecord = () => {
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
+                                                testID="record-cost-input"
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Cost ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
@@ -504,6 +506,7 @@ const NewRecord = () => {
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
+                                                testID="record-fuel-input"
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.ConsumedFuel ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
@@ -586,7 +589,7 @@ const NewRecord = () => {
                                 <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Record not saved : {submitError}</Text>
                             </View>}
 
-                        <AnimatedPressable onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
+                        <AnimatedPressable testID="record-save-button" onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
                             <Text style={[tw`mt-4 py-4 px-5 font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: currentActionType?.buttonColor[colorScheme] + '90', color: theme.colors.text.primary }]}>
                                 {isSubmitting ? "Saving..." : "Add New Record"}
                             </Text>

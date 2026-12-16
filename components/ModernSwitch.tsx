@@ -7,9 +7,10 @@ type ModernSwitchProps = {
     value: boolean
     onValueChange: (value: boolean) => void
     activeColor: string
+    testID?: string
 }
 
-const ModernSwitch = ({ value, onValueChange, activeColor }: ModernSwitchProps) => {
+const ModernSwitch = ({ value, onValueChange, activeColor, testID }: ModernSwitchProps) => {
     const translateX = useRef(new Animated.Value(0)).current
 
     useEffect(() => {
@@ -22,6 +23,7 @@ const ModernSwitch = ({ value, onValueChange, activeColor }: ModernSwitchProps) 
 
     return (
         <AnimatedPressable
+            testID={testID}
             onPress={() => onValueChange(!value)}
             style={tw`w-12 h-6 rounded-full justify-center ${value ? `bg-[${activeColor}]/60` : 'bg-gray-200 dark:bg-gray-700'}`}
         >

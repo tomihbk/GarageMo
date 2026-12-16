@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+- tapOn: Garage
+- tapOn: .*Corolla.*
+- assertVisible: Toyota Corolla
+- assertVisible: Fuel
+- tapOn: Navigate up
+- assertVisible: Garage

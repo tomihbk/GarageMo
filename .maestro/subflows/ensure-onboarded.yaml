@@ -1,0 +1,14 @@
+# Opens the app and onboards only if needed, so a flow also runs on its own
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: Home|Get started
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: onboarding-get-started
+    file: onboarding.yaml
+# The app can reopen on another tab
+- tapOn: Home

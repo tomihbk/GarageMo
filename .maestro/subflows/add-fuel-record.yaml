@@ -1,0 +1,38 @@
+# From Home: adds a fuel record with ODOMETER, COST and FUEL, back on the fuel list
+appId: ${APP_ID}
+---
+# The bottom shortcuts can sit under the floating tab bar, where a tap lands on Garage
+- scrollUntilVisible:
+    element:
+      id: action-fuel
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: action-fuel
+- extendedWaitUntil:
+    visible: Toyota Corolla
+    timeout: 20000
+- tapOn:
+    id: new-record-button
+
+- tapOn:
+    id: record-odometer-input
+- inputText: ${ODOMETER}
+- tapOn:
+    id: record-cost-input
+- inputText: ${COST}
+- tapOn:
+    id: record-fuel-input
+- inputText: ${FUEL}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: record-save-button
+- tapOn:
+    id: record-save-button
+
+# The form closes on success
+- extendedWaitUntil:
+    notVisible:
+      id: record-save-button
+    timeout: 20000

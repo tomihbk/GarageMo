@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+tags:
+  - records
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+- runFlow:
+    file: ../subflows/add-fuel-record.yaml
+    env:
+      ODOMETER: "12345"
+      COST: "61.5"
+      FUEL: "42"
+- assertVisible: .*12.?345 km.*

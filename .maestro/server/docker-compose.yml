@@ -1,0 +1,6 @@
+# Throwaway LubeLogger for E2E: no volumes, so `docker compose down` wipes all data
+services:
+  lubelogger:
+    image: ghcr.io/hargata/lubelogger:${LUBELOGGER_TAG:-latest}
+    ports:
+      - "8080:8080"

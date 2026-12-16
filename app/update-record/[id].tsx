@@ -491,6 +491,7 @@ const UpdateRecord = () => {
                                     render={({ field: { onChange, onBlur, value } }) => (
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
+                                                testID="record-cost-input"
                                                 style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Cost ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
@@ -613,13 +614,13 @@ const UpdateRecord = () => {
                                 <Text style={[tw`font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Record not saved : {submitError}</Text>
                             </View>}
 
-                        <AnimatedPressable onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
+                        <AnimatedPressable testID="record-save-button" onPress={handleSubmit(handleForm)} disabled={isSubmitting} style={[tw`mb-4`, { opacity: isSubmitting ? 0.5 : 1 }]}>
                             <Text style={[tw`mt-4 py-4 px-5 font-HKGrotesk-Medium rounded-full text-base text-center`, { backgroundColor: currentActionType?.buttonColor[colorScheme] + '90', color: "white" }]}>
                                 {isSubmitting ? "Saving..." : "Update Record"}
                             </Text>
                          </AnimatedPressable>
 
-                        <AnimatedPressable onPress={confirmDelete} disabled={isSubmitting} style={tw`mb-6 p-3 flex-row justify-center items-center`}>
+                        <AnimatedPressable testID="record-delete-button" onPress={confirmDelete} disabled={isSubmitting} style={tw`mb-6 p-3 flex-row justify-center items-center`}>
                             <Trash2 size={18} color={theme.colors.status.danger} />
                             <Text style={[tw`font-HKGrotesk-Medium text-base ml-2`, { color: theme.colors.status.danger }]}>Delete record</Text>
                         </AnimatedPressable>

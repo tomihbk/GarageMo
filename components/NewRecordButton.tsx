@@ -17,7 +17,7 @@ const NewRecordButton = (props: NewRecordButtonPropType) => {
     const { colorScheme } = useThemeStore()
 
     return (
-        <AnimatedPressable style={[tw`rounded-full right-5 bottom-10 p-3 z-50 shadow-lg shadow-[${props.selectedButtonHexColor}] bg-[${props.selectedButtonHexColor}] ${props.selectedTabName == "home" ? 'hidden' : 'absolute'}`, { backgroundColor: colorScheme === 'dark' ? shade(0.5, props.selectedButtonHexColor) : props.selectedButtonHexColor }]} onPress={() => {
+        <AnimatedPressable testID="new-record-button" style={[tw`rounded-full right-5 bottom-10 p-3 z-50 shadow-lg shadow-[${props.selectedButtonHexColor}] bg-[${props.selectedButtonHexColor}] ${props.selectedTabName == "home" ? 'hidden' : 'absolute'}`, { backgroundColor: colorScheme === 'dark' ? shade(0.5, props.selectedButtonHexColor) : props.selectedButtonHexColor }]} onPress={() => {
             router.push({
                 pathname: "/new-record/[id]",
                 params: {

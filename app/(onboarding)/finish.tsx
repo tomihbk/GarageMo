@@ -131,6 +131,7 @@ export default function FinishScreen() {
             />
 
             <AnimatedPressable
+                testID="onboarding-finish"
                 disabled={isLoading}
                 onPress={() => {
                     haptics.welcome()

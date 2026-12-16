@@ -1,0 +1,8 @@
+flows:
+  - flows/*
+
+# Onboarding runs once from a clean install; later flows reuse its state
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - onboarding

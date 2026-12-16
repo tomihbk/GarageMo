@@ -254,12 +254,13 @@ export default function PreferencesScreen() {
                             </Text>
                         </View>
 
-                        <ModernSwitch value={optInCrashReports ?? true} onValueChange={setOptInCrashReports} activeColor={theme.colors.brand.primary} />
+                        <ModernSwitch testID="crash-reports-switch" value={optInCrashReports ?? true} onValueChange={setOptInCrashReports} activeColor={theme.colors.brand.primary} />
 
                     </View>
                 </ScrollView>
 
                 <AnimatedPressable
+                    testID="preferences-continue"
                     onPress={handleContinue}
                     style={[
                         tw`w-full rounded-full py-4 px-5 flex-row items-center justify-center`,

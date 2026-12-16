@@ -11,6 +11,7 @@ type ServiceButtonProps = {
     ThemeHexColor: string;
     LucideIconName: "construction" | "clipboard-check" | "fuel" | "package-plus" | "notepad-text" | "landmark" | "gauge" | "bell" | undefined;
     OnPress: ((event: GestureResponderEvent) => void) | undefined;
+    testID?: string;
 }
 
 const ServiceButton = (props: ServiceButtonProps) => {
@@ -38,7 +39,7 @@ const ServiceButton = (props: ServiceButtonProps) => {
     }
 
     return (
-        <AnimatedPressable onPress={props.OnPress} style={[tw`flex flex-col grow basis-[30%] h-24 p-3 rounded-2xl justify-between shadow-lg`, {
+        <AnimatedPressable testID={props.testID} onPress={props.OnPress} style={[tw`flex flex-col grow basis-[30%] h-24 p-3 rounded-2xl justify-between shadow-lg`, {
             backgroundColor: colorSchemeStore === 'dark' ? shade(0.7, props.ThemeHexColor) : 'white',
             elevation: colorSchemeStore === 'light' ? 18 : 0,
             shadowColor: props.ThemeHexColor + "40"
