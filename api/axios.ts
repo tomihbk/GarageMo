@@ -4,14 +4,22 @@ import Axios, {
 } from "axios"
 import { encode as base64Encode } from "base-64"
 import { encode as utf8Encode } from "utf8"
-import ServerSettingsStore from "~/stores/serverSettingsStore"
+import ServerSettingsStore, { ServerSettings } from "~/stores/serverSettingsStore"
 import { ErrorTracking } from "~/utils/ErrorTracking"
 import { ConvertFormToAPINumbers } from "~/utils/NumberHandler"
 
-const getServerSettings = () => {
+type AuthSettings = Pick<ServerSettings, "authType" | "username" | "password" | "apiKey">
+
+// API keys need LubeLogger 1.5.8+ (1.6.5+ for vehicle images)
+export const getAuthHeaders = (settings: AuthSettings | null | undefined): Record<string, string> =>
+  settings?.authType === "apiKey"
+    ? { "x-api-key": settings.apiKey ?? "" }
+    : { Authorization: `Basic ${base64Encode(utf8Encode(`${settings?.username ?? ""}:${settings?.password ?? ""}`))}` }
+
+const getServerSettings = (): AuthSettings & { baseURL: string } => {
   const savedSettings = ServerSettingsStore.getState().getSettings()
   if (savedSettings || !__DEV__) {
-    return { baseURL: savedSettings?.serverURL ?? "", username: savedSettings?.username ?? "", password: savedSettings?.password ?? "" }
+    return { ...savedSettings, baseURL: savedSettings?.serverURL ?? "", username: savedSettings?.username ?? "", password: savedSettings?.password ?? "" }
   }
 
   // Dev-only fallback from .env, never used in release builds or mixed with saved settings.
@@ -24,7 +32,7 @@ const getServerSettings = () => {
 }
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {
-  const { username, password, baseURL } = getServerSettings()
+  const { baseURL, ...auth } = getServerSettings()
 
   if (!config.headers) {
     config.headers = {} as AxiosRequestHeaders
@@ -34,8 +42,7 @@ function authRequestInterceptor(config: InternalAxiosRequestConfig) {
     config.baseURL = baseURL
   }
 
-  const basicAuthToken = base64Encode(utf8Encode(`${username}:${password}`))
-  config.headers.authorization = `Basic ${basicAuthToken}`
+  Object.assign(config.headers, getAuthHeaders(auth))
   // Server answers with yyyy-MM-dd dates, real numbers and booleans whatever its locale (supported since v1.5.3)
   config.headers["culture-invariant"] = "true"
 
@@ -54,7 +61,13 @@ function authRequestInterceptor(config: InternalAxiosRequestConfig) {
 
 // Server failures come as { success, message }; fall back to the HTTP or network error
 export const getApiErrorMessage = (error: unknown): string => {
-  if (Axios.isAxiosError(error)) return error.response?.data?.message || error.message
+  if (Axios.isAxiosError(error)) {
+    // The server only says "Access Denied" when a key's role is too low (Viewer can't write, Editor can't delete)
+    if (error.response?.status === 403 && ServerSettingsStore.getState().settings?.authType === "apiKey") {
+      return "Your API role doesn't allow this. Editor keys can add and edit, Manager keys can also delete."
+    }
+    return error.response?.data?.message || error.message
+  }
   return error instanceof Error ? error.message : "Unknown error"
 }
 
