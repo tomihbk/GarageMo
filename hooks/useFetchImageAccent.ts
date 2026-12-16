@@ -3,7 +3,7 @@ import { File, Paths } from "expo-file-system"
 import ImageColors from "react-native-image-colors"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { encode as base64Encode } from "base-64"
-import { encode as utf8Encode } from "utf8"
+import { getAuthHeaders } from "~/api/axios"
 
 export const useFetchImageAccent = (uri: string) => {
   const [color, setColor] = useState<string>("#000000")
@@ -16,9 +16,6 @@ export const useFetchImageAccent = (uri: string) => {
 
     const fetchColor = async () => {
       try {
-        const token = base64Encode(
-          utf8Encode(`${getSettings()?.username}:${getSettings()?.password}`),
-        )
         const filename = `${base64Encode(uri)
           .replace(/\//g, "_")
           .replace(/\+/g, "-")
@@ -28,7 +25,7 @@ export const useFetchImageAccent = (uri: string) => {
 
         if (!localFile.exists) {
           await File.downloadFileAsync(uri, localFile, {
-            headers: { Authorization: `Basic ${token}` },
+            headers: getAuthHeaders(getSettings()),
           })
         }
 
