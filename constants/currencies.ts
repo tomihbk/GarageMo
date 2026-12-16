@@ -27,6 +27,7 @@ export const CURRENCIES: Currency[] = [
   { code: "DKK", name: "Danish Krone", flag: "🇩🇰" },
   { code: "PLN", name: "Polish Złoty", flag: "🇵🇱" },
   { code: "THB", name: "Thai Baht", flag: "🇹🇭" },
+  { code: "MVR", name: "Maldivian Rufiyaa", flag: "🇲🇻" },
 ]
 
 // The phone's currency when the picker offers it, so the demo and a normal setup start from the same default
