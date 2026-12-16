@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Href, router } from "expo-router"
 import { ActivityIndicator, Text, View } from "react-native"
 import { CirclePlay } from "lucide-react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import Screen from "~/components/ui/Screen"
 import ServerSettings from "~/components/ServerSettings"
@@ -90,26 +91,29 @@ export default function ServerScreen() {
                     <View style={{ width: "25%", height: "100%", borderRadius: 999, backgroundColor: theme.colors.brand.primary }} />
                 </View>
 
-                <View style={tw`mt-6`}>
-                    <Text style={[tw`text-3xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
-                        Connect your server
-                    </Text>
+                {/* Only the step bar stays fixed: the title scrolls with the form, and fields scroll above the keyboard */}
+                <KeyboardAwareScrollView style={tw`flex-1`} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
+                    <View style={tw`mt-6`}>
+                        <Text style={[tw`text-3xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
+                            Connect your server
+                        </Text>
 
-                    <Text style={[tw`text-base font-HKGrotesk-Regular mt-2`, { color: theme.colors.text.secondary }]}>
-                        Enter your server address and credentials, then verify the connection.
-                    </Text>
-                </View>
+                        <Text style={[tw`text-base font-HKGrotesk-Regular mt-2`, { color: theme.colors.text.secondary }]}>
+                            Enter your server address and credentials, then verify the connection.
+                        </Text>
+                    </View>
 
-                <View style={tw`flex-1 -mx-4`}>
-                    <ServerSettings
-                        submitLabel="Continue"
-                        requireSuccessfulTest
-                        refreshQueriesOnSave={false}
-                        onSave={handleSave}
-                        buttonColor={theme.colors.brand.primary}
-                        footer={demoOption}
-                    />
-                </View>
+                    <View style={tw`-mx-4`}>
+                        <ServerSettings
+                            submitLabel="Continue"
+                            requireSuccessfulTest
+                            refreshQueriesOnSave={false}
+                            onSave={handleSave}
+                            buttonColor={theme.colors.brand.primary}
+                            footer={demoOption}
+                        />
+                    </View>
+                </KeyboardAwareScrollView>
             </View>
         </Screen>
     )
