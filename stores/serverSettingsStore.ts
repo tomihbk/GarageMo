@@ -4,13 +4,18 @@ import { DEMO } from "~/constants/app"
 
 // Credentials live in the OS keystore (Android Keystore / iOS Keychain) and are excluded from Android backups by the expo-secure-store plugin.
 // SECURE_KEY is only the entry name, not a secret: the encryption key is generated and held by the OS.
-// Stored as one JSON blob so other auth fields (e.g. an API key) can be added later without a new entry.
+// Stored as one JSON blob so auth fields can be added without a new entry.
 const SECURE_KEY = "server-settings"
 
-interface ServerSettings {
+// Settings saved before API keys have no authType: they use the password
+export type AuthType = "password" | "apiKey"
+
+export interface ServerSettings {
   serverURL: string
+  authType?: AuthType
   username: string
   password: string
+  apiKey?: string
 }
 
 interface ServerSettingsStoreProp {
