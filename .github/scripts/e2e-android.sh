@@ -8,6 +8,10 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 
+# A freshly booted CI emulator can show "Pixel Launcher isn't responding" over the app
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+
 # The app reaches the LubeLogger container through the runner's localhost
 adb reverse tcp:8080 tcp:8080
 
