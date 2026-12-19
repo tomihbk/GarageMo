@@ -23,7 +23,7 @@ import AnimatedSection from "~/components/Animations/AnimatedSection"
 import { useAnalytics } from "~/utils/Analytics"
 import { APP } from "~/constants/app"
 import { DEMO_BANNER_INSET, useExitDemo } from "~/components/DemoBanner"
-import { TAB_BAR } from "~/constants/app"
+import { getTabBarBottom } from "~/constants/app"
 
 // Language picker is not part of the MVP (translations incomplete): set to true to bring it back
 const SHOW_LANGUAGE_PICKER = false
@@ -69,7 +69,7 @@ const Settings = () => {
       <AnimatedSection>
         <Text style={[tw`w-5/12 text-2xl font-HKGrotesk-Black px-5 mb-3`, { color: theme.colors.text.primary }]}>{t("Settings")}</Text>
       </AnimatedSection>
-      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: insets.bottom + tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+      <ScrollView showsVerticalScrollIndicator={false} style={tw`px-5`} contentContainerStyle={{ paddingBottom: getTabBarBottom(insets.bottom) + tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
 
         <AnimatedSection delay={60}>
           <Text style={[tw`font-HKGrotesk-Regular mb-1`, { color: theme.colors.text.primary }]}>Personalisation</Text>

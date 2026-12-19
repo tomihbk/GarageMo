@@ -10,7 +10,7 @@ import { useTheme } from "~/hooks/useTheme"
 import useOnboardingStore, { CURRENT_SETUP_VERSION } from "~/stores/onboardingStore"
 import DemoBanner from "~/components/DemoBanner"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { TAB_BAR } from "~/constants/app"
+import { TAB_BAR, getTabBarBottom } from "~/constants/app"
 
 export default function TabLayout() {
   const globalStoreThemeColor = useThemeStore((color) => color.colorScheme)
@@ -57,7 +57,7 @@ export default function TabLayout() {
               { elevation: colorSchemeStore === 'light' ? 6 : 0, backgroundColor: theme.colors.surface.card, borderWidth: colorSchemeStore === 'dark' ? 1 : 0, borderColor: theme.colors.border.default }]} />,
           tabBarStyle: {
             position: 'absolute',
-            bottom: insets.bottom + TAB_BAR.LIFT,
+            bottom: getTabBarBottom(insets.bottom),
             marginHorizontal: 32,
             height: TAB_BAR.HEIGHT,
             paddingBottom: 0,
@@ -69,11 +69,11 @@ export default function TabLayout() {
           },
           // React Navigation pins icon and label to the top inside a 28px icon box: centre them so top and bottom gaps match
           tabBarItemStyle: { margin: 4, borderRadius: 999, overflow: 'hidden', justifyContent: 'center' },
-          tabBarIconStyle: { height: 20 },
+          tabBarIconStyle: { height: TAB_BAR.ICON },
           tabBarActiveBackgroundColor: theme.colors.brand.primary + '1A',
           tabBarLabelStyle: {
             fontFamily: "HankenGrotesk-Bold",
-            fontSize: 11,
+            fontSize: TAB_BAR.LABEL,
             marginTop: 2,
           }
         }}>
@@ -81,19 +81,19 @@ export default function TabLayout() {
           name="index"
           options={{
             title: "Home",
-            tabBarIcon: ({ color }) => <Home size={20} color={color} />,
+            tabBarIcon: ({ color }) => <Home size={TAB_BAR.ICON} color={color} />,
           }} />
         <Tabs.Screen
           name="garage"
           options={{
             title: "Garage",
-            tabBarIcon: ({ color }) => <Warehouse size={20} color={color} />,
+            tabBarIcon: ({ color }) => <Warehouse size={TAB_BAR.ICON} color={color} />,
           }} />
         <Tabs.Screen
           name="settings"
           options={{
             title: "Settings",
-            tabBarIcon: ({ color }) => <Settings size={20} color={color} />,
+            tabBarIcon: ({ color }) => <Settings size={TAB_BAR.ICON} color={color} />,
           }} />
       </Tabs>
       <DemoBanner />

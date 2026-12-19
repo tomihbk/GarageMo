@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, ScrollView, TextInput, ActivityIndicator } from 'react-native'
+import { View, Text, ScrollView, TextInput, ActivityIndicator, Platform } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import tw from '~/tw.config'
 import ServerSettingsStore, { AuthType } from '~/stores/serverSettingsStore'
@@ -181,7 +181,9 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             // No connection, DNS or certificate problem: fetch doesn't tell them apart
             analytics.serverConnectionFailed("network")
             haptics.error()
-            setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN).")
+            // iOS asks for local network access only once, and a refusal looks like any other network error
+            setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN)."
+                + (Platform.OS === 'ios' ? " If your server is on your local network, also allow GarageMo in Settings > Privacy & Security > Local Network > GarageMo, then test again." : ""))
             setTestedSettings(null)
         } finally {
             clearTimeout(timeout)

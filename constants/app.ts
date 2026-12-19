@@ -1,4 +1,5 @@
 import Constants from "expo-constants"
+import { Platform } from "react-native"
 
 // Name, version and package id come from app.config.ts, so a rename or a release bump only happens there
 const PACKAGE_ID =
@@ -30,11 +31,16 @@ export const DEMO = {
   RESET_HOURS: 6,
 } as const
 
-// Floating tab bar: its height and its gap above the bottom safe area
+// Floating tab bar, sized like the native one on iOS
 export const TAB_BAR = {
-  HEIGHT: 55,
-  LIFT: 10,
+  HEIGHT: Platform.OS === "ios" ? 62 : 55,
+  ICON: Platform.OS === "ios" ? 24 : 20,
+  LABEL: Platform.OS === "ios" ? 12 : 11,
 } as const
+
+// Gap under the tab bar. The native iOS bar dips into the home indicator's safe area; iPhones with a home button have no inset to dip into
+export const getTabBarBottom = (bottomInset: number) =>
+  Platform.OS === "ios" ? Math.max(bottomInset - 13, 10) : bottomInset + 10
 
 export const LUBELOGGER = {
   WEBSITE: "https://lubelogger.com",
