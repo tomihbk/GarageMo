@@ -77,6 +77,7 @@ const config: ExpoConfig = {
   },
   assetBundlePatterns: ["**/*"],
   ios: {
+    icon: "./assets/GarageMo.icon",
     supportsTablet: true,
     bundleIdentifier: env.APP_IOS_BUNDLE_ID ?? "com.example.garagemo",
     infoPlist: {
