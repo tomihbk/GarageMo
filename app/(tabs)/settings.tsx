@@ -20,6 +20,7 @@ import ServerSettingsStore from "~/stores/serverSettingsStore"
 import useOnboardingStore from "~/stores/onboardingStore"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import ModalSafeArea from "~/components/ui/ModalSafeArea"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
@@ -103,7 +104,7 @@ const Settings = () => {
                 onRequestClose={() => {
                   setModalThemeVisible(!modalThemeVisible)
                 }}>
-                <SafeAreaView style={[tw`flex flex-col flex-1 p-5`, { backgroundColor: theme.colors.background.default }]}>
+                <ModalSafeArea style={[tw`flex flex-col flex-1 p-5`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                     <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                       onPress={() => { setModalThemeVisible(!modalThemeVisible) }} />
@@ -117,7 +118,7 @@ const Settings = () => {
                       modalThemeVisible={modalThemeVisible}
                     />
                   </ScrollView>
-                </SafeAreaView>
+                </ModalSafeArea>
               </Modal>
             </SettingRow>
 
@@ -134,7 +135,7 @@ const Settings = () => {
                 onRequestClose={() => {
                   setModalLanguageVisibile(!modalLanguageVisible)
                 }}>
-                <SafeAreaView style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
+                <ModalSafeArea style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                     <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                       onPress={() => { setModalLanguageVisibile(!modalLanguageVisible) }} />
@@ -162,7 +163,7 @@ const Settings = () => {
                         />
                       ))}
                   </ScrollView>
-                </SafeAreaView>
+                </ModalSafeArea>
               </Modal>
             </SettingRow>}
           </View>
@@ -187,7 +188,7 @@ const Settings = () => {
               onRequestClose={() => {
                 setModalUserPrefVisible(!modalUserPrefVisible)
               }}>
-              <SafeAreaView style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
+              <ModalSafeArea style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
                 <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                   <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                     onPress={() => { setModalUserPrefVisible(!modalUserPrefVisible) }} />
@@ -249,7 +250,7 @@ const Settings = () => {
                     />
                   </View>
                 </ScrollView>
-              </SafeAreaView>
+              </ModalSafeArea>
             </Modal>
 
             {isDemo ? <SettingRow
@@ -271,18 +272,18 @@ const Settings = () => {
                 // Some phones send back to the modal instead of closing the keyboard first
                 onRequestClose={() => Keyboard.isVisible() ? Keyboard.dismiss() : setModalServerVisible(false)}>
 
-                <SafeAreaView style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
+                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                     <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                       onPress={() => { setModalServerVisible(!modalServerVisible) }} />
                     <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Server Settings</Text>
                   </View>
                   {/* Lets the fields scroll above the keyboard, down to Save */}
-                  <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
+                  <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24} contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
                     <ServerCompatibility />
                     <ServerSettings requireSuccessfulTest onSave={() => { setModalServerVisible(!modalServerVisible) }} />
                   </KeyboardAwareScrollView>
-                </SafeAreaView>
+                </ModalSafeArea>
               </Modal>
             </SettingRow>}
           </View>
@@ -308,16 +309,16 @@ const Settings = () => {
                 onRequestClose={() => {
                   setModalAboutVisible(!modalAboutVisible)
                 }}>
-                <SafeAreaView style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
+                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                     <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                       onPress={() => { setModalAboutVisible(!modalAboutVisible) }} />
                     <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>About</Text>
                   </View>
-                  <ScrollView showsVerticalScrollIndicator={false}>
+                  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom }}>
                     <AboutScreen />
                   </ScrollView>
-                </SafeAreaView>
+                </ModalSafeArea>
               </Modal>
             </SettingRow>
             <SettingRow
@@ -336,16 +337,16 @@ const Settings = () => {
                 onRequestClose={() => {
                   setModalLicenseVisible(!modalLicenseVisible)
                 }}>
-                <SafeAreaView style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
+                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
                   <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
                     <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
                       onPress={() => { setModalLicenseVisible(!modalLicenseVisible) }} />
                     <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Licenses</Text>
                   </View>
-                  <ScrollView showsVerticalScrollIndicator={false}>
+                  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom }}>
                     <LicensesScreen />
                   </ScrollView>
-                </SafeAreaView>
+                </ModalSafeArea>
               </Modal>
             </SettingRow>
 

@@ -19,7 +19,7 @@ import GlobalStateStore from '~/stores/globalStateStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
 import { useMandatoryFields } from '~/hooks/useMandatoryFields'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import OdometerHint from '~/components/OdometerHint'
@@ -49,6 +49,7 @@ const NewRecord = () => {
     const isSaving = useRef(false) // blocks a fast double tap before the button re-renders as disabled
     let convertedDate: string
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
@@ -190,7 +191,7 @@ const NewRecord = () => {
     }, [actionType])
 
     return (
-        <SafeAreaView style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
+        <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
             <Stack.Screen options={{
                 headerShadowVisible: false,
                 headerShown: true,
@@ -203,7 +204,7 @@ const NewRecord = () => {
             <KeyboardAwareScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={tw`px-4 pt-9 pb-6`}>
+                contentContainerStyle={[tw`px-4 pt-9`, { paddingBottom: insets.bottom + 24 }]}>
                     <View>
                         {currentActionType?.visibleFields.description && currentActionType?.key === ReminderFunctionStore.key &&
                             <>
