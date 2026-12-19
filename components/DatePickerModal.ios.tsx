@@ -34,10 +34,10 @@ const DatePickerModal = ({ open, date, onConfirm, onCancel }: DatePickerModalPro
                         onChange={(_, selected) => selected && setDraft(selected)}
                     />
                     <View style={tw`flex-row justify-end gap-2`}>
-                        <AnimatedPressable style={tw`px-4 py-3`} onPress={cancel}>
+                        <AnimatedPressable testID="date-picker-cancel" style={tw`px-4 py-3`} onPress={cancel}>
                             <Text style={[tw`font-HKGrotesk-Regular text-base`, { color: theme.colors.text.secondary }]}>{t("Cancel")}</Text>
                         </AnimatedPressable>
-                        <AnimatedPressable style={tw`px-4 py-3`} onPress={confirm}>
+                        <AnimatedPressable testID="date-picker-done" style={tw`px-4 py-3`} onPress={confirm}>
                             <Text style={[tw`font-HKGrotesk-Bold text-base`, { color: theme.colors.text.primary }]}>{t("Done")}</Text>
                         </AnimatedPressable>
                     </View>

@@ -1,0 +1,13 @@
+# iOS number pads have no key to close them, so there a tap on LABEL, a text on the same screen, does it
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${LABEL}

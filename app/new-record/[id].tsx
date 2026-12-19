@@ -190,6 +190,13 @@ const NewRecord = () => {
         setCurrentActionType(actionTypeMap[actionType] || OdometerFunctionStore)
     }, [actionType])
 
+    const dateText = watch("Date").toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    })
+
     return (
         <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
             <Stack.Screen options={{
@@ -338,17 +345,13 @@ const NewRecord = () => {
                                 <Controller control={control} name="Date" rules={{ required: mandatoryFields.date }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
-                                            <AnimatedPressable testID="record-date-input" onPress={() => setOpenDatePickerModal(true)}>
+                                            {/* iOS hides the text field inside a pressable from VoiceOver, so the date is repeated here */}
+                                            <AnimatedPressable testID="record-date-input" accessibilityValue={{ text: dateText }} onPress={() => setOpenDatePickerModal(true)}>
                                                 <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
-                                                        value={value.toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, {
-                                                            weekday: 'long',
-                                                            year: 'numeric',
-                                                            month: '2-digit',
-                                                            day: '2-digit'
-                                                        })} />
+                                                        value={dateText} />
                                                     <View style={tw`absolute right-4 top-3`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>

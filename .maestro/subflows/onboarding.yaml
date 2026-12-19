@@ -8,7 +8,10 @@ appId: ${APP_ID}
     id: server-url-input
 - eraseText
 - inputText: ${SERVER_URL}
-- hideKeyboard
+- runFlow:
+    file: hide-keyboard.yaml
+    env:
+      LABEL: Sign in with
 - tapOn:
     id: server-test-button
 - extendedWaitUntil:
@@ -38,4 +41,4 @@ appId: ${APP_ID}
     timeout: 20000
 - tapOn:
     id: onboarding-finish
-- assertVisible: Home
+- assertVisible: Home(, tab.*)?
