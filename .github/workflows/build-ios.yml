@@ -1,0 +1,74 @@
+# Builds an unsigned IPA for sideloading onto an iPhone (Sideloadly signs it with a free Apple ID while installing)
+name: Build iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Debug loads the JavaScript from Metro, Release runs on its own
+        type: choice
+        options: [Debug, Release]
+        default: Debug
+  # On pull requests only when this workflow changes: it can't be started by hand until it's on main
+  pull_request:
+    paths:
+      - .github/workflows/build-ios.yml
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Pinned so a runner image update can't switch to an Xcode that React Native 0.81 wasn't tested with
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app
+
+      - run: npm ci
+
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
+
+      # No .env or EAS values here: artifacts of a public repo can be downloaded by anyone signed in to GitHub
+      - name: Build without signing
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: true
+        run: |
+          xcodebuild build -quiet \
+            -workspace ios/GarageMo.xcworkspace \
+            -scheme GarageMo \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-ios \
+            CODE_SIGNING_ALLOWED=NO
+
+      # An IPA is a zip with the app inside a Payload folder
+      - name: Package the IPA
+        run: |
+          mkdir Payload
+          cp -R "build-ios/Build/Products/$CONFIGURATION-iphoneos/GarageMo.app" Payload/
+          zip -qry "GarageMo-$CONFIGURATION.ipa" Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GarageMo-ios-${{ env.CONFIGURATION }}
+          path: GarageMo-${{ env.CONFIGURATION }}.ipa
+          if-no-files-found: error
+          retention-days: 14
