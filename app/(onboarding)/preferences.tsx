@@ -233,7 +233,7 @@ export default function PreferencesScreen() {
                         onPress={() => handleFuelUnitChange("uk-gallons")}
                     />
 
-                    <Text style={[tw`text-lg font-HKGrotesk-Bold mt-6 mb-3`, { color: theme.colors.text.primary }]}>
+                    <Text style={[tw`text-lg font-HKGrotesk-Bold mt-3 mb-3`, { color: theme.colors.text.primary }]}>
                         Currency
                     </Text>
 

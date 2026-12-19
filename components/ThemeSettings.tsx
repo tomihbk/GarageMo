@@ -10,8 +10,7 @@ import { ThemePreference } from "~/stores/themeStore"
 type ThemeSettingProps = {
     colorSchemeStore: ThemePreference
     setColorSchemeStore: (scheme: ThemePreference) => void
-    setModalThemeVisible: (visible: boolean) => void
-    modalThemeVisible: boolean
+    onClose: () => void
 }
 
 type ThemeOptionProps = {
@@ -69,7 +68,7 @@ const ThemeOption = ({ icon: Icon, label, description, isSelected, onPress, icon
     )
 }
 
-const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, setModalThemeVisible, modalThemeVisible }: ThemeSettingProps) => {
+const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, onClose }: ThemeSettingProps) => {
     const theme = useTheme()
     const analytics = useAnalytics()
     const themes: { id: ThemePreference, icon: LucideIcon, label: string, description: string, iconColor: string }[] = [
@@ -112,7 +111,7 @@ const ThemeSetting = ({ colorSchemeStore, setColorSchemeStore, setModalThemeVisi
                     onPress={() => {
                         setColorSchemeStore(theme.id)
                         analytics.settingChanged("theme", theme.id)
-                        setModalThemeVisible(!modalThemeVisible)
+                        onClose()
                     }}
                 />
             ))}

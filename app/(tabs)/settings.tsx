@@ -1,4 +1,5 @@
 import React, { useState } from "react"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { View, Text, ScrollView, Modal, Platform, Linking, Keyboard } from "react-native"
 import tw from "~/tw.config"
@@ -6,15 +7,10 @@ import i18n from "~/i18n/i18n.config"
 import { Palette, ArrowRight, Languages, BadgeInfo, Scale, Settings2, Server, GitBranch, ArrowLeft, ShieldCheck, LogOut } from 'lucide-react-native'
 import useThemeStore from "~/stores/themeStore"
 import SettingRow from "~/components/SettingRow"
-import GlobalStateStore, { FuelUnit, selectFuelUnit } from "~/stores/globalStateStore"
-import ModernSwitch from "~/components/ModernSwitch"
+import GlobalStateStore from "~/stores/globalStateStore"
 import { Flag } from "~/assets/flags/"
-import CurrencySelector from "~/components/CurrencySelector"
 import ServerSettings from "~/components/ServerSettings"
 import ServerCompatibility from "~/components/ServerCompatibility"
-import AboutScreen from "~/components/AboutPage"
-import LicensesScreen from "~/components/LicencePage"
-import ThemeSetting from "~/components/ThemeSettings"
 import { useTheme } from "~/hooks/useTheme"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import useOnboardingStore from "~/stores/onboardingStore"
@@ -34,19 +30,10 @@ const SHOW_LANGUAGE_PICKER = false
 // The app's own repository is still private: set to true once it is open source
 const SHOW_GITHUB_REPO = true
 
-const FUEL_UNITS: { unit: FuelUnit, label: string }[] = [
-  { unit: "liters", label: "L" },
-  { unit: "us-gallons", label: "US gal" },
-  { unit: "uk-gallons", label: "UK gal" },
-]
-
 const Settings = () => {
   const { t } = useTranslation()
   const theme = useTheme()
 
-  const { preference: colorSchemeStore, setColorScheme: setColorSchemeStore } = useThemeStore()
-  const { preferredDistanceMeasurement, setPreferredDistanceMeasurement, setFuelUnit, setOptInCrashReports, optInCrashReports, preferredCurrencySymbol, hapticsEnabled, setHapticsEnabled } = GlobalStateStore((state) => state)
-  const fuelUnit = GlobalStateStore(selectFuelUnit)
   const tabBarHeight = useBottomTabBarHeight()
   // The screen skips the bottom safe area, which the floating tab bar sits above
   const insets = useSafeAreaInsets()
@@ -63,11 +50,7 @@ const Settings = () => {
   }
 
   const [modalLanguageVisible, setModalLanguageVisibile] = useState(false)
-  const [modalThemeVisible, setModalThemeVisible] = useState(false)
-  const [modalUserPrefVisible, setModalUserPrefVisible] = useState(false)
   const [modalServerVisible, setModalServerVisible] = useState(false)
-  const [modalAboutVisible, setModalAboutVisible] = useState(false)
-  const [modalLicenseVisible, setModalLicenseVisible] = useState(false)
 
   const resetAppSetup = () => {
     useOnboardingStore.getState().reset()
@@ -94,32 +77,9 @@ const Settings = () => {
             <SettingRow
               icon={<Palette size={20} color={theme.colors.text.primary} />}
               label="Theme"
-              onPress={() => setModalThemeVisible(!modalThemeVisible)}
+              onPress={() => router.navigate("/settings/theme")}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
-              <Modal
-                animationType="slide"
-                visible={modalThemeVisible}
-                hardwareAccelerated={true}
-                onRequestClose={() => {
-                  setModalThemeVisible(!modalThemeVisible)
-                }}>
-                <ModalSafeArea style={[tw`flex flex-col flex-1 p-5`, { backgroundColor: theme.colors.background.default }]}>
-                  <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
-                    <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
-                      onPress={() => { setModalThemeVisible(!modalThemeVisible) }} />
-                    <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Theme Settings</Text>
-                  </View>
-                  <ScrollView showsVerticalScrollIndicator={false}>
-                    <ThemeSetting
-                      colorSchemeStore={colorSchemeStore}
-                      setColorSchemeStore={setColorSchemeStore}
-                      setModalThemeVisible={setModalThemeVisible}
-                      modalThemeVisible={modalThemeVisible}
-                    />
-                  </ScrollView>
-                </ModalSafeArea>
-              </Modal>
             </SettingRow>
 
             {SHOW_LANGUAGE_PICKER && <SettingRow
@@ -176,82 +136,11 @@ const Settings = () => {
             <SettingRow
               icon={<Settings2 size={20} color={theme.colors.text.primary} />}
               label="App Preferences"
-              onPress={() => setModalUserPrefVisible(!modalUserPrefVisible)}
+              onPress={() => router.navigate("/settings/preferences")}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
             </SettingRow>
 
-            <Modal
-              animationType="slide"
-              visible={modalUserPrefVisible}
-              hardwareAccelerated={true}
-              onRequestClose={() => {
-                setModalUserPrefVisible(!modalUserPrefVisible)
-              }}>
-              <ModalSafeArea style={[tw`flex flex-col p-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
-                <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
-                  <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
-                    onPress={() => { setModalUserPrefVisible(!modalUserPrefVisible) }} />
-                  <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>User Preferences</Text>
-                </View>
-
-                <ScrollView showsVerticalScrollIndicator={false}>
-                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
-                    <Text style={[tw`text-base font-HKGrotesk-Regular `, { color: theme.colors.text.primary }]}>Use Miles</Text>
-                    <ModernSwitch
-                      onValueChange={(val) => {
-                        setPreferredDistanceMeasurement(val ? "mi" : "km")
-                        analytics.settingChanged("distance_measurement", val ? "mi" : "km")
-                      }}
-                      value={preferredDistanceMeasurement === "mi"}
-                      //activeColor={"#2563eb"}
-                      activeColor={theme.colors.brand.primary}
-                    />
-                  </View>
-                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
-                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Fuel volume</Text>
-                    <View style={[tw`flex-row rounded-full border p-0.5`, { borderColor: theme.colors.border.default }]}>
-                      {FUEL_UNITS.map(({ unit, label }) => (
-                        <AnimatedPressable key={unit} onPress={() => {
-                          setFuelUnit(unit)
-                          analytics.settingChanged("fuel_unit", unit)
-                        }} style={[tw`rounded-full px-3 py-1.5`, fuelUnit === unit && { backgroundColor: theme.colors.brand.primary + "99" }]}>
-                          <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: fuelUnit === unit ? "white" : theme.colors.text.primary }]}>{label}</Text>
-                        </AnimatedPressable>
-                      ))}
-                    </View>
-                  </View>
-                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
-                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Currency</Text>
-                    <CurrencySelector savedCurrencyCode={preferredCurrencySymbol} />
-                  </View>
-
-                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
-                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Haptic feedback</Text>
-                    <ModernSwitch
-                      onValueChange={(val) => {
-                        setHapticsEnabled(val)
-                        analytics.settingChanged("haptics", val)
-                      }}
-                      value={hapticsEnabled}
-                      activeColor={theme.colors.brand.primary}
-                    />
-                  </View>
-
-                  <View style={tw`flex flex-row items-center justify-between px-4 py-2`}>
-                    <Text style={[tw`text-base font-HKGrotesk-Regular`, { color: theme.colors.text.primary }]}>Opt-in Crash log</Text>
-                    <ModernSwitch
-                      onValueChange={() => {
-                        setOptInCrashReports(!optInCrashReports)
-                        analytics.settingChanged("crash_reports", !optInCrashReports)
-                      }}
-                      value={!!optInCrashReports}
-                      activeColor={"#2563eb"}
-                    />
-                  </View>
-                </ScrollView>
-              </ModalSafeArea>
-            </Modal>
 
             {isDemo ? <SettingRow
               icon={<LogOut size={20} color={theme.colors.text.primary} />}
@@ -272,11 +161,12 @@ const Settings = () => {
                 // Some phones send back to the modal instead of closing the keyboard first
                 onRequestClose={() => Keyboard.isVisible() ? Keyboard.dismiss() : setModalServerVisible(false)}>
 
-                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
-                  <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
-                    <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
-                      onPress={() => { setModalServerVisible(!modalServerVisible) }} />
-                    <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Server Settings</Text>
+                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col px-5 h-full`, { backgroundColor: theme.colors.background.default }]}>
+                  <View style={tw`flex-row items-center h-14 -mx-5 mb-2`}>
+                    <AnimatedPressable hitSlop={10} accessibilityLabel="Navigate up" onPress={() => setModalServerVisible(false)} style={tw`w-14 h-14 items-center justify-center`}>
+                      <ArrowLeft size={24} color={theme.colors.text.primary} />
+                    </AnimatedPressable>
+                    <Text style={[tw`flex-1 ml-2 mr-5 text-xl font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]} numberOfLines={1}>Server Settings</Text>
                   </View>
                   {/* Lets the fields scroll above the keyboard, down to Save */}
                   <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24} contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
@@ -297,57 +187,21 @@ const Settings = () => {
               icon={<BadgeInfo size={20} color={theme.colors.text.primary} />}
               label="About"
               onPress={() => {
-                setModalAboutVisible(!modalAboutVisible)
+                router.navigate("/settings/about")
                 analytics.linkOpened("about")
               }}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
-              <Modal
-                animationType="slide"
-                visible={modalAboutVisible}
-                hardwareAccelerated={true}
-                onRequestClose={() => {
-                  setModalAboutVisible(!modalAboutVisible)
-                }}>
-                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
-                  <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
-                    <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
-                      onPress={() => { setModalAboutVisible(!modalAboutVisible) }} />
-                    <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>About</Text>
-                  </View>
-                  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom }}>
-                    <AboutScreen />
-                  </ScrollView>
-                </ModalSafeArea>
-              </Modal>
             </SettingRow>
             <SettingRow
               icon={<Scale size={20} color={theme.colors.text.primary} />}
               label="Licenses"
               onPress={() => {
-                setModalLicenseVisible(!modalLicenseVisible)
+                router.navigate("/settings/licenses")
                 analytics.linkOpened("licenses")
               }}
               color={theme.colors.text.primary}>
               <ArrowRight size={20} color={theme.colors.text.primary} />
-              <Modal
-                animationType="slide"
-                visible={modalLicenseVisible}
-                hardwareAccelerated={true}
-                onRequestClose={() => {
-                  setModalLicenseVisible(!modalLicenseVisible)
-                }}>
-                <ModalSafeArea edges={["top", "left", "right"]} style={[tw`flex flex-col p-5 pb-0 h-full`, { backgroundColor: theme.colors.background.default }]}>
-                  <View style={tw`flex flex-row flex-wrap justify-between items-start`}>
-                    <ArrowLeft color={theme.colors.text.primary} style={tw`w-full p-4 pl-0`}
-                      onPress={() => { setModalLicenseVisible(!modalLicenseVisible) }} />
-                    <Text style={[tw`text-2xl font-HKGrotesk-Bold mb-5 w-5/6`, { color: theme.colors.text.primary }]} numberOfLines={1}>Licenses</Text>
-                  </View>
-                  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom }}>
-                    <LicensesScreen />
-                  </ScrollView>
-                </ModalSafeArea>
-              </Modal>
             </SettingRow>
 
             {!!APP.PRIVACY_URL && <SettingRow
