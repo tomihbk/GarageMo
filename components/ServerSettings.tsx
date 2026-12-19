@@ -181,9 +181,10 @@ const ServerSettings: React.FC<ServerSettingsProps> = ({
             // No connection, DNS or certificate problem: fetch doesn't tell them apart
             analytics.serverConnectionFailed("network")
             haptics.error()
-            // iOS asks for local network access only once, and a refusal looks like any other network error
+            // iOS asks for local network access only once, and a refusal looks like any other network error.
+            // It also blocks http:// to domain names: only IP addresses, .local and single-word names are allowed
             setTestError("Couldn't reach the server. Check the address, and that this phone can reach it (same network or VPN)."
-                + (Platform.OS === 'ios' ? " If your server is on your local network, also allow GarageMo in Settings > Privacy & Security > Local Network > GarageMo, then test again." : ""))
+                + (Platform.OS === 'ios' ? " If the address is a domain name, use https://. If your server is on your local network, also allow GarageMo in Settings > Privacy & Security > Local Network > GarageMo, then test again." : ""))
             setTestedSettings(null)
         } finally {
             clearTimeout(timeout)

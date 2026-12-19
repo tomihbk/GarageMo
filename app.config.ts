@@ -61,7 +61,8 @@ const config: ExpoConfig = {
     ],
     "@sentry/react-native",
     "expo-localization",
-    "expo-secure-store",
+    // The plugin adds a Face ID permission text by default, and the app never uses Face ID
+    ["expo-secure-store", { faceIDPermission: false }],
   ],
   experiments: {
     typedRoutes: true,
@@ -78,9 +79,13 @@ const config: ExpoConfig = {
   assetBundlePatterns: ["**/*"],
   ios: {
     icon: "./assets/GarageMo.icon",
-    supportsTablet: true,
+    supportsTablet: false,
     bundleIdentifier: env.APP_IOS_BUNDLE_ID ?? "com.example.garagemo",
+    // Only standard HTTPS and the Keychain: skips the export compliance question on each build
+    config: { usesNonExemptEncryption: false },
     infoPlist: {
+      NSLocalNetworkUsageDescription:
+        "GarageMo connects to your LubeLog server when it runs on your local network.",
       // Expo turns this off by default, but the statusBarStyle screen option needs it
       UIViewControllerBasedStatusBarAppearance: true,
     },
