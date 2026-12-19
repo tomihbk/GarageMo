@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TextInput} from 'react-native'
+import { View, Text, TextInput} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
@@ -8,7 +8,7 @@ import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, Upgra
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
 import TagInput from '~/components/TagInput'
-import DatePicker from 'react-native-date-picker'
+import DatePickerModal from '~/components/DatePickerModal'
 import { CalendarDays, GaugeCircle, CircleDollarSign, FuelIcon, Info, X, PenSquare } from 'lucide-react-native'
 import { tint } from 'polished'
 import { ConvertDateToAPIFormat } from '~/utils/DateHandler'
@@ -277,7 +277,7 @@ const NewRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)
@@ -354,7 +354,7 @@ const NewRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)

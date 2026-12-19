@@ -13,7 +13,7 @@ import { SanitizeDecimalInput } from '~/utils/NumberHandler'
 import { getApiErrorMessage } from '~/api/axios'
 import { CalendarDays, GaugeCircle, Info, PenSquare, CircleDollarSign, FuelIcon, X, Trash2 } from 'lucide-react-native'
 import { tint } from 'polished'
-import DatePicker from 'react-native-date-picker'
+import DatePickerModal from '~/components/DatePickerModal'
 import ModernSwitch from '~/components/ModernSwitch'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
@@ -310,7 +310,7 @@ const UpdateRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)
@@ -384,7 +384,7 @@ const UpdateRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)
