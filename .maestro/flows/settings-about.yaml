@@ -3,10 +3,20 @@ tags:
   - smoke
 ---
 - runFlow: ../subflows/ensure-onboarded.yaml
-- tapOn: Settings
+- tapOn: Settings(, tab.*)?
 - scrollUntilVisible:
     element: About
 - tapOn: About
 - assertVisible: Version .*
-- back
+# iOS has no system back
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Navigate up
 - assertVisible: Licenses

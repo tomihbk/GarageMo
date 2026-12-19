@@ -1,0 +1,107 @@
+# Builds a release app without telemetry keys and runs the Maestro flows on a simulator against a throwaway LubeLogger
+name: E2E iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  # On pull requests only when the tests themselves change, like E2E Android
+  pull_request:
+    paths:
+      - .maestro/**
+      - .github/workflows/e2e-ios.yml
+
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_CLI_NO_ANALYTICS: 1
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+
+jobs:
+  maestro:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Same Xcode as the Build iOS workflow
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app
+
+      - run: npm ci
+
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
+
+      # No .env or EAS values here: the app gets no Sentry DSN or PostHog key, and the example bundle id.
+      # Signing stays on (simulators need no certificate): without it the app can't use the keychain
+      - name: Build release app
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: true
+        run: |
+          xcodebuild build -quiet \
+            -workspace ios/GarageMo.xcworkspace \
+            -scheme GarageMo \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-ios \
+            ARCHS=arm64
+
+      # Docker doesn't run on GitHub's Apple silicon Macs, so the latest LubeLogger release is built from source
+      - name: Start and seed LubeLogger
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASPNETCORE_HTTP_PORTS: 8080
+        run: |
+          mkdir -p e2e-results
+          tag=$(gh api repos/hargata/lubelog/releases/latest --jq .tag_name)
+          git clone --depth 1 --branch "$tag" https://github.com/hargata/lubelog.git "$RUNNER_TEMP/lubelog"
+          dotnet publish "$RUNNER_TEMP/lubelog/CarCareTracker.csproj" -c Release -o "$RUNNER_TEMP/lubelog-server"
+          (cd "$RUNNER_TEMP/lubelog-server" && nohup dotnet CarCareTracker.dll > "$GITHUB_WORKSPACE/e2e-results/lubelogger.log" 2>&1 &)
+          node .maestro/server/seed.mjs
+
+      - name: Install Maestro
+        run: curl -fsSL "https://get.maestro.mobile.dev" | bash
+
+      - name: Start the simulator
+        run: |
+          udid=$(xcrun simctl create e2e "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b
+          # A new simulator covers the keyboard with a swipe typing introduction
+          xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl install "$udid" build-ios/Build/Products/Release-iphonesimulator/GarageMo.app
+
+      - name: Run Maestro flows
+        run: |
+          "$HOME/.maestro/bin/maestro" --device "$UDID" test \
+            -e APP_ID=com.example.garagemo \
+            -e SERVER_URL=http://localhost:8080 \
+            --format junit --output e2e-results/report.xml \
+            --test-output-dir e2e-results \
+            .maestro
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: maestro-results-ios
+          path: e2e-results
+          if-no-files-found: ignore

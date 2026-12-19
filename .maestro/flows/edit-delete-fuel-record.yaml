@@ -16,7 +16,10 @@ tags:
     id: record-cost-input
 - eraseText
 - inputText: "70"
-- hideKeyboard
+- runFlow:
+    file: ../subflows/hide-keyboard.yaml
+    env:
+      LABEL: Cost.*
 - scrollUntilVisible:
     element:
       id: record-save-button

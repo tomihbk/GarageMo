@@ -5,5 +5,5 @@ tags:
 - launchApp:
     clearState: true
 - runFlow: ../subflows/onboarding.yaml
-- tapOn: Garage
+- tapOn: Garage(, tab.*)?
 - assertVisible: .*Corolla.*
