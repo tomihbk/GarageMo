@@ -12,7 +12,7 @@ import GlobalStateStore from '~/stores/globalStateStore'
 import ServerSettingsStore from '~/stores/serverSettingsStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import { Trash2, Fuel, Droplet, Zap, ImageOff } from 'lucide-react-native'
@@ -119,6 +119,7 @@ const VehicleFormScreen = () => {
 const VehicleFormContent = ({ vehicle }: { vehicle?: VehicleInfo }) => {
     const isEditing = !!vehicle
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { colorScheme } = useThemeStore()
     const { favoriteCarId, setFavoriteCar } = GlobalStateStore((state) => state)
     const { mutateAsync: addVehicle } = useAddVehicle()
@@ -199,7 +200,7 @@ const VehicleFormContent = ({ vehicle }: { vehicle?: VehicleInfo }) => {
     }
 
     return (
-        <SafeAreaView style={[tw`flex flex-col p-4 pb-0 mt-2 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
+        <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex flex-col p-4 pb-0 mt-2 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
             <Stack.Screen options={{
                 headerShadowVisible: false,
                 headerShown: true,
@@ -212,7 +213,7 @@ const VehicleFormContent = ({ vehicle }: { vehicle?: VehicleInfo }) => {
             <KeyboardAwareScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={tw`pt-9 pb-6`}>
+                contentContainerStyle={[tw`pt-9`, { paddingBottom: insets.bottom + 24 }]}>
                 <View>
                     <Section title="Vehicle">
                         <TextField control={control} errors={errors} name="Make" label="Brand" placeholder="Toyota" isRequired />

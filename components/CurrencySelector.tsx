@@ -2,7 +2,7 @@ import { FlashList } from "@shopify/flash-list"
 import { Check, X } from "lucide-react-native"
 import React, { useState } from "react"
 import { View, Text, Modal, Pressable } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTheme } from "~/hooks/useTheme"
 import GlobalStateStore from "~/stores/globalStateStore"
 import tw from "~/tw.config"
@@ -19,6 +19,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
     onCurrencyChange,
 }) => {
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { preferredCurrencySymbol, setPreferredCurrencySymbol } = GlobalStateStore((state) => state)
     const analytics = useAnalytics()
 
@@ -83,7 +84,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
     )
 
     return (
-        <SafeAreaView>
+        <View>
             <Pressable
                 style={[tw`flex-row items-center justify-between border rounded-lg p-4`, { backgroundColor: theme.colors.surface.card, borderColor: theme.colors.border.default }]}
                 onPress={() => setModalVisible(true)}>
@@ -101,7 +102,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
                 animationType="slide"
                 presentationStyle="pageSheet"
                 onRequestClose={() => setModalVisible(false)}>
-                <SafeAreaView style={[tw`flex-1`, { backgroundColor: theme.colors.background.default }]}>
+                <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex-1`, { backgroundColor: theme.colors.background.default }]}>
                     <View style={[tw`flex-row items-center justify-between px-4 py-4`]}>
                         <Text style={[tw`text-lg font-HKGrotesk-SemiBold`, { color: theme.colors.text.primary }]}>Select Currency</Text>
                         <Pressable
@@ -116,10 +117,11 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
                         renderItem={renderCurrencyItem}
                         keyExtractor={(item) => item.code}
                         keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={{ paddingBottom: insets.bottom }}
                     />
                 </SafeAreaView>
             </Modal>
-        </SafeAreaView>
+        </View>
     )
 }
 

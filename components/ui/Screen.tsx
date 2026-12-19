@@ -6,7 +6,7 @@ import {
     View,
     ViewStyle,
 } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { Edge, SafeAreaView } from "react-native-safe-area-context"
 import { useTheme } from "~/hooks/useTheme"
 import tw from "~/tw.config"
 
@@ -15,6 +15,7 @@ type ScreenProps = {
     scrollable?: boolean
     keyboardAware?: boolean
     contentStyle?: ViewStyle
+    edges?: Edge[]
 }
 
 const Screen = ({
@@ -22,6 +23,7 @@ const Screen = ({
     scrollable = false,
     keyboardAware = false,
     contentStyle,
+    edges,
 }: ScreenProps) => {
     const theme = useTheme()
 
@@ -40,6 +42,7 @@ const Screen = ({
 
     return (
         <SafeAreaView
+            edges={edges}
             style={[tw`flex-1`, { backgroundColor: theme.colors.background.default }]}>
             {keyboardAware ? (
                 <KeyboardAvoidingView

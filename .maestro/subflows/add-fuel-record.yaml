@@ -24,7 +24,10 @@ appId: ${APP_ID}
 - tapOn:
     id: record-fuel-input
 - inputText: ${FUEL}
-- hideKeyboard
+- runFlow:
+    file: hide-keyboard.yaml
+    env:
+      LABEL: Amount of Fuel.*
 - scrollUntilVisible:
     element:
       id: record-save-button

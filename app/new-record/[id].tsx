@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TextInput} from 'react-native'
+import { View, Text, TextInput} from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
@@ -8,7 +8,7 @@ import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, Upgra
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
 import TagInput from '~/components/TagInput'
-import DatePicker from 'react-native-date-picker'
+import DatePickerModal from '~/components/DatePickerModal'
 import { CalendarDays, GaugeCircle, CircleDollarSign, FuelIcon, Info, X, PenSquare } from 'lucide-react-native'
 import { tint } from 'polished'
 import { ConvertDateToAPIFormat } from '~/utils/DateHandler'
@@ -19,7 +19,7 @@ import GlobalStateStore from '~/stores/globalStateStore'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
 import { useMandatoryFields } from '~/hooks/useMandatoryFields'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import OdometerHint from '~/components/OdometerHint'
@@ -49,6 +49,7 @@ const NewRecord = () => {
     const isSaving = useRef(false) // blocks a fast double tap before the button re-renders as disabled
     let convertedDate: string
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
@@ -189,8 +190,15 @@ const NewRecord = () => {
         setCurrentActionType(actionTypeMap[actionType] || OdometerFunctionStore)
     }, [actionType])
 
+    const dateText = watch("Date").toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    })
+
     return (
-        <SafeAreaView style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
+        <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
             <Stack.Screen options={{
                 headerShadowVisible: false,
                 headerShown: true,
@@ -203,7 +211,7 @@ const NewRecord = () => {
             <KeyboardAwareScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={tw`px-4 pt-9 pb-6`}>
+                contentContainerStyle={[tw`px-4 pt-9`, { paddingBottom: insets.bottom + 24 }]}>
                     <View>
                         {currentActionType?.visibleFields.description && currentActionType?.key === ReminderFunctionStore.key &&
                             <>
@@ -261,7 +269,7 @@ const NewRecord = () => {
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.DueDate ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
@@ -276,7 +284,7 @@ const NewRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)
@@ -337,23 +345,19 @@ const NewRecord = () => {
                                 <Controller control={control} name="Date" rules={{ required: mandatoryFields.date }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
-                                            <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                            {/* iOS hides the text field inside a pressable from VoiceOver, so the date is repeated here */}
+                                            <AnimatedPressable testID="record-date-input" accessibilityValue={{ text: dateText }} onPress={() => setOpenDatePickerModal(true)}>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
-                                                        value={value.toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, {
-                                                            weekday: 'long',
-                                                            year: 'numeric',
-                                                            month: '2-digit',
-                                                            day: '2-digit'
-                                                        })} />
+                                                        value={dateText} />
                                                     <View style={tw`absolute right-4 top-3`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)

@@ -79,6 +79,10 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: env.APP_IOS_BUNDLE_ID ?? "com.example.garagemo",
+    infoPlist: {
+      // Expo turns this off by default, but the statusBarStyle screen option needs it
+      UIViewControllerBasedStatusBarAppearance: true,
+    },
   },
   android: {
     edgeToEdgeEnabled: true,

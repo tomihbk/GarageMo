@@ -3,6 +3,7 @@ import { Href, router } from "expo-router"
 import { ActivityIndicator, Text, View } from "react-native"
 import { CirclePlay } from "lucide-react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import Screen from "~/components/ui/Screen"
 import ServerSettings from "~/components/ServerSettings"
@@ -18,6 +19,7 @@ import { enterDemo } from "~/utils/demo"
 
 export default function ServerScreen() {
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { completeStep } = useOnboardingStore()
     const optInCrashReports = GlobalStateStore((state) => state.optInCrashReports)
     const analytics = useAnalytics()
@@ -75,7 +77,7 @@ export default function ServerScreen() {
     )
 
     return (
-        <Screen>
+        <Screen edges={["top", "left", "right"]}>
             <View style={tw`flex-1`}>
                 <View style={tw`flex-row items-center justify-between`}>
                     <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: theme.colors.text.secondary }]}>
@@ -92,7 +94,7 @@ export default function ServerScreen() {
                 </View>
 
                 {/* Only the step bar stays fixed: the title scrolls with the form, and fields scroll above the keyboard */}
-                <KeyboardAwareScrollView style={tw`flex-1`} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
+                <KeyboardAwareScrollView style={tw`flex-1`} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24} contentContainerStyle={{ paddingBottom: insets.bottom }}>
                     <View style={tw`mt-6`}>
                         <Text style={[tw`text-3xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
                             Connect your server

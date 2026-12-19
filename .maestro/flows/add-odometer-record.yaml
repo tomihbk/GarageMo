@@ -19,7 +19,10 @@ tags:
 - tapOn:
     id: record-odometer-input
 - inputText: "13000"
-- hideKeyboard
+- runFlow:
+    file: ../subflows/hide-keyboard.yaml
+    env:
+      LABEL: Odometer.*
 - scrollUntilVisible:
     element:
       id: record-save-button

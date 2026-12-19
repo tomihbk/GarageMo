@@ -141,6 +141,13 @@ const licenses = [
         url: "https://github.com/henninghall/react-native-date-picker"
     },
     {
+        name: "React Native DateTimePicker",
+        version: "8.4.4",
+        license: "MIT",
+        author: "React Native Community",
+        url: "https://github.com/react-native-datetimepicker/datetimepicker"
+    },
+    {
         name: "twrnc",
         version: "^4.5.1",
         license: "MIT",

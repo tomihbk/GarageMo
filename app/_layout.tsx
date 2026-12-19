@@ -9,6 +9,7 @@ import { APP } from "~/constants/app"
 import ErrorFallback from "~/components/ErrorFallback"
 import { PostHogProvider } from "posthog-react-native"
 import TelemetryManager from "~/components/TelemetryManager"
+import HeaderBackButton from "~/components/ui/HeaderBackButton"
 import GlobalStateStore from "~/stores/globalStateStore"
 import { haptics } from "~/utils/Haptics"
 import { recordKeys, VEHICLE_KEY } from "~/hooks/api/queryKeys"
@@ -26,6 +27,10 @@ export const queryClient = new QueryClient({
     onError: haptics.error,
   }),
 })
+
+// On iOS 26 the native back button dies after its first use when the previous screen has no native header.
+// Fixed in react-native-screens 4.17, Expo SDK 54 ships 4.16: https://github.com/software-mansion/react-native-screens/issues/3294
+const IOS_BACK_BUTTON = Platform.OS === "ios" ? { headerLeft: () => <HeaderBackButton /> } : {}
 
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN
 
@@ -92,19 +97,25 @@ export default Sentry.wrap(function RootLayout() {
                 name="new-record/[id]"
                 options={{
                   animation: "fade",
+                  ...IOS_BACK_BUTTON,
                 }} />
 
               <Stack.Screen
                 name="update-record/[id]"
                 options={{
                   animation: "slide_from_bottom",
+                  ...IOS_BACK_BUTTON,
                 }} />
 
               <Stack.Screen
                 name="vehicle-form"
                 options={{
                   animation: "slide_from_bottom",
+                  ...IOS_BACK_BUTTON,
                 }} />
+
+              {["theme", "preferences", "about", "licenses"].map((page) =>
+                <Stack.Screen key={page} name={`settings/${page}`} options={{ animation: "slide_from_right" }} />)}
 
             </Stack>
           </QueryClientProvider>
