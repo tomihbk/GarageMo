@@ -295,7 +295,7 @@ const UpdateRecord = () => {
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.DueDate ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
@@ -369,7 +369,7 @@ const UpdateRecord = () => {
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
