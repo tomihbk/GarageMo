@@ -368,7 +368,7 @@ const UpdateRecord = () => {
                                 <Controller control={control} name="Date" rules={{ required: mandatoryFields.date }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
-                                            <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
+                                            <AnimatedPressable testID="record-date-input" onPress={() => setOpenDatePickerModal(true)}>
                                                 <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
