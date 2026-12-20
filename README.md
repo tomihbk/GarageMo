@@ -2,15 +2,17 @@
 
 <img src="docs/images/feature-graphic.png" alt="GarageMo: your garage, in your pocket" width="100%" />
 
-# GarageMo
+# GarageMo for LubeLogger
 
 **Your LubeLogger garage, in your pocket.**
 
-A native Android app for your self-hosted [LubeLogger](https://lubelogger.com) server.<br/>
+A native app for iPhone and Android, for your self-hosted [LubeLogger](https://lubelogger.com) server.<br/>
 Log fill-ups at the pump and services in the garage. Your data stays on your server.
 
-<a href="#install"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72"/></a>
+<a href="https://apps.apple.com/app/id6849686043"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" align="middle"/></a>
+<a href="https://play.google.com/store/apps/details?id=com.berinfo.garagemo"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" align="middle"/></a>
 
+[![App Store](https://img.shields.io/badge/App_Store-available-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/id6849686043)
 [![Google Play](https://img.shields.io/badge/Google_Play-closed_testing-34A853?logo=googleplay&logoColor=white)](#install)
 [![License: GPL-3.0](https://img.shields.io/github/license/tomihbk/GarageMo)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/commits/main)
@@ -34,7 +36,7 @@ Log fill-ups at the pump and services in the garage. Your data stays on your ser
 
 I run LubeLogger at home and love it, but I kept forgetting to log things once I was back at my computer. I wanted to add a fill-up right at the pump, or a service while I'm still standing in the garage. So I built a native app for it.
 
-GarageMo talks straight to **your own LubeLogger server**. There's no account to create, no cloud and no backend in between. It's a companion to LubeLogger, not a replacement: you still need a running server.
+GarageMo talks straight to **your own LubeLogger server**. There's no account to create, no cloud and no backend in between. It's an independent app that works with LubeLogger, not a replacement: you still need a running server.
 
 ## Features
 
@@ -48,7 +50,7 @@ GarageMo talks straight to **your own LubeLogger server**. There's no account to
 - **Your units:** km or miles, litres or gallons, US or UK MPG, your currency
 - **Light and dark themes**
 - **Demo mode** so you can look around before you connect your own server
-- **Over-the-air fixes:** small fixes arrive without a Play Store update
+- **Over-the-air fixes:** small fixes arrive without a store update
 
 ## Not yet supported
 
@@ -58,24 +60,29 @@ Better you know up front:
 - **Attachments:** you can't view or add files on records
 - **Extra fields:** custom fields on records aren't shown or edited (they're kept on vehicles when you edit one)
 - **Electric vehicles:** charging logs don't have the starting and ending state of charge fields yet
-- **API keys:** only Basic Auth for now, so SSO/OIDC-only accounts can't sign in yet
 - **Setting vehicle pictures** (the API doesn't allow it). Add them in the web UI.
 - **Web-only features** like inspections, collaborators, vehicle maps, kiosk mode and the reminder calendar stay in the web UI
-- **iOS** isn't available yet
+- **iPad:** there's no iPad layout, GarageMo is made for iPhone
 
 ## Compatibility
 
 | | |
 | --- | --- |
 | LubeLogger | v1.5.3 to v1.7.5 (tested on 1.7.5) |
-| Sign-in | Basic Auth (your LubeLogger username and password) |
-| Connection | HTTPS recommended; plain HTTP works for servers on your local network |
+| Sign-in | Username and password (Basic Auth), or an API key (LubeLogger 1.5.8 or newer) |
+| Connection | HTTPS recommended; plain HTTP works for servers on your local network (on iPhone, use the IP address) |
 | Android | Android 7.0 or newer |
-| iOS | Planned |
+| iPhone | iOS 15.1 or newer |
 
 Want to use it away from home? Put your server behind HTTPS (a reverse proxy, Tailscale, Cloudflare Tunnel and so on). Please don't expose a plain HTTP server to the internet.
 
 ## Install
+
+### iPhone
+
+Download GarageMo from the [App Store](https://apps.apple.com/app/id6849686043).
+
+### Android
 
 GarageMo is in a **closed test on Google Play** right now. To join:
 
@@ -85,12 +92,10 @@ GarageMo is in a **closed test on Google Play** right now. To join:
 
 Use the **same Google account** for all three steps. Once the public release is out, step 3 is all you'll need.
 
-iOS is planned. Follow [#77](https://github.com/tomihbk/GarageMo/issues/77) for progress.
-
 ## Privacy and diagnostics
 
-- GarageMo only talks to **the server you enter**. Your server address, username and password are stored on your phone, in encrypted storage.
-- The Play Store build sends **diagnostics**: anonymous crash reports ([Sentry](https://sentry.io)) and usage events ([PostHog](https://posthog.com)) to help me fix bugs. They use a random ID, never your LubeLogger account, and never include server addresses, credentials, plates, VINs or record contents.
+- GarageMo only talks to **the server you enter**. Your server address and login (password or API key) are stored on your phone, in encrypted storage.
+- The store builds send **diagnostics**: anonymous crash reports ([Sentry](https://sentry.io)) and usage events ([PostHog](https://posthog.com)) to help me fix bugs. They use a random ID, never your LubeLogger account, and never include server addresses, credentials, plates, VINs or record contents.
 - Diagnostics are **on by default**. You can turn them off during setup or any time in **Settings**.
 - Builds you make yourself send **nothing**: diagnostics only exist when you add your own keys.
 
@@ -105,10 +110,10 @@ git clone https://github.com/tomihbk/GarageMo.git
 cd GarageMo
 npm install
 cp .env.example .env.local      # every variable is optional
-npx expo run:android            # builds and installs a development client
+npx expo run:android            # or run:ios on a Mac; installs a development client
 ```
 
-The app uses native modules, so **Expo Go won't work**: you need a development build (`npx expo run:android`, or `eas build --profile development`).
+The app uses native modules, so **Expo Go won't work**: you need a development build (`npx expo run:android`, `npx expo run:ios`, or `eas build --profile development`).
 
 With an empty `.env.local` you get a clean build: package `com.example.garagemo`, no crash reporting, no analytics, no OTA updates and no demo mode. Fill in only what you need; [`.env.example`](.env.example) explains every variable. EAS builds, OTA updates and publishing your own version are covered in [docs/BUILDING.md](docs/BUILDING.md).
 
@@ -137,9 +142,9 @@ With an empty `.env.local` you get a clean build: package `com.example.garagemo`
 - [ ] Public release on Google Play
 - [ ] Planner, Supplies, Equipment and Notes
 - [ ] Attachments and extra fields
-- [ ] API key sign-in
+- [x] API key sign-in
 - [ ] Unit and end-to-end tests
-- [ ] iOS ([#77](https://github.com/tomihbk/GarageMo/issues/77))
+- [x] iPhone app on the App Store
 
 Have an idea? [Open a feature request](https://github.com/tomihbk/GarageMo/issues/new/choose).
 
@@ -155,19 +160,19 @@ Yes. GarageMo is a client for LubeLogger. Demo mode lets you try it on a shared 
 No. Records go between your phone and your server only. The optional diagnostics above never contain your records.
 
 **Can I use it without HTTPS?**
-Yes, on your local network. Over the internet, please use HTTPS: Basic Auth sends your password with every request.
+Yes, on your local network. Over the internet, please use HTTPS: your login is sent with every request.
 
 **My server uses SSO/OIDC. Can I sign in?**
-Not yet. API key sign-in is on the roadmap.
+Yes, with an API key. Create one in LubeLogger (1.5.8 or newer) and choose **API key** when you connect your server.
 
-**When is iOS coming?**
-It's planned after the Android release. Watch [#77](https://github.com/tomihbk/GarageMo/issues/77).
+**Is there an iPhone version?**
+Yes, on the [App Store](https://apps.apple.com/app/id6849686043).
 
 ## Contributing
 
 Bug reports, ideas and pull requests are all welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-When you report a bug, include the app version, your Android version and your LubeLogger version. **Never post credentials, server URLs, plates, VINs or other personal data** in an issue.
+When you report a bug, include the app version, your phone and its Android or iOS version, and your LubeLogger version. **Never post credentials, server URLs, plates, VINs or other personal data** in an issue.
 
 If GarageMo is useful to you, a star on GitHub helps ⭐
 
