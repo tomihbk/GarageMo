@@ -4,6 +4,8 @@ import { Platform } from "react-native"
 // Name, version and package id come from app.config.ts, so a rename or a release bump only happens there
 const PACKAGE_ID =
   Constants.expoConfig?.android?.package ?? "com.example.garagemo"
+// Numeric Apple ID from App Store Connect (App Information). The iOS rate button stays hidden while this is empty
+const APP_STORE_ID: string = "6849686043"
 const WEBSITE = "https://berinfo.ch/garagemo"
 
 export const APP = {
@@ -12,6 +14,8 @@ export const APP = {
   PACKAGE_ID,
   SUPPORT_EMAIL: "info@berinfo.ch",
   PLAY_STORE: `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`,
+  // Opens the App Store straight on the review form
+  APP_STORE_REVIEW: APP_STORE_ID && `https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`,
   GITHUB: "https://github.com/tomihbk/GarageMo",
   WEBSITE,
   // The Settings privacy row stays hidden while this is empty

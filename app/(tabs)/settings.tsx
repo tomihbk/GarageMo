@@ -30,6 +30,8 @@ const SHOW_LANGUAGE_PICKER = false
 // The app's own repository is still private: set to true once it is open source
 const SHOW_GITHUB_REPO = true
 
+const RATE_URL = Platform.OS === "ios" ? APP.APP_STORE_REVIEW : APP.PLAY_STORE
+
 const Settings = () => {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -231,14 +233,14 @@ const Settings = () => {
           </AnimatedPressable>
         )}
 
-        {/* Android only until the app is on the App Store (no App Store ID yet). The https link opens the Play Store app, or the browser without it */}
-        {Platform.OS === 'android' && <AnimatedSection delay={240}>
+        {/* The https link opens the store app, or the browser without it */}
+        {!!RATE_URL && <AnimatedSection delay={240}>
           <AnimatedPressable style={[tw`mt-6 p-2 rounded-full border`, { backgroundColor: theme.colors.background.default, color: theme.colors.text.primary, borderColor: theme.colors.brand.primary + "60" }]} onPress={() => {
             analytics.linkOpened("rate_app")
-            Linking.openURL(APP.PLAY_STORE)
+            Linking.openURL(RATE_URL)
           }}>
             <View style={tw`flex flex-row items-center justify-center`}>
-              <Text style={[tw`text-lg font-HKGrotesk-Medium text-center`, { color: theme.colors.text.primary }]}>Rate App on PlayStore</Text>
+              <Text style={[tw`text-lg font-HKGrotesk-Medium text-center`, { color: theme.colors.text.primary }]}>{Platform.OS === "ios" ? "Rate App on App Store" : "Rate App on PlayStore"}</Text>
               <ArrowRight size={20} color={theme.colors.text.primary} />
             </View>
           </AnimatedPressable>
