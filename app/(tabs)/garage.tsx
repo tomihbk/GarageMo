@@ -14,7 +14,7 @@ import AnimatedPressable from "~/components/Animations/AnimatedPressable"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
-import { TAB_BAR } from "~/constants/app"
+import { getTabBarBottom } from "~/constants/app"
 
 
 export default function garage() {
@@ -72,7 +72,7 @@ export default function garage() {
 
           // TODO: Rework the lost connection logic 
         }
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: getTabBarBottom(insets.bottom) + tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
           <View style={tw`flex flex-row flex-wrap`}>
             {!isError && vehicleList?.map((vehicle: VehicleInfo, index: number) => (
               <AnimatedSection

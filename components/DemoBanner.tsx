@@ -9,7 +9,7 @@ import tw from "~/tw.config"
 import { useAnalytics } from "~/utils/Analytics"
 import { exitDemo } from "~/utils/demo"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { TAB_BAR } from "~/constants/app"
+import { TAB_BAR, getTabBarBottom } from "~/constants/app"
 
 // Extra bottom padding for tab screens so their last content isn't hidden behind the banner
 export const DEMO_BANNER_INSET = 52
@@ -46,7 +46,7 @@ export default function DemoBanner() {
             style={[
                 tw`absolute left-8 right-8 rounded-full px-4 py-2.5 flex-row items-center`,
                 // Just above the floating tab bar
-                { bottom: insets.bottom + TAB_BAR.LIFT + TAB_BAR.HEIGHT + 8, backgroundColor: theme.colors.brand.primary },
+                { bottom: getTabBarBottom(insets.bottom) + TAB_BAR.HEIGHT + 8, backgroundColor: theme.colors.brand.primary },
             ]}>
             <FlaskConical size={16} color="white" />
 

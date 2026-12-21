@@ -11,10 +11,10 @@ import GlobalStateStore from '~/stores/globalStateStore'
 import { useGetVehicle, useGetAllVehicles } from "~/hooks/api"
 import ServerSettingsStore from "~/stores/serverSettingsStore"
 import { DEMO_BANNER_INSET } from "~/components/DemoBanner"
-import { TAB_BAR } from "~/constants/app"
+import { getTabBarBottom } from "~/constants/app"
 import NextReminderCard from "~/components/Cards/NextReminderCard"
 import GreetingHeader from "~/components/GreetingHeader"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 import AnimatedSection from "~/components/Animations/AnimatedSection"
 import AnimatedPressable from "~/components/Animations/AnimatedPressable"
@@ -32,6 +32,8 @@ export default function Home() {
   const { getSettings, isDemo } = ServerSettingsStore()
   const savedSettings = getSettings()
   const tabBarHeight = useBottomTabBarHeight()
+  // The screen skips the bottom safe area, which the floating tab bar sits above
+  const insets = useSafeAreaInsets()
   const theme = useTheme()
 
   // A deleted vehicle makes the server answer 500, like a crash: the vehicle list tells if it is really gone
@@ -44,8 +46,8 @@ export default function Home() {
   const vehicleWithStats = vehicleData?.[0] ?? {}
 
   return (
-    <SafeAreaView>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarHeight + TAB_BAR.LIFT + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={tw`flex-1`}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: getTabBarBottom(insets.bottom) + tabBarHeight + 30 + (isDemo ? DEMO_BANNER_INSET : 0) }}>
         {/* <Redirect href="/(tabs)/garage" /> */}
         <Stack.Screen options={{ title: 'Home', headerShown: false }} />
         <View style={tw`p-5 py-0`}>

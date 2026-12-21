@@ -3,7 +3,8 @@ appId: ${APP_ID}
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: Home|Get started
+    # iOS reads tabs as "Home, tab, 1 of 3"
+    visible: Home(, tab.*)?|Get started
     timeout: 20000
 - runFlow:
     when:
@@ -11,4 +12,4 @@ appId: ${APP_ID}
         id: onboarding-get-started
     file: onboarding.yaml
 # The app can reopen on another tab
-- tapOn: Home
+- tapOn: Home(, tab.*)?

@@ -13,12 +13,12 @@ import { SanitizeDecimalInput } from '~/utils/NumberHandler'
 import { getApiErrorMessage } from '~/api/axios'
 import { CalendarDays, GaugeCircle, Info, PenSquare, CircleDollarSign, FuelIcon, X, Trash2 } from 'lucide-react-native'
 import { tint } from 'polished'
-import DatePicker from 'react-native-date-picker'
+import DatePickerModal from '~/components/DatePickerModal'
 import ModernSwitch from '~/components/ModernSwitch'
 import useThemeStore from '~/stores/themeStore'
 import { useTheme } from '~/hooks/useTheme'
 import { useMandatoryFields } from '~/hooks/useMandatoryFields'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
@@ -56,6 +56,7 @@ const UpdateRecord = () => {
     const isSaving = useRef(false) // blocks a fast double tap before the button re-renders as disabled
     let convertedDate: string
     const theme = useTheme()
+    const insets = useSafeAreaInsets()
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
@@ -221,7 +222,7 @@ const UpdateRecord = () => {
     }, [actionType])
 
     return (
-        <SafeAreaView style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
+        <SafeAreaView edges={["top", "left", "right"]} style={[tw`flex flex-col p-4 pb-0 w-full h-full`, { backgroundColor: theme.colors.background.default }]}>
             <Stack.Screen options={{
                 headerShadowVisible: false,
                 headerShown: true,
@@ -236,7 +237,7 @@ const UpdateRecord = () => {
                     bottomOffset={20}
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={tw`px-4 pt-9 pb-6`}>
+                    contentContainerStyle={[tw`px-4 pt-9`, { paddingBottom: insets.bottom + 24 }]}>
                     <View>
                         {currentActionType?.visibleFields.description && currentActionType?.key === ReminderFunctionStore.key &&
                             <>
@@ -294,7 +295,7 @@ const UpdateRecord = () => {
                                     render={({ field: { onChange, value } }) => (
                                         <>
                                             <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.DueDate ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
@@ -309,7 +310,7 @@ const UpdateRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)
@@ -367,8 +368,8 @@ const UpdateRecord = () => {
                                 <Controller control={control} name="Date" rules={{ required: mandatoryFields.date }}
                                     render={({ field: { onChange, value } }) => (
                                         <>
-                                            <AnimatedPressable onPress={() => setOpenDatePickerModal(true)}>
-                                                <View>
+                                            <AnimatedPressable testID="record-date-input" onPress={() => setOpenDatePickerModal(true)}>
+                                                <View pointerEvents="none">
                                                     <TextInput
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
@@ -383,7 +384,7 @@ const UpdateRecord = () => {
                                                     </View>
                                                 </View>
                                              </AnimatedPressable>
-                                            <DatePicker modal locale={Intl.DateTimeFormat().resolvedOptions().locale} mode='date' open={openDatePickerModal} date={value} theme={colorScheme}
+                                            <DatePickerModal open={openDatePickerModal} date={value}
                                                 onConfirm={(date) => {
                                                     setOpenDatePickerModal(false)
                                                     onChange(date)

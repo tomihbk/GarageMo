@@ -3,9 +3,9 @@ tags:
   - smoke
 ---
 - runFlow: ../subflows/ensure-onboarded.yaml
-- tapOn: Garage
+- tapOn: Garage(, tab.*)?
 - tapOn: .*Corolla.*
 - assertVisible: Toyota Corolla
 - assertVisible: Fuel
 - tapOn: Navigate up
-- assertVisible: Garage
+- assertVisible: Garage(, tab.*)?

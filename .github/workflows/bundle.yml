@@ -14,9 +14,14 @@ permissions:
   contents: read
 
 jobs:
-  android:
+  bundle:
+    name: ${{ matrix.platform }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,4 +29,4 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx expo export --platform android --output-dir dist
+      - run: npx expo export --platform ${{ matrix.platform }} --output-dir dist

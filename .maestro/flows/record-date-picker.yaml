@@ -1,0 +1,82 @@
+appId: ${APP_ID}
+tags:
+  - records
+---
+- runFlow: ../subflows/ensure-onboarded.yaml
+- scrollUntilVisible:
+    element:
+      id: action-odometer
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: action-odometer
+- extendedWaitUntil:
+    visible: Toyota Corolla
+    timeout: 20000
+- tapOn:
+    id: new-record-button
+- copyTextFrom:
+    text: \w+, \d{2}/\d{2}/\d{4}
+- evalScript: ${output.initialDate = maestro.copiedText}
+
+# The middle of the field, not its calendar icon: on iOS only the icon used to open the picker
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: record-date-input
+      - assertVisible: Select date
+      # The wheels are missing from the UI tree, only their container is there: this holds the next day, under the selected one.
+      # A long press turns the wheel a few days; it ignores Maestro's normal tap as too slow
+      - longPressOn:
+          id: pickerWrapper
+          point: 56%,85%
+      - waitForAnimationToEnd
+      - tapOn: Cancel
+      - assertNotVisible: Select date
+      - assertVisible: ${output.initialDate}
+
+      - tapOn:
+          id: record-date-input
+      - longPressOn:
+          id: pickerWrapper
+          point: 56%,85%
+      # The picker takes over the new day 500 ms after the wheel stops
+      - evalScript: ${const end = Date.now() + 1500; while (Date.now() < end) {}}
+      - tapOn: Confirm
+      - assertNotVisible: Select date
+      - assertVisible: \w+, \d{2}/\d{2}/\d{4}
+      - assertNotVisible: ${output.initialDate}
+
+# Android has wheels, iOS a calendar
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: record-date-input
+      - tapOn: Next Month
+      # Days are read as "Friday, January 15"
+      - tapOn: .* 15
+      - tapOn:
+          id: date-picker-cancel
+      - assertNotVisible:
+          id: date-picker-cancel
+      - assertVisible: ${output.initialDate}
+
+      - tapOn:
+          id: record-date-input
+      - tapOn: Next Month
+      - tapOn: .* 15
+      - tapOn:
+          id: date-picker-done
+      - assertNotVisible:
+          id: date-picker-done
+      - assertVisible: \w+, \d{2}/15/\d{4}
+      - assertNotVisible: ${output.initialDate}
+
+# The form is left unsaved, so the other flows don't see an extra record
+- tapOn: Navigate up|Back
+- assertVisible:
+    id: new-record-button
