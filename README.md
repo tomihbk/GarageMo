@@ -9,10 +9,10 @@
 A native app for iPhone and Android, for your self-hosted [LubeLogger](https://lubelogger.com) server.<br/>
 Log fill-ups at the pump and services in the garage. Your data stays on your server.
 
-<a href="https://apps.apple.com/app/id6849686043"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" align="middle"/></a>
+<a href="https://apps.apple.com/app/garagemo/id6849686043"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" align="middle"/></a>
 <a href="https://play.google.com/store/apps/details?id=com.berinfo.garagemo"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" align="middle"/></a>
 
-[![App Store](https://img.shields.io/badge/App_Store-available-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/id6849686043)
+[![App Store](https://img.shields.io/badge/App_Store-available-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/garagemo/id6849686043)
 [![Google Play](https://img.shields.io/badge/Google_Play-closed_testing-34A853?logo=googleplay&logoColor=white)](#install)
 [![License: GPL-3.0](https://img.shields.io/github/license/tomihbk/GarageMo)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/commits/main)
@@ -80,7 +80,7 @@ Want to use it away from home? Put your server behind HTTPS (a reverse proxy, Ta
 
 ### iPhone
 
-Download GarageMo from the [App Store](https://apps.apple.com/app/id6849686043).
+Download GarageMo from the [App Store](https://apps.apple.com/app/garagemo/id6849686043).
 
 ### Android
 
@@ -166,7 +166,7 @@ Yes, on your local network. Over the internet, please use HTTPS: your login is s
 Yes, with an API key. Create one in LubeLogger (1.5.8 or newer) and choose **API key** when you connect your server.
 
 **Is there an iPhone version?**
-Yes, on the [App Store](https://apps.apple.com/app/id6849686043).
+Yes, on the [App Store](https://apps.apple.com/app/garagemo/id6849686043).
 
 ## Contributing
 
