@@ -46,6 +46,13 @@ export const SanitizeDecimalInput = (text: string): string => {
   return numericValue.slice(0, firstDot + 1) + numericValue.slice(firstDot + 1).replace(/\./g, "")
 }
 
+// Total of a fill-up from its price per unit, rounded like LubeLogger's web form. Empty until both values are valid
+export const FuelTotalCost = (pricePerUnit: string, volume: string): string => {
+  if (!pricePerUnit.trim() || !volume.trim()) return ""
+  const total = Number(pricePerUnit) * Number(volume)
+  return isNaN(total) ? "" : total.toFixed(2)
+}
+
 // Form values are strings, but the server must receive numbers: it parses strings with its own locale ("35.5" becomes 355 on a de-DE server)
 const DECIMAL_FIELDS = ["cost", "fuelConsumed"]
 const INTEGER_FIELDS = ["odometer", "initialOdometer", "dueOdometer"]

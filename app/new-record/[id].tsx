@@ -13,7 +13,7 @@ import { CalendarDays, GaugeCircle, CircleDollarSign, FuelIcon, Info, X, PenSqua
 import { tint } from 'polished'
 import { ConvertDateToAPIFormat } from '~/utils/DateHandler'
 import ModernSwitch from '~/components/ModernSwitch'
-import NumberHandler, { SanitizeDecimalInput } from '~/utils/NumberHandler'
+import NumberHandler, { FormatCurrency, FuelTotalCost, SanitizeDecimalInput } from '~/utils/NumberHandler'
 import { getApiErrorMessage } from '~/api/axios'
 import GlobalStateStore from '~/stores/globalStateStore'
 import useThemeStore from '~/stores/themeStore'
@@ -41,7 +41,7 @@ const NewRecord = () => {
     const [openDatePickerModal, setOpenDatePickerModal] = useState(false)
     const [showTooltip, setShowTooltip] = useState(false)
     const [initialOdometerEditable, setInitialOdometerEditable] = useState(false)
-    const { preferredDistanceMeasurement } = GlobalStateStore((state) => state)
+    const { preferredDistanceMeasurement, preferredLiquidMeasurement, preferredCurrencySymbol, isFuelCostPerUnit, setFuelCostPerUnit } = GlobalStateStore((state) => state)
     const { data: lastOdometerReading } = useLastOdometerRecord(CarId)
     const [showMetricFieldDueDate, setShowMetricFieldDueDate] = useState(true)
     const [showMetricFieldDueOdometer, setShowMetricFieldDueOdometer] = useState(false)
@@ -130,9 +130,10 @@ const NewRecord = () => {
                     })
                     break
                 case FuelFunctionStore.key:
+                    // The API only stores the total cost, so a price per unit is converted here
                     await addFuelRecord({
                         vehicleId: CarId,
-                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
+                        fuelRecord: [{ cost: isFuelCostPerUnit ? FuelTotalCost(formData.Cost, formData.ConsumedFuel) : formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
                     })
                     break
                 case TaxFunctionStore.key:
@@ -189,6 +190,9 @@ const NewRecord = () => {
         }
         setCurrentActionType(actionTypeMap[actionType] || OdometerFunctionStore)
     }, [actionType])
+
+    const isFuel = actionType === FuelFunctionStore.key
+    const fuelTotalCost = isFuel && isFuelCostPerUnit ? FuelTotalCost(watch("Cost"), watch("ConsumedFuel")) : ""
 
     const dateText = watch("Date").toLocaleDateString(Intl.DateTimeFormat().resolvedOptions().locale, {
         weekday: 'long',
@@ -279,7 +283,7 @@ const NewRecord = () => {
                                                             month: '2-digit',
                                                             day: '2-digit'
                                                         })} />
-                                                    <View style={tw`absolute right-4 top-3`}>
+                                                    <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>
                                                 </View>
@@ -322,7 +326,7 @@ const NewRecord = () => {
                                                 placeholder={`Last Odometer : ${NumberHandler(parseInt(lastOdometerReading?.toString() || '0'))} ${preferredDistanceMeasurement}`}
                                                 placeholderTextColor={theme.colors.text.secondary}
                                                 inputMode="numeric" />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <GaugeCircle size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
@@ -352,7 +356,7 @@ const NewRecord = () => {
                                                         style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 pr-10`, { backgroundColor: theme.colors.background.field, color: theme.colors.text.primary, borderColor: errors.Date ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                         readOnly={true}
                                                         value={dateText} />
-                                                    <View style={tw`absolute right-4 top-3`}>
+                                                    <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>
                                                 </View>
@@ -407,7 +411,7 @@ const NewRecord = () => {
                                                 value={value}
                                                 editable={initialOdometerEditable}
                                             />
-                                            <AnimatedPressable style={tw`absolute right-[2px] top-[2px]`}
+                                            <AnimatedPressable style={tw`absolute right-[2px] top-0 bottom-2 justify-center`}
                                                 onPress={() => setInitialOdometerEditable(!initialOdometerEditable)}>
                                                 <View style={tw`flex flex-row items-center bg-[${currentActionType?.buttonColor[colorScheme]}]/10 p-2 rounded-lg gap-2`}>
                                                     <PenSquare size={22} color={currentActionType?.buttonColor[colorScheme]} />
@@ -447,7 +451,7 @@ const NewRecord = () => {
                                                 inputMode="numeric"
                                                 placeholder={`Last Odometer : ${NumberHandler(parseInt(lastOdometerReading?.toString() || '0'))} ${preferredDistanceMeasurement}`}
                                                 placeholderTextColor={theme.colors.text.secondary} />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <GaugeCircle size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
@@ -470,17 +474,36 @@ const NewRecord = () => {
                                         <View style={tw`relative flex-row items-center`}>
                                             <TextInput
                                                 testID="record-cost-input"
-                                                style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Cost ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
+                                                style={[tw`font-HKGrotesk-Regular text-base w-full rounded-lg border p-2 mb-2 ${isFuel ? 'pr-36' : ''}`, { color: theme.colors.text.primary, backgroundColor: theme.colors.background.field, borderColor: errors.Cost ? theme.colors.status.danger : currentActionType?.buttonColor[colorScheme] + '40' }]}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
                                                 returnKeyType='next'
                                                 value={value} keyboardType="decimal-pad" inputMode="decimal" />
-                                            <View style={tw`absolute right-4 top-3`}>
-                                                <CircleDollarSign size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
-                                            </View>
+                                            {isFuel ?
+                                                <View style={tw`absolute right-1 top-0 bottom-2 justify-center`}>
+                                                    <View style={[tw`flex-row rounded-lg p-0.5`, { backgroundColor: theme.colors.background.default }]}>
+                                                        {[false, true].map((perUnit) => (
+                                                            <AnimatedPressable
+                                                                key={String(perUnit)}
+                                                                testID={perUnit ? "fuel-cost-per-unit" : "fuel-cost-total"}
+                                                                accessibilityRole="button"
+                                                                accessibilityState={{ selected: isFuelCostPerUnit === perUnit }}
+                                                                hitSlop={{ top: 8, bottom: 8 }}
+                                                                onPress={() => setFuelCostPerUnit(perUnit)}
+                                                                style={[tw`rounded-md px-3 py-1`, isFuelCostPerUnit === perUnit && { backgroundColor: currentActionType?.buttonColor[colorScheme] + '40' }]}>
+                                                                <Text style={[tw`text-sm font-HKGrotesk-Medium`, { color: theme.colors.text.primary }]}>{perUnit ? `Per ${preferredLiquidMeasurement}` : "Total"}</Text>
+                                                            </AnimatedPressable>
+                                                        ))}
+                                                    </View>
+                                                </View> :
+                                                <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
+                                                    <CircleDollarSign size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
+                                                </View>}
                                         </View>
                                     )}
                                     name="Cost" />
+                                {fuelTotalCost !== "" &&
+                                    <Text style={[tw`font-HKGrotesk-Medium text-sm text-right -mt-1 mb-1`, { color: theme.colors.text.secondary }]}>Total: {FormatCurrency(fuelTotalCost, preferredCurrencySymbol)}</Text>}
                             </>
                         }
                         {errors.Cost && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
@@ -518,7 +541,7 @@ const NewRecord = () => {
                                                 keyboardType="decimal-pad"
                                                 inputMode="decimal"
                                                 value={value} />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <FuelIcon size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
