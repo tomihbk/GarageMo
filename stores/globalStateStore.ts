@@ -13,6 +13,7 @@ interface GlobalStateStoreProp {
   preferredLiquidMeasurement: string
   isUseUSMPG: boolean
   isUseUKMPG: boolean
+  isFuelCostPerUnit: boolean
   optInCrashReports: boolean
   hapticsEnabled: boolean
   telemetryUserId: string | null,
@@ -24,6 +25,7 @@ interface GlobalStateStoreProp {
   setUseUSMPG: (useUSMPG: boolean) => void
   setUseUKMPG: (useUKMPG: boolean) => void
   setFuelUnit: (unit: FuelUnit) => void
+  setFuelCostPerUnit: (isPerUnit: boolean) => void
   setOptInCrashReports: (optInCrashReports: boolean) => void
   setHapticsEnabled: (hapticsEnabled: boolean) => void
   setTelemetryUserId: (telemetryUserId: string | null) => void
@@ -40,6 +42,7 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
       preferredLiquidMeasurement: "L",
       isUseUSMPG: false,
       isUseUKMPG: false,
+      isFuelCostPerUnit: false,
       optInCrashReports: true,
       hapticsEnabled: true,
       telemetryUserId: null,
@@ -59,6 +62,7 @@ const GlobalStateStore = create<GlobalStateStoreProp>()(
         isUseUSMPG: unit === "us-gallons",
         isUseUKMPG: unit === "uk-gallons",
       })),
+      setFuelCostPerUnit: (isPerUnit) => set(() => ({ isFuelCostPerUnit: isPerUnit })),
       setTelemetryUserId: (telemetryUserId: string | null) => set(() => ({ telemetryUserId })),
       setOptInCrashReports: (optInCrashReports) =>
         set(() => ({ optInCrashReports })),

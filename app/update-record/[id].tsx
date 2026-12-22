@@ -305,7 +305,7 @@ const UpdateRecord = () => {
                                                             month: '2-digit',
                                                             day: '2-digit'
                                                         })} />
-                                                    <View style={tw`absolute right-4 top-3`}>
+                                                    <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>
                                                 </View>
@@ -345,7 +345,7 @@ const UpdateRecord = () => {
                                                 returnKeyType='next'
                                                 keyboardType="numeric"
                                                 inputMode="numeric" />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <GaugeCircle size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
@@ -379,7 +379,7 @@ const UpdateRecord = () => {
                                                             month: '2-digit',
                                                             day: '2-digit'
                                                         })} />
-                                                    <View style={tw`absolute right-4 top-3`}>
+                                                    <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                         <CalendarDays size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                                     </View>
                                                 </View>
@@ -434,7 +434,7 @@ const UpdateRecord = () => {
                                                 value={value}
                                                 editable={initialOdometerEditable}
                                             />
-                                            <AnimatedPressable style={tw`absolute right-1 top-1`}
+                                            <AnimatedPressable style={tw`absolute right-1 top-0 bottom-2 justify-center`}
                                                 onPress={() => setInitialOdometerEditable(!initialOdometerEditable)}>
                                                 <View style={tw`flex flex-row items-center bg-[${currentActionType?.buttonColor[colorScheme]}]/10 p-2 rounded-lg gap-2`}>
                                                     <PenSquare size={22} color={currentActionType?.buttonColor[colorScheme]} />
@@ -470,7 +470,7 @@ const UpdateRecord = () => {
                                                 returnKeyType='next'
                                                 keyboardType="numeric"
                                                 inputMode="numeric" />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <GaugeCircle size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
@@ -486,7 +486,7 @@ const UpdateRecord = () => {
 
                         {currentActionType?.visibleFields.cost &&
                             <>
-                                <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{t("Cost")}
+                                <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{currentActionType?.key === FuelFunctionStore.key ? "Total cost" : t("Cost")}
                                     {!mandatoryFields.cost && <Text style={[tw`font-HKGrotesk-Italic italic text-sm`, { color: theme.colors.text.secondary }]}>{" - " + t("Optional")}</Text>}</Text>
                                 <Controller control={control} rules={{ required: { value: mandatoryFields.cost, message: "Required Field and must be a number" } }}
                                     render={({ field: { onChange, onBlur, value } }) => (
@@ -498,7 +498,7 @@ const UpdateRecord = () => {
                                                 onChangeText={(text) => onChange(SanitizeDecimalInput(text))}
                                                 returnKeyType='next'
                                                 value={value} keyboardType="decimal-pad" inputMode="decimal" />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <CircleDollarSign size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
@@ -540,7 +540,7 @@ const UpdateRecord = () => {
                                                 keyboardType="decimal-pad"
                                                 inputMode="decimal"
                                                 value={value} />
-                                            <View style={tw`absolute right-4 top-3`}>
+                                            <View style={tw`absolute right-4 top-0 bottom-2 justify-center`}>
                                                 <FuelIcon size={22} color={tint(colorTintValue, currentActionType?.buttonColor[colorScheme])} />
                                             </View>
                                         </View>
