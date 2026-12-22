@@ -27,7 +27,8 @@ body:
     id: app-version
     attributes:
       label: App version
-      description: Shown in Settings > About
+      description: Shown in Settings > About. Long-press the version to also see the installed update, and add it if you can.
+      placeholder: 1.0.0, Update 1a2b3c4d
     validations:
       required: true
   - type: input
@@ -41,8 +42,12 @@ body:
     id: server-version
     attributes:
       label: LubeLogger server version
+      description: Shown in the app's Settings when connected. Write "unknown" if you can't find it.
+      placeholder: 1.7.5
+    validations:
+      required: true
   - type: textarea
     id: screenshots
     attributes:
-      label: Screenshots
+      label: Screenshots or screen recording
       description: Optional. Check them for private data first.
