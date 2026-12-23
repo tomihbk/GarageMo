@@ -13,7 +13,7 @@ Log fill-ups at the pump and services in the garage. Your data stays on your ser
 <a href="https://play.google.com/store/apps/details?id=com.berinfo.garagemo"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" align="middle"/></a>
 
 [![App Store](https://img.shields.io/badge/App_Store-available-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/garagemo/id6849686043)
-[![Google Play](https://img.shields.io/badge/Google_Play-closed_testing-34A853?logo=googleplay&logoColor=white)](#install)
+[![Google Play](https://img.shields.io/badge/Google_Play-available-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.berinfo.garagemo)
 [![License: GPL-3.0](https://img.shields.io/github/license/tomihbk/GarageMo)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/commits/main)
 [![Issues](https://img.shields.io/github/issues/tomihbk/GarageMo)](https://github.com/tomihbk/GarageMo/issues)
@@ -84,13 +84,7 @@ Download GarageMo from the [App Store](https://apps.apple.com/app/garagemo/id684
 
 ### Android
 
-GarageMo is in a **closed test on Google Play** right now. To join:
-
-1. Join the testers group: https://groups.google.com/g/garagemo-testers
-2. Opt in to the test: https://play.google.com/apps/testing/com.berinfo.garagemo
-3. Download the app: https://play.google.com/store/apps/details?id=com.berinfo.garagemo
-
-Use the **same Google account** for all three steps. Once the public release is out, step 3 is all you'll need.
+Download GarageMo from [Google Play](https://play.google.com/store/apps/details?id=com.berinfo.garagemo).
 
 ## Privacy and diagnostics
 
@@ -139,7 +133,7 @@ With an empty `.env.local` you get a clean build: package `com.example.garagemo`
 ## Roadmap
 
 - [x] Android app in Google Play closed testing
-- [ ] Public release on Google Play
+- [x] Public release on Google Play
 - [ ] Planner, Supplies, Equipment and Notes
 - [ ] Attachments and extra fields
 - [x] API key sign-in
