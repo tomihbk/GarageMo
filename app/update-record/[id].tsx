@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { useForm, Controller } from "react-hook-form"
-import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateReminderRecord, useDeleteOdometerRecord, useDeleteServiceRecord, useDeleteRepairRecord, useDeleteUpgradeRecord, useDeleteFuelRecord, useDeleteTaxRecord, useDeleteReminderRecord } from '~/hooks/api/index'
+import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateReminderRecord, useDeleteOdometerRecord, useDeleteServiceRecord, useDeleteRepairRecord, useDeleteUpgradeRecord, useDeleteFuelRecord, useDeleteTaxRecord, useDeleteReminderRecord, useExtraFields } from '~/hooks/api/index'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,9 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
+import ExtraFieldsInput from '~/components/ExtraFieldsInput'
+import type { ExtraField } from '~/api/index-records.types'
+import { ConvertExtraFieldsToAPI, GetExtraFieldError, GetExtraFieldValue, GetVisibleExtraFields } from '~/utils/ExtraFields'
 
 const UpdateRecord = () => {
     const { t } = useTranslation()
@@ -31,6 +34,7 @@ const UpdateRecord = () => {
     const _data = JSON.parse(data)
     const [currentActionType, setCurrentActionType] = useState<OdometerFunctionStoreProp>(OdometerFunctionStore)
     const mandatoryFields = useMandatoryFields(currentActionType, _vehicleID)
+    const extraFieldDefinitions = useExtraFields(actionType)
     const { mutateAsync: updateServiceRecord } = useUpdateServiceRecord()
     const { mutateAsync: updateOdometerRecord } = useUpdateOdometerRecord()
     const { mutateAsync: updateRepairRecord } = useUpdateRepairRecord()
@@ -60,8 +64,10 @@ const UpdateRecord = () => {
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
+    const recordExtraFields: ExtraField[] = _data.extraFields ?? []
+
     // Numbers arrive as JSON numbers (culture-invariant), text inputs need strings
-    const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    const { control, handleSubmit, formState: { errors, isSubmitting, isSubmitted } } = useForm({
         defaultValues: {
             Date: _data.date ? DateHandler(_data.date, true) as Date : new Date(),
             Odometer: _data.odometer?.toString() ?? "",
@@ -75,7 +81,8 @@ const UpdateRecord = () => {
             Tags: _data.tags || "",
             Metric: _data.userMetric || "Date",
             DueOdometer: _data.dueOdometer?.toString() ?? "",
-            DueDate: _data.dueDate ? DateHandler(_data.dueDate, true) as Date : new Date()
+            DueDate: _data.dueDate ? DateHandler(_data.dueDate, true) as Date : new Date(),
+            ExtraFields: recordExtraFields
         },
         mode: "onChange"
     })
@@ -93,6 +100,7 @@ const UpdateRecord = () => {
         Metric: "Date" | "Odometer" | "Both";
         DueDate: Date;
         DueOdometer: string;
+        ExtraFields: ExtraField[];
     }
     const handleForm = async (formData: formDataType) => {
         if (isSaving.current) return
@@ -110,7 +118,7 @@ const UpdateRecord = () => {
         const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
         // An update replaces the whole record: anything left out here is erased on the server
-        const kept = { files: _data.files, extraFields: _data.extraFields }
+        const kept = { files: _data.files, extraFields: ConvertExtraFieldsToAPI(formData.ExtraFields) }
 
         try {
             switch (actionType) {
@@ -611,6 +619,19 @@ const UpdateRecord = () => {
                             </>
                         }
                         {errors.Tags && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
+
+                        <Controller control={control} name="ExtraFields"
+                            rules={{ validate: (values: ExtraField[]) => GetVisibleExtraFields(extraFieldDefinitions, recordExtraFields).every((field) => !GetExtraFieldError(field, GetExtraFieldValue(values, field.name))) }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <ExtraFieldsInput
+                                    fields={GetVisibleExtraFields(extraFieldDefinitions, recordExtraFields)}
+                                    values={value}
+                                    onChange={onChange}
+                                    onBlur={onBlur}
+                                    color={currentActionType?.buttonColor[colorScheme]}
+                                    showErrors={isSubmitted}
+                                />
+                            )} />
 
                         {submitError &&
                             <View style={[tw`border p-3 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>

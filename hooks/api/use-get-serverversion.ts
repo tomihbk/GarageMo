@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import type { ServerVersion } from "~/api/index-records.types"
-import { getServerVersion } from "~/api/server-info"
+import type { ServerInfo, ServerVersion } from "~/api/index-records.types"
+import { getServerInfo, getServerVersion } from "~/api/server-info"
 import { FEATURE_MIN_VERSION, IsServerAtLeast } from "~/utils/VersionHandler"
 
 const QUERY_KEY = "serverversion"
@@ -22,4 +22,16 @@ export const useServerSupports = (feature: keyof typeof FEATURE_MIN_VERSION) => 
   const isSupported = serverVersion ? IsServerAtLeast(serverVersion, FEATURE_MIN_VERSION[feature]) : undefined
 
   return { isSupported, serverVersion, minVersion: FEATURE_MIN_VERSION[feature] }
+}
+
+// The server's own short date format, like "dd.MM.yyyy". Undefined when the server is too old to tell
+export const useServerDateFormat = (enabled: boolean): string | undefined => {
+  const { isSupported } = useServerSupports("serverInfo")
+  const { data } = useQuery<ServerInfo>({
+    queryKey: ["serverinfo"],
+    queryFn: async () => await getServerInfo(),
+    staleTime: 60 * 60 * 1000,
+    enabled: enabled && isSupported === true,
+  })
+  return data?.dateFormat
 }
