@@ -109,6 +109,8 @@ const UpdateRecord = () => {
         // LubeLogger saves a blank optional odometer as 0, and its API rejects a blank one
         const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
+        // An update replaces the whole record: anything left out here is erased on the server
+        const kept = { files: _data.files, extraFields: _data.extraFields }
 
         try {
             switch (actionType) {
@@ -116,42 +118,42 @@ const UpdateRecord = () => {
                     await updateServiceRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
                     })
                     break
                 case OdometerFunctionStore.key:
                     await updateOdometerRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags }]
+                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, equipmentRecordId: _data.equipmentRecordId, ...kept }]
                     })
                     break
                 case RepairFunctionStore.key:
                     await updateRepairRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
                     })
                     break
                 case UpgradeFunctionStore.key:
                     await updateUpgradeRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
                     })
                     break
                 case FuelFunctionStore.key:
                     await updateFuelRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.IsFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
+                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.IsFillToFull, missedFuelUp: formData.MissedFuelUp, tags, startingSoc: _data.startingSoc, endingSoc: _data.endingSoc, ...kept }]
                     })
                     break
                 case TaxFunctionStore.key:
                     await updateTaxRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags }]
+                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, ...kept }]
                     })
                     break
                 case ReminderFunctionStore.key:
