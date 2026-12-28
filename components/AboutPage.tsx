@@ -1,6 +1,7 @@
 import React, { useState } from "react"
 import { ScrollView, View, Text, Linking, Image } from "react-native"
 import * as Updates from "expo-updates"
+import { router } from "expo-router"
 import { haptics } from "~/utils/Haptics"
 import { useTheme } from "~/hooks/useTheme";
 import tw from "~/tw.config"
@@ -43,6 +44,9 @@ export default function AboutScreen() {
                 <Text style={[tw`text-sm font-HKGrotesk-Regular mb-2 text-center`, { color: theme.colors.text.secondary }]}>
                     Works with LubeLogger {MIN_SERVER_VERSION} to {TESTED_SERVER_VERSION}
                 </Text>
+                <AnimatedPressable testID="about-whats-new" accessibilityRole="link" hitSlop={8} style={tw`self-center mb-3`} onPress={() => router.navigate("/settings/whats-new")}>
+                    <Text style={[tw`text-base font-HKGrotesk-Regular underline`, { color: theme.colors.text.link }]}>{"What's new"}</Text>
+                </AnimatedPressable>
                 <Text style={[tw`text-base font-HKGrotesk-SemiBold leading-6 mb-2 text-center`, { color: theme.colors.text.primary }]}>
                     An independent mobile companion for your self-hosted LubeLogger server.
                 </Text>

@@ -114,7 +114,7 @@ export default Sentry.wrap(function RootLayout() {
                   ...IOS_BACK_BUTTON,
                 }} />
 
-              {["theme", "preferences", "about", "licenses"].map((page) =>
+              {["theme", "preferences", "about", "licenses", "whats-new"].map((page) =>
                 <Stack.Screen key={page} name={`settings/${page}`} options={{ animation: "slide_from_right" }} />)}
 
             </Stack>

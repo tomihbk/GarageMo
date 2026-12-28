@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+import useWhatsNewStore from "./whatsNewStore"
 import { zustandStorage } from "./zustandStorage"
 
 export const CURRENT_SETUP_VERSION = 1
@@ -44,10 +45,13 @@ const useOnboardingStore = create<OnboardingStoreState>()(
           },
         })),
 
-      finish: () =>
+      finish: () => {
+        // Nothing is "new" to someone who just set up the app
+        useWhatsNewStore.getState().markAllSeen()
         set({
           setupVersion: CURRENT_SETUP_VERSION,
-        }),
+        })
+      },
 
       reset: () =>
         set({

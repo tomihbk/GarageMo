@@ -1,5 +1,6 @@
 import React, { useMemo } from "react"
 import { View, Text } from "react-native"
+import WhatsNewButton from "~/components/WhatsNewButton"
 import { useTheme } from "~/hooks/useTheme"
 import tw from "~/tw.config"
 
@@ -53,12 +54,14 @@ const GreetingHeader = ({ brand, userName }: Props) => {
     const phrase = pickPhrase(brand)
 
     return (
-        <View style={tw`mb-4`}>
-            <Text style={[tw`text-xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
-                {getGreeting(timeOfDay)}{userName ? `, ${userName}` : ""}
-            </Text>
-            {/* The phrases are about the car: none until it's loaded, but the line keeps its height so Home doesn't jump */}
-            <Text style={[tw`text-sm font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>{brand ? phrase : " "}</Text>
+        <View style={tw`mb-4 flex-row items-center`}>
+            <View style={tw`flex-1`}>
+                <Text style={[tw`text-xl font-HKGrotesk-Bold`, { color: theme.colors.text.primary }]}>
+                    {getGreeting(timeOfDay)}{userName ? `, ${userName}` : ""}
+                </Text>
+                <Text style={[tw`text-sm font-HKGrotesk-Regular`, { color: theme.colors.text.secondary }]}>{brand ? phrase : " "}</Text>
+            </View>
+            <WhatsNewButton />
         </View>
     )
 }
