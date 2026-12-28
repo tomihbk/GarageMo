@@ -5,15 +5,16 @@ import useThemeStore from "~/stores/themeStore"
 export interface DatePickerModalProps {
     open: boolean
     date: Date
+    mode?: "date" | "time"
     onConfirm: (date: Date) => void
     onCancel: () => void
 }
 
 // iOS uses DatePickerModal.ios.tsx
-const DatePickerModal = (props: DatePickerModalProps) => {
+const DatePickerModal = ({ mode = "date", ...props }: DatePickerModalProps) => {
     const { colorScheme } = useThemeStore()
 
-    return <DatePicker modal mode="date" locale={Intl.DateTimeFormat().resolvedOptions().locale} theme={colorScheme} {...props} />
+    return <DatePicker modal mode={mode} locale={Intl.DateTimeFormat().resolvedOptions().locale} theme={colorScheme} {...props} />
 }
 
 export default DatePickerModal

@@ -1,4 +1,15 @@
-import { RecordBase } from "./records-base.types"
+import { ExtraField, RecordBase, RecordFile } from "./records-base.types"
+
+export type { ExtraField, RecordFile }
+export type ExtraFieldDefinition = {
+  name: string
+  isRequired: boolean
+  fieldType: "Text" | "Number" | "Decimal" | "Date" | "Time" | "Location"
+}
+export type RecordExtraFields = {
+  recordType: string
+  extraFields: ExtraFieldDefinition[]
+}[]
 
 export type ServiceRecord = RecordBase
 export type OdometerRecord = {
@@ -7,6 +18,9 @@ export type OdometerRecord = {
   odometer: string
   notes?: string
   tags?: string
+  extraFields?: ExtraField[]
+  files?: RecordFile[]
+  equipmentRecordId?: string
 }[]
 export type RepairRecord = RecordBase
 export type UpgradeRecord = RecordBase
@@ -20,6 +34,8 @@ export type FuelRecordAdd = RecordBase &
     fuelConsumed: string
     isFillToFull: boolean
     missedFuelUp: boolean
+    startingSoc?: number
+    endingSoc?: number
   }[]
 
 export type ReminderRecord = {
@@ -72,6 +88,9 @@ export type VehicleForm = {
 export type ServerVersion = {
   currentVersion: string
   latestVersion: string
+}
+export type ServerInfo = {
+  dateFormat: string
 }
 export type UserInfo = {
   username: string

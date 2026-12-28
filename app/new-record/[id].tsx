@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { useForm, Controller } from "react-hook-form"
-import { useAddServiceRecord, useAddOdometerRecord, useAddRepairRecord, useAddUpgradeRecord, useAddFuelRecord, useAddTaxRecord, useLastOdometerRecord, useAddReminderRecord } from '~/hooks/api/index'
+import { useAddServiceRecord, useAddOdometerRecord, useAddRepairRecord, useAddUpgradeRecord, useAddFuelRecord, useAddTaxRecord, useLastOdometerRecord, useAddReminderRecord, useExtraFields } from '~/hooks/api/index'
 import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,9 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import OdometerHint from '~/components/OdometerHint'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
+import ExtraFieldsInput from '~/components/ExtraFieldsInput'
+import type { ExtraField } from '~/api/index-records.types'
+import { ConvertExtraFieldsToAPI, GetExtraFieldError, GetExtraFieldValue, GetVisibleExtraFields } from '~/utils/ExtraFields'
 
 const NewRecord = () => {
     const { t } = useTranslation()
@@ -31,6 +34,7 @@ const NewRecord = () => {
     const CarId = parseInt(id)
     const [currentActionType, setCurrentActionType] = useState<OdometerFunctionStoreProp>(OdometerFunctionStore)
     const mandatoryFields = useMandatoryFields(currentActionType, CarId)
+    const extraFieldDefinitions = useExtraFields(actionType)
     const { mutateAsync: addServiceRecord } = useAddServiceRecord()
     const { mutateAsync: addOdometerRecord } = useAddOdometerRecord()
     const { mutateAsync: addRepairRecord } = useAddRepairRecord()
@@ -53,7 +57,7 @@ const NewRecord = () => {
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
-    const { control, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
+    const { control, handleSubmit, watch, formState: { errors, isSubmitting, isSubmitted } } = useForm({
         defaultValues: {
             Date: new Date(),
             Odometer: "",
@@ -67,7 +71,8 @@ const NewRecord = () => {
             Tags: "",
             metric: "Date" as const,
             DueOdometer: "",
-            DueDate: new Date()
+            DueDate: new Date(),
+            ExtraFields: [] as ExtraField[]
         },
         mode: "onChange"
     })
@@ -85,6 +90,7 @@ const NewRecord = () => {
         metric: "Date" | "Odometer" | "Both";
         DueDate: Date;
         DueOdometer: string;
+        ExtraFields: ExtraField[];
     }
     const handleForm = async (formData: formDataType) => {
         //console.log("formData : " + JSON.stringify(formData))
@@ -102,44 +108,45 @@ const NewRecord = () => {
         // LubeLogger saves a blank optional odometer as 0, and its API rejects a blank one
         const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
+        const extraFields = ConvertExtraFieldsToAPI(formData.ExtraFields)
 
         try {
             switch (actionType) {
                 case ServiceFunctionStore.key:
                     await addServiceRecord({
                         vehicleId: CarId,
-                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
                     })
                     break
                 case OdometerFunctionStore.key:
                     await addOdometerRecord({
                         vehicleId: CarId,
-                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags }]
+                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, extraFields }]
                     })
                     break
                 case RepairFunctionStore.key:
                     await addRepairRecord({
                         vehicleId: CarId,
-                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
                     })
                     break
                 case UpgradeFunctionStore.key:
                     await addUpgradeRecord({
                         vehicleId: CarId,
-                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags }]
+                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
                     })
                     break
                 case FuelFunctionStore.key:
                     // The API only stores the total cost, so a price per unit is converted here
                     await addFuelRecord({
                         vehicleId: CarId,
-                        fuelRecord: [{ cost: isFuelCostPerUnit ? FuelTotalCost(formData.Cost, formData.ConsumedFuel) : formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags }]
+                        fuelRecord: [{ cost: isFuelCostPerUnit ? FuelTotalCost(formData.Cost, formData.ConsumedFuel) : formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags, extraFields }]
                     })
                     break
                 case TaxFunctionStore.key:
                     await addTaxRecord({
                         vehicleId: CarId,
-                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags }]
+                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, extraFields }]
                     })
                     break
                 case ReminderFunctionStore.key:
@@ -610,6 +617,19 @@ const NewRecord = () => {
                             </>
                         }
                         {errors.Tags && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
+
+                        <Controller control={control} name="ExtraFields"
+                            rules={{ validate: (values: ExtraField[]) => GetVisibleExtraFields(extraFieldDefinitions, []).every((field) => !GetExtraFieldError(field, GetExtraFieldValue(values, field.name))) }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <ExtraFieldsInput
+                                    fields={GetVisibleExtraFields(extraFieldDefinitions, [])}
+                                    values={value}
+                                    onChange={onChange}
+                                    onBlur={onBlur}
+                                    color={currentActionType?.buttonColor[colorScheme]}
+                                    showErrors={isSubmitted}
+                                />
+                            )} />
 
                         {submitError &&
                             <View style={[tw`border p-3 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>

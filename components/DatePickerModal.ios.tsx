@@ -8,7 +8,7 @@ import { useTheme } from "~/hooks/useTheme"
 import useThemeStore from "~/stores/themeStore"
 import tw from "~/tw.config"
 
-const DatePickerModal = ({ open, date, onConfirm, onCancel }: DatePickerModalProps) => {
+const DatePickerModal = ({ open, date, mode = "date", onConfirm, onCancel }: DatePickerModalProps) => {
     const { t } = useTranslation()
     const theme = useTheme()
     const { colorScheme } = useThemeStore()
@@ -30,7 +30,7 @@ const DatePickerModal = ({ open, date, onConfirm, onCancel }: DatePickerModalPro
             <View style={tw`flex-1 items-center justify-center`}>
                 <Pressable style={[StyleSheet.absoluteFill, tw`bg-black/50`]} onPress={cancel} accessibilityRole="button" accessibilityLabel={t("Cancel")} />
                 <View style={[tw`rounded-2xl border p-3`, { backgroundColor: theme.colors.background.default, borderColor: theme.colors.border.default }]}>
-                    <DateTimePicker mode="date" display="inline" value={draft ?? date} locale={Intl.DateTimeFormat().resolvedOptions().locale} themeVariant={colorScheme} style={tw`w-80`}
+                    <DateTimePicker mode={mode} display={mode === "time" ? "spinner" : "inline"} value={draft ?? date} locale={Intl.DateTimeFormat().resolvedOptions().locale} themeVariant={colorScheme} style={tw`w-80`}
                         onChange={(_, selected) => selected && setDraft(selected)}
                     />
                     <View style={tw`flex-row justify-end gap-2`}>

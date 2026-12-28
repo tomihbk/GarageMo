@@ -12,6 +12,8 @@ const ALL_RECORD_KEYS = [
   "userinfo",
   "vehiclelist",
   "serverversion",
+  "extrafields",
+  "serverinfo",
 ] as const
 
 /**
