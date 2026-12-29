@@ -5,6 +5,7 @@ export const TESTED_SERVER_VERSION = "1.7.5"
 export const FEATURE_MIN_VERSION = {
   vehicleManagement: "1.5.6",
   extraFields: "1.5.4",
+  supplies: "1.5.5",
   serverInfo: "1.6.5",
 }
 
