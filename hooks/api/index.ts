@@ -36,6 +36,12 @@ export {
   useDeleteTaxRecord,
 } from "./use-get-taxrecords"
 export {
+  useAddSupplyRecord,
+  useSupplyRecords,
+  useUpdateSupplyRecord,
+  useDeleteSupplyRecord,
+} from "./use-get-supplyrecords"
+export {
   useGetAllVehicles,
   useGetVehicle,
   useAddVehicle,

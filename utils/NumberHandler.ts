@@ -54,7 +54,7 @@ export const FuelTotalCost = (pricePerUnit: string, volume: string): string => {
 }
 
 // Form values are strings, but the server must receive numbers: it parses strings with its own locale ("35.5" becomes 355 on a de-DE server)
-const DECIMAL_FIELDS = ["cost", "fuelConsumed"]
+const DECIMAL_FIELDS = ["cost", "fuelConsumed", "partQuantity"]
 const INTEGER_FIELDS = ["odometer", "initialOdometer", "dueOdometer"]
 
 export const ConvertFormToAPINumbers = (record: object) => {

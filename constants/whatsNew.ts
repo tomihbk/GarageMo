@@ -8,6 +8,16 @@ export type WhatsNewEntry = {
 // Newest first. A new entry with a higher id brings back the icon on Home, so skip small fixes
 export const WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: 3,
+        date: "2026-12-29",
+        features: [
+            {
+                title: "Supplies",
+                description: "Keep track of your parts and supplies: a new Supplies tab on each vehicle shows what you have in stock. Needs LubeLogger 1.5.5 or newer.",
+            },
+        ],
+    },
+    {
         id: 2,
         date: "2026-12-28",
         features: [

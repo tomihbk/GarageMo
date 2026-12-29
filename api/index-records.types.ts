@@ -25,6 +25,11 @@ export type OdometerRecord = {
 export type RepairRecord = RecordBase
 export type UpgradeRecord = RecordBase
 export type TaxRecord = RecordBase
+export type SupplyRecord = (RecordBase[0] & {
+  partNumber?: string
+  partSupplier?: string
+  partQuantity: string
+})[]
 export type FuelRecordGet = {
   useMPG: boolean
   useUKMPG: boolean

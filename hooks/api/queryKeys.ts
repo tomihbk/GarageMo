@@ -6,6 +6,7 @@ const ODOMETER_KEY = ["odometerrecords"] as const
 const REMINDER_KEY = ["reminderrecords"] as const
 const REPAIR_KEY = ["repairrecords"] as const
 const SERVICE_KEY = ["servicerecords"] as const
+const SUPPLY_KEY = ["supplyrecords"] as const
 const TAX_KEY = ["taxrecords"] as const
 const UPGRADE_KEY = ["upgraderecords"] as const
 
@@ -39,6 +40,12 @@ export const recordKeys = {
     root: SERVICE_KEY,
     allRecords: (vehicleId: number) =>
       [SERVICE_KEY, "allRecords", vehicleId] as const,
+  },
+
+  supply: {
+    root: SUPPLY_KEY,
+    allRecords: (vehicleId: number) =>
+      [SUPPLY_KEY, "allRecords", vehicleId] as const,
   },
 
   tax: {

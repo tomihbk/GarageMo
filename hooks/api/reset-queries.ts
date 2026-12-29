@@ -7,6 +7,7 @@ const ALL_RECORD_KEYS = [
   ...recordKeys.repair.root,
   ...recordKeys.service.root,
   ...recordKeys.reminder.root,
+  ...recordKeys.supply.root,
   ...recordKeys.tax.root,
   ...recordKeys.upgrade.root,
   "userinfo",

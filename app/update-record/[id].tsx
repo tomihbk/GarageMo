@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { useForm, Controller } from "react-hook-form"
-import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateReminderRecord, useDeleteOdometerRecord, useDeleteServiceRecord, useDeleteRepairRecord, useDeleteUpgradeRecord, useDeleteFuelRecord, useDeleteTaxRecord, useDeleteReminderRecord, useExtraFields } from '~/hooks/api/index'
-import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
+import { useUpdateOdometerRecord, useUpdateServiceRecord, useUpdateRepairRecord, useUpdateUpgradeRecord, useUpdateFuelRecord, useUpdateTaxRecord, useUpdateSupplyRecord, useUpdateReminderRecord, useDeleteOdometerRecord, useDeleteServiceRecord, useDeleteRepairRecord, useDeleteUpgradeRecord, useDeleteFuelRecord, useDeleteTaxRecord, useDeleteSupplyRecord, useDeleteReminderRecord, useExtraFields } from '~/hooks/api/index'
+import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, SupplyFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import { OdometerFunctionStoreProp } from '~/stores/RecordButtons/odometerFunctionStore'
 import { useTranslation } from 'react-i18next'
 import TagInput from '~/components/TagInput'
@@ -23,6 +23,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
 import ExtraFieldsInput from '~/components/ExtraFieldsInput'
+import SupplyFields from '~/components/SupplyFields'
 import type { ExtraField } from '~/api/index-records.types'
 import { ConvertExtraFieldsToAPI, GetExtraFieldError, GetExtraFieldValue, GetVisibleExtraFields } from '~/utils/ExtraFields'
 
@@ -41,6 +42,7 @@ const UpdateRecord = () => {
     const { mutateAsync: updateUpgradeRecord } = useUpdateUpgradeRecord()
     const { mutateAsync: updateFuelRecord } = useUpdateFuelRecord()
     const { mutateAsync: updateTaxRecord } = useUpdateTaxRecord()
+    const { mutateAsync: updateSupplyRecord } = useUpdateSupplyRecord()
     const { mutateAsync: updateReminderRecord } = useUpdateReminderRecord()
     const deleteRecord: Record<string, (args: { recordID: number, vehicleId: number }) => Promise<unknown>> = {
         [OdometerFunctionStore.key]: useDeleteOdometerRecord().mutateAsync,
@@ -49,6 +51,7 @@ const UpdateRecord = () => {
         [UpgradeFunctionStore.key]: useDeleteUpgradeRecord().mutateAsync,
         [FuelFunctionStore.key]: useDeleteFuelRecord().mutateAsync,
         [TaxFunctionStore.key]: useDeleteTaxRecord().mutateAsync,
+        [SupplyFunctionStore.key]: useDeleteSupplyRecord().mutateAsync,
         [ReminderFunctionStore.key]: useDeleteReminderRecord().mutateAsync
     }
     const [openDatePickerModal, setOpenDatePickerModal] = useState(false)
@@ -76,6 +79,9 @@ const UpdateRecord = () => {
             Notes: _data.notes || "",
             Description: _data.description || "",
             ConsumedFuel: _data.fuelConsumed?.toString() ?? "",
+            PartNumber: _data.partNumber || "",
+            PartSupplier: _data.partSupplier || "",
+            PartQuantity: _data.partQuantity?.toString() ?? "",
             IsFillToFull: _data.isFillToFull || false,
             MissedFuelUp: _data.missedFuelUp || false,
             Tags: _data.tags || "",
@@ -94,6 +100,9 @@ const UpdateRecord = () => {
         Notes: string;
         Description: string;
         ConsumedFuel: string;
+        PartNumber: string;
+        PartSupplier: string;
+        PartQuantity: string;
         IsFillToFull: boolean;
         MissedFuelUp: boolean;
         Tags: string;
@@ -164,6 +173,13 @@ const UpdateRecord = () => {
                         taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, ...kept }]
                     })
                     break
+                case SupplyFunctionStore.key:
+                    await updateSupplyRecord({
+                        recordID: _recordID,
+                        vehicleId: _vehicleID,
+                        supplyRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, partNumber: formData.PartNumber.trim(), partSupplier: formData.PartSupplier.trim(), partQuantity: formData.PartQuantity, notes: formData.Notes, tags, ...kept }]
+                    })
+                    break
                 case ReminderFunctionStore.key:
                     await updateReminderRecord({
                         recordID: _recordID,
@@ -226,6 +242,7 @@ const UpdateRecord = () => {
             [UpgradeFunctionStore.key]: UpgradeFunctionStore,
             [FuelFunctionStore.key]: FuelFunctionStore,
             [TaxFunctionStore.key]: TaxFunctionStore,
+            [SupplyFunctionStore.key]: SupplyFunctionStore,
             [ReminderFunctionStore.key]: ReminderFunctionStore
         }
         setCurrentActionType(actionTypeMap[actionType] || OdometerFunctionStore)
@@ -494,6 +511,8 @@ const UpdateRecord = () => {
                             </>
                         }
 
+                        {currentActionType?.key === SupplyFunctionStore.key && <SupplyFields control={control} color={currentActionType?.buttonColor[colorScheme]} />}
+
                         {currentActionType?.visibleFields.cost &&
                             <>
                                 <Text style={[tw`font-HKGrotesk-SemiBold text-base`, { color: theme.colors.text.primary }]}>{currentActionType?.key === FuelFunctionStore.key ? "Total cost" : t("Cost")}
@@ -516,7 +535,7 @@ const UpdateRecord = () => {
                                     name="Cost" />
                             </>
                         }
-                        {errors.Cost && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
+                        {errors.Cost && currentActionType?.visibleFields.cost && <Text style={[tw`font-HKGrotesk-Regular text-right`, { color: theme.colors.status.danger }]}>Required Field</Text>}
 
                         {currentActionType?.visibleFields.description && currentActionType?.key != ReminderFunctionStore.key &&
                             <>
