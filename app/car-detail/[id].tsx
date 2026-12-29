@@ -4,21 +4,22 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import tw from '~/tw.config'
 import { FlashList } from '@shopify/flash-list'
 import { RecordBase } from '~/api/records-base.types'
-import { useOdometerRecords, useServiceRecords, useRepairRecords, useUpgradeRecords, useFuelRecords, useTaxRecords, useReminderRecords, useGetAllVehicles, useServerSupports } from '~/hooks/api/index'
+import { useOdometerRecords, useServiceRecords, useRepairRecords, useUpgradeRecords, useFuelRecords, useTaxRecords, useSupplyRecords, useReminderRecords, useGetAllVehicles, useServerSupports } from '~/hooks/api/index'
 import { ArrowLeft, Pencil } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { FuelRecordAdd, OdometerRecord, FuelRecordGet, ReminderRecord } from '~/api/index-records.types'
-import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
+import { FuelRecordAdd, OdometerRecord, FuelRecordGet, ReminderRecord, SupplyRecord } from '~/api/index-records.types'
+import { OdometerFunctionStore, ServiceFunctionStore, RepairFunctionStore, UpgradeFunctionStore, FuelFunctionStore, TaxFunctionStore, SupplyFunctionStore, ReminderFunctionStore } from '~/stores/RecordButtons'
 import GlobalStateStore from '~/stores/globalStateStore'
 import FuelCard from '~/components/Cards/FuelCard'
 import NewRecordButton from '~/components/NewRecordButton'
 import PillRecordNavigation from '~/components/PillRecordNavigation'
-import { OdometerStats, FuelStats, RepairStats, ServiceStats, TaxStats, UpgradeStats } from '~/components/StatsComponents'
+import { OdometerStats, FuelStats, RepairStats, ServiceStats, SupplyStats, TaxStats, UpgradeStats } from '~/components/StatsComponents'
 import OdometerCard from '~/components/Cards/OdometerCard'
 import ServiceCard from '~/components/Cards/ServiceCard'
 import TaxCard from '~/components/Cards/TaxCard'
 import RepairCard from '~/components/Cards/RepairCard'
 import UpgradeCard from '~/components/Cards/UpgradeCard'
+import SupplyCard from '~/components/Cards/SupplyCard'
 import DateHandler from '~/utils/DateHandler'
 import Dashboard from '~/components/Dashboard'
 import ReminderCard from '~/components/Cards/ReminderCard'
@@ -42,8 +43,10 @@ const CarDetail = () => {
   const { data: FuelRecords, isPending: isFuelRecordsFetching, isError: isFuelError } = useFuelRecords(carId)
   const { data: TaxRecords, isPending: isTaxRecordsFetching, isError: isTaxError } = useTaxRecords(carId)
   const { data: ReminderRecords, isPending: isReminderRecordsFetching, isError: isReminderError } = useReminderRecords(carId)
+  const { data: SupplyRecords, isPending: isSupplyRecordsFetching, isError: isSupplyError } = useSupplyRecords(carId)
   const { data: vehicleList } = useGetAllVehicles()
   const { isSupported: canEditVehicle } = useServerSupports("vehicleManagement")
+  const { isSupported: hasSupplies } = useServerSupports("supplies")
 
   // The route param is stale after an edit: prefer the live list
   const vehicle = vehicleList?.find((item) => item.id === carId)
@@ -52,7 +55,9 @@ const CarDetail = () => {
   // The stored tab is from the last visit until actionType replaces it: show actionType meanwhile
   const isTabSynced = useRef(false)
   if (!actionType || storedTabName === actionType) isTabSynced.current = true
-  const selectedTabName = isTabSynced.current ? storedTabName : actionType
+  const requestedTabName = isTabSynced.current ? storedTabName : actionType
+  // The stored tab can be Supplies from another server that has them
+  const selectedTabName = requestedTabName === SupplyFunctionStore.key && !hasSupplies ? 'home' : requestedTabName
   const currentWorldYear = new Date().getFullYear()
   const { colorScheme } = useThemeStore()
   const theme = useTheme()
@@ -66,6 +71,7 @@ const CarDetail = () => {
     { key: RepairFunctionStore.key, label: 'Repairs', color: RepairFunctionStore.buttonColor[colorScheme] },
     { key: UpgradeFunctionStore.key, label: 'Upgrades', color: UpgradeFunctionStore.buttonColor[colorScheme] },
     { key: FuelFunctionStore.key, label: 'Fuel', color: FuelFunctionStore.buttonColor[colorScheme] },
+    ...(hasSupplies ? [{ key: SupplyFunctionStore.key, label: 'Supplies', color: SupplyFunctionStore.buttonColor[colorScheme] }] : []),
     { key: TaxFunctionStore.key, label: 'Taxes', color: TaxFunctionStore.buttonColor[colorScheme] },
     { key: ReminderFunctionStore.key, label: 'Reminders', color: ReminderFunctionStore.buttonColor[colorScheme] },
     // { key: 'notes', label: 'Notes', color: '#BF0296' },
@@ -104,7 +110,7 @@ const CarDetail = () => {
     return orderedDataByUrgency
   }
 
-  const selectedDataSet = useMemo<RecordBase | OdometerRecord | FuelRecordAdd | FuelRecordGet | ReminderRecord>(() => {
+  const selectedDataSet = useMemo<RecordBase | OdometerRecord | FuelRecordAdd | FuelRecordGet | ReminderRecord | SupplyRecord>(() => {
     let dataSource
 
     switch (selectedTabName) {
@@ -132,6 +138,10 @@ const CarDetail = () => {
         dataSource = TaxRecords
         break
 
+      case SupplyFunctionStore.key:
+        dataSource = SupplyRecords
+        break
+
       case ReminderFunctionStore.key:
         return calculateOrderedDataByUrgency(
           ReminderRecords ?? [],
@@ -152,7 +162,7 @@ const CarDetail = () => {
       // Same day: the higher mileage is the newer record
       return dateB.getTime() - dateA.getTime() || (parseFloat(b.odometer) || 0) - (parseFloat(a.odometer) || 0)
     })
-  }, [selectedTabName, ServiceRecords, OdometerRecords, RepairRecords, UpgradeRecords, FuelRecords, TaxRecords, ReminderRecords,
+  }, [selectedTabName, ServiceRecords, OdometerRecords, RepairRecords, UpgradeRecords, FuelRecords, TaxRecords, SupplyRecords, ReminderRecords,
   ])
 
   // Derived, not stored, so it follows theme changes
@@ -300,6 +310,8 @@ const CarDetail = () => {
         return <FuelStats averageExpense={averageExpense} selectedButtonHexColor={selectedButtonHexColor} selectedDataSet={(selectedDataSet?.length || 0)} selectedTabName={selectedTabName} totalExpense={totalExpense} daysSinceLastFuel={daysSinceLastRecord} />
       case TaxFunctionStore.key:
         return <TaxStats averageExpense={averageExpense} selectedButtonHexColor={selectedButtonHexColor} selectedDataSet={(selectedDataSet?.length || 0)} selectedTabName={selectedTabName} totalExpense={totalExpense} daysSinceLastTax={daysSinceLastRecord} />
+      case SupplyFunctionStore.key:
+        return <SupplyStats averageExpense={averageExpense} selectedButtonHexColor={selectedButtonHexColor} selectedDataSet={(selectedDataSet?.length || 0)} selectedTabName={selectedTabName} totalExpense={totalExpense} daysSinceLastSupply={daysSinceLastRecord} />
       case 'notes':
         return (<><Text>Notes Stats component</Text></>)
     }
@@ -313,6 +325,13 @@ const CarDetail = () => {
       },
     ],
   }))
+
+  // Supplies load on their own, so a problem with them never blocks the other tabs
+  const isSupplyTab = selectedTabName === SupplyFunctionStore.key
+  const isTabLoading = isSupplyTab ? isSupplyRecordsFetching :
+    (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching)
+  const isTabError = isSupplyTab ? isSupplyError :
+    (isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError)
 
   // A list that failed with nothing cached would make the Home totals wrong
   const isHomeMissingRecords = (isServiceError && !ServiceRecords) || (isRepairError && !RepairRecords) || (isUpgradeError && !UpgradeRecords) ||
@@ -382,7 +401,7 @@ const CarDetail = () => {
       </AnimatedSection>
 
       {/* The Home tab is the dashboard below: it shows cached lists even when they fail to refresh */}
-      {selectedTabName === 'home' ? null : (isOdometerRecordsFetching || isServiceRecordsFetching || isRepairRecordsFetching || isUpgradeRecordsFetching || isFuelRecordsFetching || isTaxRecordsFetching || isReminderRecordsFetching) ? (
+      {selectedTabName === 'home' ? null : isTabLoading ? (
         <AnimatedSection direction="fade" duration={200} style={tw`flex-1`}>
           <View style={tw`flex-1 items-center justify-center`}>
             <Text style={{ color: theme.colors.text.secondary }}>
@@ -390,7 +409,7 @@ const CarDetail = () => {
             </Text>
           </View>
         </AnimatedSection>
-      ) : isServiceError || isFuelError || isOdometerError || isReminderError || isRepairError || isTaxError || isUpgradeError ? (
+      ) : isTabError ? (
         recordsErrorView
       ) : selectedDataSet.length === 0 && selectedTabName != 'home' && selectedTabName != 'notes' ? (
         <AnimatedSection direction="up" duration={250}>
@@ -463,6 +482,8 @@ const CarDetail = () => {
                     return <RepairCard item={item} selectedButtonHexColor={selectedButtonHexColor} vehicleId={carId} />
                   case UpgradeFunctionStore.key:
                     return <UpgradeCard item={item} selectedButtonHexColor={selectedButtonHexColor} vehicleId={carId} />
+                  case SupplyFunctionStore.key:
+                    return <SupplyCard item={item} selectedButtonHexColor={selectedButtonHexColor} vehicleId={carId} />
                   case ReminderFunctionStore.key:
                     return <ReminderCard item={item} selectedButtonHexColor={selectedButtonHexColor} vehicleId={carId} />
                   // default:
