@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { getExtraFields } from "~/api/extra-fields"
 import type { ExtraFieldDefinition, RecordExtraFields } from "~/api/index-records.types"
-import { FuelFunctionStore, OdometerFunctionStore, RepairFunctionStore, ServiceFunctionStore, TaxFunctionStore, UpgradeFunctionStore } from "~/stores/RecordButtons"
+import { FuelFunctionStore, OdometerFunctionStore, RepairFunctionStore, ServiceFunctionStore, SupplyFunctionStore, TaxFunctionStore, UpgradeFunctionStore } from "~/stores/RecordButtons"
 import { useServerSupports } from "./use-get-serverversion"
 
 const QUERY_KEY = "extrafields"
@@ -14,6 +14,7 @@ const SERVER_RECORD_TYPE: Record<string, string> = {
   [RepairFunctionStore.key]: "RepairRecord",
   [UpgradeFunctionStore.key]: "UpgradeRecord",
   [TaxFunctionStore.key]: "TaxRecord",
+  [SupplyFunctionStore.key]: "SupplyRecord",
 }
 
 // The fields set up on the server for a record type. Undefined while unknown: loading, failed or server too old
