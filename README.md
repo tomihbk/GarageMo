@@ -10,7 +10,8 @@ A native app for iPhone and Android, for your self-hosted [LubeLogger](https://l
 Log fill-ups at the pump and services in the garage. Your data stays on your server.
 
 <a href="https://apps.apple.com/app/garagemo/id6849686043"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" align="middle"/></a>
-<a href="https://play.google.com/store/apps/details?id=com.berinfo.garagemo"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" align="middle"/></a>
+&nbsp;&nbsp;
+<a href="https://play.google.com/store/apps/details?id=com.berinfo.garagemo"><img alt="Get it on Google Play" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" height="48" align="middle"/></a>
 
 [![App Store](https://img.shields.io/badge/App_Store-available-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/garagemo/id6849686043)
 [![Google Play](https://img.shields.io/badge/Google_Play-available-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.berinfo.garagemo)
@@ -44,6 +45,9 @@ GarageMo talks straight to **your own LubeLogger server**. There's no account to
 - **Fuel:** log fill-ups (full tank and missed fill-up flags included) and see fuel economy in L, US gal or UK gal
 - **Service, repairs and upgrades:** add, edit and delete records with notes and tags
 - **Odometer, taxes and reminders:** the same, plus your next reminder due on the home screen
+- **Supplies:** track parts and stock in each vehicle's Supplies tab (LubeLogger 1.5.5 or newer)
+- **Record attachments:** add receipts, invoices and other files from Android or iPhone. Open or share attachments and remove them when editing a record.
+- **Extra fields:** view and edit the custom fields your server defines for records (LubeLogger 1.5.4 or newer)
 - **Stats:** monthly spending, cost per record type, and driving and fill-up stats
 - **Quick add:** start a new record of any type in one tap from the home screen
 - **Vehicle pictures** load from your server with your login
@@ -56,9 +60,7 @@ GarageMo talks straight to **your own LubeLogger server**. There's no account to
 
 Better you know up front:
 
-- **Planner, Supplies, Equipment and Notes:** the API has them, the app doesn't show them yet
-- **Attachments:** you can't view or add files on records
-- **Extra fields:** custom fields on records aren't shown or edited (they're kept on vehicles when you edit one)
+- **Planner, Equipment and Notes:** available in the LubeLogger web UI
 - **Electric vehicles:** charging logs don't have the starting and ending state of charge fields yet
 - **Setting vehicle pictures** (the API doesn't allow it). Add them in the web UI.
 - **Web-only features** like inspections, collaborators, vehicle maps, kiosk mode and the reminder calendar stay in the web UI
@@ -70,6 +72,7 @@ Better you know up front:
 | --- | --- |
 | LubeLogger | v1.5.3 to v1.7.5 (tested on 1.7.5) |
 | Sign-in | Username and password (Basic Auth), or an API key (LubeLogger 1.5.8 or newer) |
+| Attachment downloads with an API key | LubeLogger 1.6.5 or newer |
 | Connection | HTTPS recommended; plain HTTP works for servers on your local network (on iPhone, use the IP address) |
 | Android | Android 7.0 or newer |
 | iPhone | iOS 15.1 or newer |
@@ -134,8 +137,9 @@ With an empty `.env.local` you get a clean build: package `com.example.garagemo`
 
 - [x] Android app in Google Play closed testing
 - [x] Public release on Google Play
-- [ ] Planner, Supplies, Equipment and Notes
-- [ ] Attachments and extra fields
+- [x] Supplies
+- [x] Record attachments and extra fields
+- [ ] Planner, Equipment and Notes
 - [x] API key sign-in
 - [ ] Unit and end-to-end tests
 - [x] iPhone app on the App Store
