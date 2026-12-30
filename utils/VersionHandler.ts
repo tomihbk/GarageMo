@@ -7,6 +7,7 @@ export const FEATURE_MIN_VERSION = {
   extraFields: "1.5.4",
   supplies: "1.5.5",
   serverInfo: "1.6.5",
+  attachmentApiKeyDownload: "1.6.5",
 }
 
 const KNOWN_ISSUES = [

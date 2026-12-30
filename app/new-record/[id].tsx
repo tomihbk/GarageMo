@@ -24,6 +24,8 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import OdometerHint from '~/components/OdometerHint'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
+import { uploadRecordAttachments, type RecordAttachment } from '~/api/record-attachments'
+import RecordAttachments from '~/components/RecordAttachments'
 import ExtraFieldsInput from '~/components/ExtraFieldsInput'
 import SupplyFields from '~/components/SupplyFields'
 import type { ExtraField } from '~/api/index-records.types'
@@ -59,7 +61,7 @@ const NewRecord = () => {
     const { colorScheme } = useThemeStore()
     const colorTintValue = colorScheme === 'light' ? 0.6 : 0
 
-    const { control, handleSubmit, watch, formState: { errors, isSubmitting, isSubmitted } } = useForm({
+    const { control, handleSubmit, setValue, watch, formState: { errors, isSubmitting, isSubmitted } } = useForm({
         defaultValues: {
             Date: new Date(),
             Odometer: "",
@@ -77,6 +79,7 @@ const NewRecord = () => {
             metric: "Date" as const,
             DueOdometer: "",
             DueDate: new Date(),
+            Attachments: [] as RecordAttachment[],
             ExtraFields: [] as ExtraField[]
         },
         mode: "onChange"
@@ -98,6 +101,7 @@ const NewRecord = () => {
         metric: "Date" | "Odometer" | "Both";
         DueDate: Date;
         DueOdometer: string;
+        Attachments: RecordAttachment[];
         ExtraFields: ExtraField[];
     }
     const handleForm = async (formData: formDataType) => {
@@ -116,51 +120,52 @@ const NewRecord = () => {
         // LubeLogger saves a blank optional odometer as 0, and its API rejects a blank one
         const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
-        const extraFields = ConvertExtraFieldsToAPI(formData.ExtraFields)
 
         try {
+            const files = actionType === ReminderFunctionStore.key ? undefined : await uploadRecordAttachments(formData.Attachments, (attachments) => setValue("Attachments", attachments))
+            const recordFields = { files, extraFields: ConvertExtraFieldsToAPI(formData.ExtraFields) }
             switch (actionType) {
                 case ServiceFunctionStore.key:
                     await addServiceRecord({
                         vehicleId: CarId,
-                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
+                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case OdometerFunctionStore.key:
                     await addOdometerRecord({
                         vehicleId: CarId,
-                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, extraFields }]
+                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case RepairFunctionStore.key:
                     await addRepairRecord({
                         vehicleId: CarId,
-                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
+                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case UpgradeFunctionStore.key:
                     await addUpgradeRecord({
                         vehicleId: CarId,
-                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, extraFields }]
+                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case FuelFunctionStore.key:
                     // The API only stores the total cost, so a price per unit is converted here
                     await addFuelRecord({
                         vehicleId: CarId,
-                        fuelRecord: [{ cost: isFuelCostPerUnit ? FuelTotalCost(formData.Cost, formData.ConsumedFuel) : formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags, extraFields }]
+                        fuelRecord: [{ cost: isFuelCostPerUnit ? FuelTotalCost(formData.Cost, formData.ConsumedFuel) : formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.isFillToFull, missedFuelUp: formData.MissedFuelUp, tags, ...recordFields }]
                     })
                     break
                 case TaxFunctionStore.key:
                     await addTaxRecord({
                         vehicleId: CarId,
-                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, extraFields }]
+                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case SupplyFunctionStore.key:
                     await addSupplyRecord({
                         vehicleId: CarId,
-                        supplyRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, partNumber: formData.PartNumber.trim(), partSupplier: formData.PartSupplier.trim(), partQuantity: formData.PartQuantity, notes: formData.Notes, tags, extraFields }]
+                        supplyRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, partNumber: formData.PartNumber.trim(), partSupplier: formData.PartSupplier.trim(), partQuantity: formData.PartQuantity, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case ReminderFunctionStore.key:
@@ -647,6 +652,13 @@ const NewRecord = () => {
                                     showErrors={isSubmitted}
                                 />
                             )} />
+
+                        {actionType !== ReminderFunctionStore.key &&
+                            <Controller control={control} name="Attachments"
+                                render={({ field: { onChange, value } }) => (
+                                    <RecordAttachments value={value} onChange={onChange} disabled={isSubmitting} isSaving={isSaving} color={currentActionType?.buttonColor[colorScheme]} />
+                                )} />
+                        }
 
                         {submitError &&
                             <View style={[tw`border p-3 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>

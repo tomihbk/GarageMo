@@ -22,6 +22,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import AnimatedPressable from '~/components/Animations/AnimatedPressable'
 import CapitalizeFirstLetter from '~/utils/StringCapitalizer'
+import { uploadRecordAttachments, type RecordAttachment } from '~/api/record-attachments'
+import RecordAttachments from '~/components/RecordAttachments'
 import ExtraFieldsInput from '~/components/ExtraFieldsInput'
 import SupplyFields from '~/components/SupplyFields'
 import type { ExtraField } from '~/api/index-records.types'
@@ -70,7 +72,7 @@ const UpdateRecord = () => {
     const recordExtraFields: ExtraField[] = _data.extraFields ?? []
 
     // Numbers arrive as JSON numbers (culture-invariant), text inputs need strings
-    const { control, handleSubmit, formState: { errors, isSubmitting, isSubmitted } } = useForm({
+    const { control, handleSubmit, setValue, formState: { errors, isSubmitting, isSubmitted } } = useForm({
         defaultValues: {
             Date: _data.date ? DateHandler(_data.date, true) as Date : new Date(),
             Odometer: _data.odometer?.toString() ?? "",
@@ -88,6 +90,7 @@ const UpdateRecord = () => {
             Metric: _data.userMetric || "Date",
             DueOdometer: _data.dueOdometer?.toString() ?? "",
             DueDate: _data.dueDate ? DateHandler(_data.dueDate, true) as Date : new Date(),
+            Attachments: (_data.files ?? []) as RecordAttachment[],
             ExtraFields: recordExtraFields
         },
         mode: "onChange"
@@ -109,6 +112,7 @@ const UpdateRecord = () => {
         Metric: "Date" | "Odometer" | "Both";
         DueDate: Date;
         DueOdometer: string;
+        Attachments: RecordAttachment[];
         ExtraFields: ExtraField[];
     }
     const handleForm = async (formData: formDataType) => {
@@ -126,58 +130,59 @@ const UpdateRecord = () => {
         // LubeLogger saves a blank optional odometer as 0, and its API rejects a blank one
         const odometer = formData.Odometer?.trim() || "0"
         const tags = formData.Tags ? formData.Tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '').join(' ') : ''
-        // An update replaces the whole record: anything left out here is erased on the server
-        const kept = { files: _data.files, extraFields: ConvertExtraFieldsToAPI(formData.ExtraFields) }
 
         try {
+            const files = actionType === ReminderFunctionStore.key ? undefined : await uploadRecordAttachments(formData.Attachments, (attachments) => setValue("Attachments", attachments))
+            // Updates replace the whole record, including its attachment list.
+            const recordFields = { files, extraFields: ConvertExtraFieldsToAPI(formData.ExtraFields) }
             switch (actionType) {
                 case ServiceFunctionStore.key:
                     await updateServiceRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
+                        serviceRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case OdometerFunctionStore.key:
                     await updateOdometerRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, equipmentRecordId: _data.equipmentRecordId, ...kept }]
+                        odometerRecord: [{ date: convertedDate, initialOdometer: formData.InitialOdometer, odometer, notes: formData.Notes, tags, equipmentRecordId: _data.equipmentRecordId, ...recordFields }]
                     })
                     break
                 case RepairFunctionStore.key:
                     await updateRepairRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
+                        repairRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case UpgradeFunctionStore.key:
                     await updateUpgradeRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...kept }]
+                        upgradeRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case FuelFunctionStore.key:
                     await updateFuelRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.IsFillToFull, missedFuelUp: formData.MissedFuelUp, tags, startingSoc: _data.startingSoc, endingSoc: _data.endingSoc, ...kept }]
+                        fuelRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, odometer, notes: formData.Notes, fuelConsumed: formData.ConsumedFuel, isFillToFull: formData.IsFillToFull, missedFuelUp: formData.MissedFuelUp, tags, startingSoc: _data.startingSoc, endingSoc: _data.endingSoc, ...recordFields }]
                     })
                     break
                 case TaxFunctionStore.key:
                     await updateTaxRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, ...kept }]
+                        taxRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case SupplyFunctionStore.key:
                     await updateSupplyRecord({
                         recordID: _recordID,
                         vehicleId: _vehicleID,
-                        supplyRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, partNumber: formData.PartNumber.trim(), partSupplier: formData.PartSupplier.trim(), partQuantity: formData.PartQuantity, notes: formData.Notes, tags, ...kept }]
+                        supplyRecord: [{ cost: formData.Cost, date: convertedDate, description: formData.Description, partNumber: formData.PartNumber.trim(), partSupplier: formData.PartSupplier.trim(), partQuantity: formData.PartQuantity, notes: formData.Notes, tags, ...recordFields }]
                     })
                     break
                 case ReminderFunctionStore.key:
@@ -651,6 +656,13 @@ const UpdateRecord = () => {
                                     showErrors={isSubmitted}
                                 />
                             )} />
+
+                        {actionType !== ReminderFunctionStore.key &&
+                            <Controller control={control} name="Attachments"
+                                render={({ field: { onChange, value } }) => (
+                                    <RecordAttachments value={value} onChange={onChange} disabled={isSubmitting} isSaving={isSaving} color={currentActionType?.buttonColor[colorScheme]} />
+                                )} />
+                        }
 
                         {submitError &&
                             <View style={[tw`border p-3 rounded-lg mt-4`, { backgroundColor: theme.colors.status.danger + "40", borderColor: theme.colors.status.danger }]}>

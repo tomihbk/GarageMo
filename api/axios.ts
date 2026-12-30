@@ -16,7 +16,7 @@ export const getAuthHeaders = (settings: AuthSettings | null | undefined): Recor
     ? { "x-api-key": settings.apiKey ?? "" }
     : { Authorization: `Basic ${base64Encode(utf8Encode(`${settings?.username ?? ""}:${settings?.password ?? ""}`))}` }
 
-const getServerSettings = (): AuthSettings & { baseURL: string } => {
+export const getServerSettings = (): AuthSettings & { baseURL: string } => {
   const savedSettings = ServerSettingsStore.getState().getSettings()
   if (savedSettings || !__DEV__) {
     return { ...savedSettings, baseURL: savedSettings?.serverURL ?? "", username: savedSettings?.username ?? "", password: savedSettings?.password ?? "" }
