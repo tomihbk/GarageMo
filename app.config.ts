@@ -6,7 +6,7 @@ const projectId = env.EAS_PROJECT_ID
 const config: ExpoConfig = {
   name: "GarageMo",
   slug: "garagemo",
-  version: "1.0.0",
+  version: "1.0.1",
   scheme: "garagemo",
   web: {
     bundler: "metro",
