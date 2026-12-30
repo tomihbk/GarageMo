@@ -8,6 +8,16 @@ export type WhatsNewEntry = {
 // Newest first. A new entry with a higher id brings back the icon on Home, so skip small fixes
 export const WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: 4,
+        date: "2026-12-30",
+        features: [
+            {
+                title: "Record attachments",
+                description: "Add receipts, invoices, and other files when creating or editing a record. Tap an attachment to open or share it, or remove it when editing the record.",
+            },
+        ],
+    },
+    {
         id: 3,
         date: "2026-12-29",
         features: [
